@@ -179,6 +179,10 @@ jobs:
           git clone --depth=1 --single-branch --branch $WRT_BRANCH $WRT_REPO ./wrt/
 
           cd ./wrt/ && echo "WRT_HASH=$(git log -1 --pretty=format:'%h')" >> $GITHUB_ENV
+          cd "$GITHUB_WORKSPACE"
+          PATCH_SHA=$(find target-patch/zwrt -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-8)
+          echo "WRT_BETA=Beta-${WRT_HASH}-${PATCH_SHA}" >> $GITHUB_ENV
+          echo "beta version: $WRT_BETA"
           # keep .git so that `git apply --3way` works for the compat patches
           cd $GITHUB_WORKSPACE
 
@@ -494,7 +498,7 @@ jobs:
               # 兜底：若文件名里没有 target 关键字（多 profile 配置、或上游改名），
               # 退化为「去掉 immortalwrt-snapshot-r0-<hash>- 前缀」，避免二次拼接
               [ -n "$name" ] || name="$(printf '%s' "$base" | sed -E 's/^[^-]+-snapshot-r[0-9]+-[0-9a-f]+-//')"
-              mv -f "$f" "${WRT_INFO}-${WRT_BRANCH}-${WRT_WIFI_MARK}${name}${FULL_MARK}-${WRT_USER}-${WRT_DATE}.${ext}"
+              mv -f "$f" "${WRT_INFO}-${WRT_BRANCH}-${WRT_WIFI_MARK}${name}${FULL_MARK}-${WRT_BETA}-${WRT_USER}-${WRT_DATE}.${ext}"
             done
             rm -f ./*u-boot*
             cd ..
