@@ -66,6 +66,10 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 		stat -c '%y  %n' tmp/.targetinfo target/linux/zte/image/Makefile \
 			target/linux/zte/image/boards/community/zte_g7615v2.mk 2>/dev/null || true
 		grep -n "boards/community" target/linux/zte/image/Makefile 2>/dev/null || true
+		echo "---- G100 diagnostics ----"
+		ls -l target/linux/zte/files/arch/arm64/boot/dts/zte/*g100* 2>&1 || true
+		grep -in 'g100' tmp/.config-target.in 2>/dev/null | head -20 || true
+		grep -in 'g100' tmp/.targetinfo 2>/dev/null | head -20 || true
 		echo "---- 元数据生成脚本看的设备列表（DUMP）----"
 		grep -c "Target-Profile" tmp/.targetinfo 2>/dev/null || true
 		exit 1
