@@ -51,7 +51,7 @@ jobs:
       WRT_CONFIG: ${{matrix.CONFIG}}
       WRT_THEME: vantage
       WRT_NAME: ImmortalWrt
-      WRT_SSID: DWRT
+      WRT_SSID: ImmortalWrt
       WRT_WORD: '12345678'
       WRT_IP: 192.168.5.1
       WRT_PW: password
