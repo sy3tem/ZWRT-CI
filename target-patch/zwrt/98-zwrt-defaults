@@ -1,0 +1,11 @@
+#!/bin/sh
+# Prism: use sing-box only, and make it the default core.
+if uci -q get prism.config >/dev/null 2>&1; then
+	uci set prism.config.core_type='singbox'
+	uci set prism.config.core_mode='local'
+	uci set prism.config.core_path='/usr/bin/sing-box'
+	uci set prism.config.singbox_core_path='/usr/bin/sing-box'
+	uci set prism.config.ui_type='yacd'
+	uci commit prism
+fi
+exit 0
