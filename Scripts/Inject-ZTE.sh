@@ -27,7 +27,9 @@ UDIR="./package/base-files/files/etc/uci-defaults"
 # ---- G100S/G100P: 文件级设备注入（DTS/image mk/base-files）----------------
 if [ -d "$TPL/g100s/tree" ]; then
 	cp -a "$TPL/g100s/tree/." ./
-	echo "[0] G100S/G100P 设备文件已铺入"
+	# 新增 board mk 后必须让 target 元数据重扫，否则 .config-target.in 不包含新设备
+	rm -f tmp/.targetinfo tmp/.config-target.in
+	echo "[0] G100S/G100P 设备文件已铺入（targetinfo 已失效）"
 fi
 
 echo "===== Inject ZWRT (ZTE ZX279133) ====="
