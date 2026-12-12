@@ -178,11 +178,12 @@ jobs:
         run: |
           git clone --depth=1 --single-branch --branch $WRT_BRANCH $WRT_REPO ./wrt/
 
-          cd ./wrt/ && echo "WRT_HASH=$(git log -1 --pretty=format:'%h')" >> $GITHUB_ENV
+          WRT_HASH_LOCAL=$(git -C ./wrt log -1 --pretty=format:'%h')
           cd "$GITHUB_WORKSPACE"
+          echo "WRT_HASH=$WRT_HASH_LOCAL" >> $GITHUB_ENV
           PATCH_SHA=$(find target-patch/zwrt -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-8)
-          echo "WRT_BETA=Beta-${WRT_HASH}-${PATCH_SHA}" >> $GITHUB_ENV
-          echo "beta version: $WRT_BETA"
+          echo "WRT_BETA=Beta-${WRT_HASH_LOCAL}-${PATCH_SHA}" >> $GITHUB_ENV
+          echo "beta version: ${WRT_HASH_LOCAL}-${PATCH_SHA}"
           # keep .git so that `git apply --3way` works for the compat patches
           cd $GITHUB_WORKSPACE
 
