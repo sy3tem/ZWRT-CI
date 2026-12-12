@@ -23,6 +23,13 @@ THEME_UD="$ZTE_UD/99-zx279133-theme-ci"
 # 2026-12-03 就是因为这个变量只在后面的段落里定义，前面引用直接 unbound 退出）。
 UDIR="./package/base-files/files/etc/uci-defaults"
 
+
+# ---- G100S/G100P: 文件级设备注入（DTS/image mk/base-files）----------------
+if [ -d "$TPL/g100s/tree" ]; then
+	cp -a "$TPL/g100s/tree/." ./
+	echo "[0] G100S/G100P 设备文件已铺入"
+fi
+
 echo "===== Inject ZWRT (ZTE ZX279133) ====="
 
 if [ ! -d "./target/linux/zte" ]; then
