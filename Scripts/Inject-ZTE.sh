@@ -30,6 +30,9 @@ if [ -d "$TPL/g100s/tree" ]; then
 	# 新增 board mk 后必须让 target 元数据重扫，否则 .config-target.in 不包含新设备
 	rm -f tmp/.targetinfo tmp/.config-target.in
 	echo "[0] G100S/G100P 设备文件已铺入（targetinfo 已失效）"
+	# 显式重建，不能只依赖后续 make defconfig 的隐式依赖
+	make prepare-tmpinfo >/tmp/prepare-tmpinfo.log 2>&1 || { echo "::error::prepare-tmpinfo failed"; tail -30 /tmp/prepare-tmpinfo.log; exit 1; }
+	echo "[0] targetinfo rebuilt: $(grep -c 'Target-Profile:' tmp/.targetinfo) profiles"
 	echo "===== G100 make DUMP debug ====="
 	test -f target/linux/zte/image/boards/community/zte_g100s-17n3.mk && echo "mk file present"
 	make -C target/linux/zte DUMP=1 2>&1 | grep -i -A2 -B2 g100 || echo "NO G100 IN DUMP"
