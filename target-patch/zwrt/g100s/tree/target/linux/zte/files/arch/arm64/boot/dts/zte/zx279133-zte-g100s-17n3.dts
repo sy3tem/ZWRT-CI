@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
 /*
  * Device Tree for China Telecom ZTE ZXEN G100S-17N3 (HW V3.0, vid=14)
  *  - SoC:      ZTE ZXIC ZX279133 (133s Secure Boot) + 512 MiB DDR3

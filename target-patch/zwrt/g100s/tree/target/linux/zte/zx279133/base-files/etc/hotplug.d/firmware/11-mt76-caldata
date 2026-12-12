@@ -1,4 +1,4 @@
-﻿#!/bin/sh
+#!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
 # Extract per-unit MT7993 factory RF calibration (/caldata[0:7680]) and
 # factory Wi-Fi MACs (/paramtag tags 0x0101/0x0102) from read-only JFFS2

@@ -1,4 +1,4 @@
-﻿define Device/zte_g100s-17n3
+define Device/zte_g100s-17n3
   $(Device/zte-xgpon-onu-nand-ubi)
   DEVICE_VENDOR := ZTE
   DEVICE_MODEL := ZXEN G100S-17N3

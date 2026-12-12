@@ -1,4 +1,4 @@
-﻿#!/bin/sh
+#!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
 # Minimal hardware-only defaults for ZTE ZXEN G100S-17N3 / G100P-17N3.
 
