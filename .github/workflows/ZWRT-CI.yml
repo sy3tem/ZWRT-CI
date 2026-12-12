@@ -43,7 +43,7 @@ jobs:
       fail-fast: false
       matrix:
         CONFIG: ${{ fromJSON(inputs.CONFIGS || '["ZWRT-G7615AV5-MT76","ZWRT-G7615V2-MT76"]') }}
-        SOURCE: [sy3tem/ZWRT]
+        SOURCE: [fxfall/ZWRT]
         BRANCH: [next]
 
     uses: ./.github/workflows/WRT-CORE.yml
