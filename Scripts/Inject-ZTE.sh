@@ -24,23 +24,18 @@ THEME_UD="$ZTE_UD/99-zx279133-theme-ci"
 UDIR="./package/base-files/files/etc/uci-defaults"
 
 
-# ---- G100S/G100P: 文件级设备注入（DTS/image mk/base-files）----------------
+# ---- G100S/G100P: 文件级设备注入（DTS/base-files + 追加设备定义）----------
 if [ -d "$TPL/g100s/tree" ]; then
 	cp -a "$TPL/g100s/tree/." ./
-	# 新增 board mk 后必须让 target 元数据重扫，否则 .config-target.in 不包含新设备
+	echo "[0] G100S/G100P 设备文件已铺入"
+fi
+if [ -f "$TPL/g100s/devices.mk" ] && ! grep -q 'Device/zte_g100s-17n3' target/linux/zte/image/pon-onus.mk; then
+	cat "$TPL/g100s/devices.mk" >> target/linux/zte/image/pon-onus.mk
 	rm -f tmp/.targetinfo tmp/.config-target.in
-	echo "[0] G100S/G100P 设备文件已铺入（targetinfo 已失效）"
-	# 显式重建，不能只依赖后续 make defconfig 的隐式依赖
-	make prepare-tmpinfo >/tmp/prepare-tmpinfo.log 2>&1 || { echo "::error::prepare-tmpinfo failed"; tail -30 /tmp/prepare-tmpinfo.log; exit 1; }
-	echo "[0] targetinfo rebuilt: $(grep -c 'Target-Profile:' tmp/.targetinfo) profiles"
-	echo "===== G100 make DUMP debug ====="
-	test -f target/linux/zte/image/boards/community/zte_g100s-17n3.mk && echo "mk file present"
-	make -C target/linux/zte DUMP=1 2>&1 | grep -i -A2 -B2 g100 || echo "NO G100 IN DUMP"
-	echo "===== G100 debug end ====="
-
+	echo "[0] G100S/G100P 设备定义已追加到 pon-onus.mk"
 fi
 
-echo "===== Inject ZWRT (ZTE ZX279133) ====="
+===== Inject ZWRT (ZTE ZX279133) ====="
 
 if [ ! -d "./target/linux/zte" ]; then
 	echo "::error::源码树里没有 target/linux/zte —— 这个配置必须配 fxfall/ZWRT 用"
