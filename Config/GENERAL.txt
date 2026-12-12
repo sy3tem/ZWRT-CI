@@ -1,0 +1,204 @@
+# ImmortalWrt unified build — GLOBAL defaults (read BEFORE the per-device config).
+#   .config = Config/GENERAL.txt + Config/<DEVICE>.txt
+# Because kconfig lets the LAST assignment win, a device config can override
+# anything set here. Keep this file platform-agnostic: everything
+# platform-specific belongs in the per-device config or in Scripts/Settings.sh.
+
+#--- build options ---
+CONFIG_CCACHE=y
+CONFIG_DEVEL=y
+CONFIG_TARGET_MULTI_PROFILE=y
+CONFIG_TARGET_PER_DEVICE_ROOTFS=y
+CONFIG_TARGET_ROOTFS_INITRAMFS=n
+
+#--- hardware feature gates (必须显式打开，否则下面相关 kmod/tool 被静默丢弃) ---
+# ImmortalWrt 把「设备类支持」拆成一组语义门控包 (package/system/hardware-support):
+#   audio-support / input-support / video-support / accel-support / hidraw-support ...
+# 关键点: kmod-* 与部分 userspace 用 **bare DEPENDS**（即硬 depends on）挂在门控包上,
+# 例如 sound.mk 的 `kmod-sound-core DEPENDS:=audio-support +kmod-input-core`、
+# libevdev 的 `DEPENDS:=input-support`。门控包 =n 时, 依赖它的整族包会在
+# `make defconfig` 产物里**整条消失**（连 "# ... is not set" 都不写），
+# 于是本文件请求的 kmod-sound-core / kmod-usb-audio / usbutils / usbmuxd 会被
+# 无声丢弃 —— 这属于"配置残留"必须消除。
+# （此前 R28S 只是碰巧: aic8800 的 `+AIC8800_SDIO_BT_SUPPORT:input-support`
+#   顺带选中了 input-support, 而 RT28/JDC 没开 aic8800 就全丢, 不可依赖。）
+CONFIG_PACKAGE_audio-support=y
+CONFIG_PACKAGE_input-support=y
+
+#--- kernel / netfilter modules ---
+CONFIG_PACKAGE_kmod-bonding=y
+CONFIG_PACKAGE_kmod-dsa=y
+CONFIG_PACKAGE_kmod-dummy=y
+CONFIG_PACKAGE_kmod-fs-btrfs=y
+CONFIG_PACKAGE_kmod-fs-ext4=y
+# ⚠ 必开: eMMC / 大分区机型的 overlay 会被 fstools **自动选成 f2fs**。
+#   fstools/libfstools/common.c 的 use_f2fs():
+#       ret = (BLKGETSIZE64(bdev) - overlay_offset) > F2FS_MINSIZE;  /* 100 MiB */
+#   overlay_offset = align_up(squashfs bytes_used, 64KiB)（rootdisk.c），也就是 rootfs
+#   分区里 squashfs 之后的空闲空间。>100MiB 就 `mkfs.f2fs`，否则 `mkfs.ext4`。
+#   我们所有板子的 rootfs 分区都远大于固件本身（亚瑟 2G 大分区 GPT / RT28 512M /
+#   R28S 1024M）→ 必然命中 f2fs 分支。此时若镜像里没有 mkfs.f2fs 或 f2fs.ko，
+#   overlay 建不出来，系统静默退回 ramoverlay（纯内存根），现象就是
+#   「能改配置、重启全丢」——亚瑟刷机后配置不保存的真因。
+#   上游同 target 的 eMMC 设备即如此处理:
+#     ipq60xx.mk: Device/link_nn6000-v1  DEVICE_PACKAGES := ... kmod-fs-f2fs f2fs-tools
+#   （f2fs-tools 提供 mkfs.f2fs/fsck.f2fs，见下方 system tools 段。）
+CONFIG_PACKAGE_kmod-fs-f2fs=y
+CONFIG_PACKAGE_kmod-fuse=y
+CONFIG_PACKAGE_kmod-inet-diag=y
+CONFIG_PACKAGE_kmod-inet-mptcp-diag=y
+CONFIG_PACKAGE_kmod-mtd-rw=y
+CONFIG_PACKAGE_kmod-netlink-diag=y
+CONFIG_PACKAGE_kmod-nf-nat6=y
+CONFIG_PACKAGE_kmod-nft-arp=y
+CONFIG_PACKAGE_kmod-nft-bridge=y
+CONFIG_PACKAGE_kmod-nft-connlimit=y
+CONFIG_PACKAGE_kmod-nft-core=y
+CONFIG_PACKAGE_kmod-nft-dup-inet=y
+CONFIG_PACKAGE_kmod-nft-fib=y
+CONFIG_PACKAGE_kmod-nft-fullcone=y
+CONFIG_PACKAGE_kmod-nft-nat=y
+CONFIG_PACKAGE_kmod-nft-netdev=y
+CONFIG_PACKAGE_kmod-nft-offload=y
+CONFIG_PACKAGE_kmod-nft-queue=y
+CONFIG_PACKAGE_kmod-nft-socket=y
+CONFIG_PACKAGE_kmod-nft-tproxy=y
+CONFIG_PACKAGE_kmod-nft-xfrm=y
+CONFIG_PACKAGE_kmod-sound-core=y
+CONFIG_PACKAGE_kmod-tun=y
+CONFIG_PACKAGE_kmod-veth=y
+CONFIG_PACKAGE_kmod-wireguard=y
+
+#--- USB / storage ---
+CONFIG_PACKAGE_kmod-usb3=y
+CONFIG_PACKAGE_kmod-usb-audio=y
+CONFIG_PACKAGE_kmod-usb-core=y
+CONFIG_PACKAGE_kmod-usb-dwc3=y
+CONFIG_PACKAGE_kmod-usb-net=y
+CONFIG_PACKAGE_kmod-usb-net-asix=y
+CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=y
+CONFIG_PACKAGE_kmod-usb-net-cdc-eem=y
+CONFIG_PACKAGE_kmod-usb-net-cdc-ether=y
+CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=y
+CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=y
+CONFIG_PACKAGE_kmod-usb-net-cdc-subset=y
+CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=y
+CONFIG_PACKAGE_kmod-usb-net-ipheth=y
+CONFIG_PACKAGE_kmod-usb-net-rndis=y
+CONFIG_PACKAGE_kmod-usb-net-rtl8150=y
+CONFIG_PACKAGE_kmod-usb-net-rtl8152=y
+CONFIG_PACKAGE_kmod-usb-net-sierrawireless=y
+CONFIG_PACKAGE_kmod-usb-ohci=y
+CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_kmod-usb-storage-extras=y
+CONFIG_PACKAGE_kmod-usb-storage-uas=y
+CONFIG_PACKAGE_kmod-usb-uhci=y
+CONFIG_PACKAGE_kmod-usb-xhci-hcd=y
+
+#--- system tools ---
+CONFIG_PACKAGE_autocore=y
+CONFIG_PACKAGE_automount=y
+CONFIG_PACKAGE_blkid=y
+CONFIG_PACKAGE_block-mount=y
+CONFIG_PACKAGE_losetup=y
+CONFIG_PACKAGE_cfdisk=y
+CONFIG_PACKAGE_cgdisk=y
+CONFIG_PACKAGE_coremark=y
+CONFIG_PACKAGE_cpufreq=y
+CONFIG_PACKAGE_curl=y
+CONFIG_PACKAGE_dmesg=y
+CONFIG_PACKAGE_e2fsprogs=y
+# mkfs.f2fs / fsck.f2fs —— fstools 给 eMMC 大分区建 overlay 时要用（见上方 kmod-fs-f2fs）。
+# fstools 的 block preen 也会调 `fsck.f2fs -p`，所以这里不能省。
+CONFIG_PACKAGE_f2fs-tools=y
+CONFIG_PACKAGE_fdisk=y
+CONFIG_PACKAGE_gdisk=y
+CONFIG_PACKAGE_htop=y
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_ip-full=y
+CONFIG_PACKAGE_libimobiledevice=y
+CONFIG_PACKAGE_lsblk=y
+CONFIG_PACKAGE_mmc-utils=y
+# nand-utils 已移出本文件 → 各 JDCloud 设备配置。它的 Makefile 带
+# `DEPENDS:=@NAND_SUPPORT`（平台门控），rockchip 板子没有裸 NAND，在此请求
+# 只会被 defconfig 静默丢弃；只有 ipq60xx（SPI-NAND）设备才需要它。
+CONFIG_PACKAGE_openssh-keygen=y
+CONFIG_PACKAGE_openssh-sftp-server=y
+CONFIG_PACKAGE_openssl-util=y
+CONFIG_PACKAGE_parted=y
+CONFIG_PACKAGE_partx-utils=y
+CONFIG_PACKAGE_proto-bonding=y
+# /opt 大分区首启脚本（99-auto-resize-and-mount-opt，照官方 friendlywrt 机制）
+# 要 resize2fs + tune2fs；mkfs.ext4 与 e2fsck 由上面的 e2fsprogs 提供。
+# 官方 friendlywrt 的 rockchip config 里这两项同样是显式 =y。
+CONFIG_PACKAGE_resize2fs=y
+CONFIG_PACKAGE_sfdisk=y
+CONFIG_PACKAGE_sgdisk=y
+CONFIG_PACKAGE_tune2fs=y
+CONFIG_PACKAGE_usb-modeswitch=y
+CONFIG_PACKAGE_usbmuxd=y
+CONFIG_PACKAGE_usbutils=y
+CONFIG_PACKAGE_xz-utils=y
+CONFIG_PACKAGE_zram-swap=y
+
+#--- luci base / runtime ---
+CONFIG_PACKAGE_luci-base=y
+CONFIG_PACKAGE_luci-compat=y
+CONFIG_PACKAGE_luci-lib-base=y
+CONFIG_PACKAGE_luci-lib-ipkg=y
+CONFIG_PACKAGE_luci-lua-runtime=y
+CONFIG_PACKAGE_luci-proto-relay=y
+
+#--- luci apps ---
+CONFIG_PACKAGE_luci-app-autoreboot=y
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_luci-app-ttyd=y
+CONFIG_PACKAGE_luci-app-dockerman=y
+# 注: 原 VIKINGYFY 时代配置里的 luci-app-turboacc 已删除 —— 官方 feeds
+# (immortalwrt/luci) 自 2025 起不再提供该包, 且它在本项目已无实际作用:
+#   · 流量分载  -> firewall4 原生 (CONFIG_PACKAGE_kmod-nft-offload 已开)
+#   · BBR       -> 内核自带, 由 sysctl 开启
+#   · DNS 缓存  -> dnsmasq 原生
+# 保留一行指向不存在的包会被 defconfig 静默丢弃, 属"配置残留", 故移除。
+CONFIG_PACKAGE_luci-app-attendedsysupgrade=n
+
+#--- common CLI tools ---
+CONFIG_PACKAGE_unzip=y
+CONFIG_PACKAGE_bash=y
+CONFIG_PACKAGE_qrencode=y
+CONFIG_PACKAGE_nmap=y
+CONFIG_PACKAGE_coreutils-stat=y
+CONFIG_PACKAGE_jq=y
+CONFIG_PACKAGE_wget-ssl=y
+
+#--- IPTV: ZTE 自家套件（二层桥 / fw4 组播代理 / MSD Hub）---
+# 依赖 zte-iptv-msd / zte-iptv-omcproxy（自动带入）。
+CONFIG_PACKAGE_luci-app-zte-iptv=y
+
+#--- 安全网关 / ACL 控制面板（package/fxfall/luci-app-prism）---
+CONFIG_PACKAGE_luci-app-prism=y
+
+#--- tcpdump (full) for IPTV / IGMP troubleshooting ---
+# Must be built in-tree: a later apk install mismatches the shipped libpcap ABI.
+CONFIG_PACKAGE_tcpdump=y
+
+#--- Open-Box 面板（闭源专有，发布包随固件走，首次开机解到 /opt）---
+# 见 target-patch/openbox/：Makefile 下载校验上游 arm64 发布包，
+# /etc/init.d/open-box-firstboot 首启解包并铺 init 脚本 / LuCI / 软链。
+# 面板默认 http://<LAN IP>:3036，首次打开设置密码。
+CONFIG_PACKAGE_open-box=y
+
+#--- firewall4 / ucode helpers ---
+# 这里原先挂的是 OpenClash 的整套依赖链（luci-app-openclash + ruby + ruby-yaml
+# + dnsmasq-full + ipset/iptables-mod-* …）。代理套件已整体移除，只保留
+# firewall4 自身运行时需要的几项；kmod-tun / kmod-inet-diag 仍在上面的
+# kernel 段里（它们本来就独立于代理）。
+CONFIG_PACKAGE_firewall4=y
+CONFIG_PACKAGE_ucode-mod-digest=y
+CONFIG_PACKAGE_ucode-mod-math=y
+
+#--- DNS ---
+# dnsmasq-full 以前是 luci-app-openclash 的依赖顺带进来的；OpenClash 移除后
+# 显式保留，避免 DNS 能力（DNS-over-TLS / nftset / ipset 查询）静默退化。
+# kconfig 会自动处理 dnsmasq <-> dnsmasq-full 的互斥。
+CONFIG_PACKAGE_dnsmasq-full=y

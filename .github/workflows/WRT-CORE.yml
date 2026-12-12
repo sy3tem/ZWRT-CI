@@ -1,0 +1,666 @@
+# SPDX-License-Identifier: MIT
+# ImmortalWrt unified cloud build core.
+#
+# Source of truth: the OFFICIAL immortalwrt/immortalwrt tree (no vendor fork).
+# Output naming  : kept 100% identical to the upstream release naming.
+#                 Wi-Fi / no-Wi-Fi (and -full) variants are distinguished by the
+#                 RELEASE TAG, never by renaming the image files.
+
+name: WRT-CORE
+
+on:
+  workflow_call:
+    inputs:
+      WRT_CONFIG:
+        required: true
+        type: string
+      WRT_THEME:
+        required: true
+        type: string
+      WRT_NAME:
+        required: true
+        type: string
+      WRT_SSID:
+        required: true
+        type: string
+      WRT_WORD:
+        required: true
+        type: string
+      WRT_IP:
+        required: true
+        type: string
+      WRT_PW:
+        required: true
+        type: string
+      WRT_REPO:
+        required: true
+        type: string
+      WRT_BRANCH:
+        required: true
+        type: string
+      WRT_SOURCE:
+        required: true
+        type: string
+      WRT_PACKAGE:
+        required: false
+        type: string
+      WRT_TEST:
+        required: false
+        type: string
+
+env:
+  GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+  WRT_CONFIG: ${{inputs.WRT_CONFIG}}
+  WRT_THEME: ${{inputs.WRT_THEME}}
+  WRT_NAME: ${{inputs.WRT_NAME}}
+  WRT_SSID: ${{inputs.WRT_SSID}}
+  WRT_WORD: ${{inputs.WRT_WORD}}
+  WRT_IP: ${{inputs.WRT_IP}}
+  WRT_PW: ${{inputs.WRT_PW}}
+  WRT_REPO: ${{inputs.WRT_REPO}}
+  WRT_BRANCH: ${{inputs.WRT_BRANCH}}
+  WRT_SOURCE: ${{inputs.WRT_SOURCE}}
+  WRT_PACKAGE: ${{inputs.WRT_PACKAGE}}
+  WRT_TEST: ${{inputs.WRT_TEST}}
+
+jobs:
+  core:
+    name: ${{inputs.WRT_CONFIG}}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Projects
+        uses: actions/checkout@main
+
+      - name: Initialization Environment
+        # 只装编译依赖就够。原来的 apt full-upgrade 在 runner 上能跑 6 分钟到 3 小时
+        # （见历史 run：01:02 -> 04:16），是整条流水线最不可控的一段，直接去掉。
+        # 官方 init_build_environment.sh 仍会用，但限时 8 分钟；超时就退回本文件
+        # 自带的依赖清单，保证这一步最长 15 分钟。
+        timeout-minutes: 20
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -o pipefail
+
+          sudo -E apt-get -yq update
+          sudo -E apt-get -yq purge firefox 2>/dev/null || true
+
+          # clang/llvm/lld：给 BPF 工具链用（见 Scripts/Prepare-Build-Host.sh，
+          # 复用 runner 的 LLVM，不自己编 llvm-bpf，省 20–40 分钟）
+          DEPS="build-essential gcc g++ make gawk gettext git libncurses-dev libssl-dev \
+            libgnutls28-dev python3 python3-pyelftools python3-setuptools rsync unzip \
+            zlib1g-dev file wget curl subversion flex bison bc cpio time swig libelf-dev \
+            liblzma-dev device-tree-compiler u-boot-tools ccache dos2unix libfuse-dev \
+            zstd xxd patch diffstat quilt autoconf automake libtool pkg-config \
+            clang llvm lld libclang-dev"
+          EXTRA="python3-distutils libncurses5-dev"
+          sudo -E apt-get -yq --no-install-recommends install $DEPS
+          sudo -E apt-get -yq install $EXTRA 2>/dev/null || true
+
+          # 默认跳过官方 init_build_environment.sh：该脚本会拉取并安装 texlive /
+          # lmodern 等大量文档工具（固件编译并不需要），且偶发在 8 分钟超时后被
+          # 杀，遗留 half-configured 的 dpkg 包，引发锁冲突与 "dpkg was interrupted"
+          # 失败（见历史失败 run）。历史已验证：仅用上方 DEPS/EXTRA 清单即可成功
+          # 编译（上游脚本超时退回清单时 RK/QCA 均成功）。如确需启用上游
+          # 脚本，将下方 WRT_SKIP_UPSTREAM 设为非 1 即可。
+          WRT_SKIP_UPSTREAM="${WRT_SKIP_UPSTREAM:-1}"
+          if [ "$WRT_SKIP_UPSTREAM" != "1" ]; then
+            echo "== running upstream build-environment script (8 min cap) =="
+            if sudo timeout 480 bash -c 'DEBIAN_FRONTEND=noninteractive bash <(curl -fsSL --max-time 60 https://build-scripts.immortalwrt.org/init_build_environment.sh)'; then
+              echo "upstream build-environment script finished"
+            else
+              echo "WARN: upstream script timed out or failed; explicit dependency list above is what we rely on"
+            fi
+            # 等孤儿 dpkg/apt 自然完成配置并释放锁，再修复可能的 half-configured 包
+            i=0
+            while pgrep -f '/usr/bin/dpkg|apt-get|/usr/lib/apt' >/dev/null 2>&1; do
+              [ "$i" -ge 120 ] && break
+              sleep 5; i=$((i+1))
+            done
+            sudo dpkg --configure -a || true
+            sudo rm -f /var/lib/dpkg/lock /var/lib/dpkg/lock-frontend /var/cache/apt/archives/lock 2>/dev/null || true
+          else
+            echo "== skip upstream build-environment script (use explicit DEPS only) =="
+          fi
+
+          sudo -E apt-get -yq autoremove --purge
+          sudo -E apt-get -yq clean
+          sudo -E systemctl daemon-reload
+          sudo -E timedatectl set-timezone "Asia/Shanghai"
+
+          sudo mkdir -p /mnt/build_wrt
+          sudo chown $USER:$USER /mnt/build_wrt
+          sudo ln -sfn /mnt/build_wrt $GITHUB_WORKSPACE/wrt
+          date -u
+
+      - name: Initialization Values
+        run: |
+          echo "WRT_DATE=$(TZ=UTC-8 date +"%y.%m.%d-%H.%M.%S")" >> $GITHUB_ENV
+          # 仅含"日期"的标签，用于把同一天各平台（RK / QCA）的固件
+          # 合并进【同一个 Release】，避免每个平台各生成一个 Release 导致列表越积越多。
+          echo "WRT_DATE_DAY=$(TZ=UTC-8 date +"%y.%m.%d")" >> $GITHUB_ENV
+          # 产物前缀取「仓库名」而不是「owner」：官方源 immortalwrt/immortalwrt 两种
+          # 写法结果一样（immortalwrt-…），而 Loong1996/immortalwrt 会变成 immortalwrt-…
+          echo "WRT_INFO=${WRT_SOURCE##*/}" >> $GITHUB_ENV
+          # 固件名里的发行者段（日期之前），取仓库 owner，例如 …-sy3tem-26.11.22-09.51.21.img.gz
+          echo "WRT_USER=${GITHUB_REPOSITORY_OWNER}" >> $GITHUB_ENV
+          echo "WRT_TARGET=$(grep -m 1 -oP '^CONFIG_TARGET_\K[\w]+(?=\=y)' ./Config/$WRT_CONFIG.txt)" >> $GITHUB_ENV
+          # Release 按平台分开，用它当标签前缀：rockchip→rk、qualcommax→qca、airoha→pon
+          case "$(grep -m 1 -oP '^CONFIG_TARGET_\K[\w]+(?=\=y)' ./Config/$WRT_CONFIG.txt)" in
+            rockchip)   echo "WRT_FAMILY=rk"  >> $GITHUB_ENV ;;
+            qualcommax) echo "WRT_FAMILY=qca" >> $GITHUB_ENV ;;
+            airoha)     echo "WRT_FAMILY=pon" >> $GITHUB_ENV ;;
+            zte)        echo "WRT_FAMILY=zte" >> $GITHUB_ENV ;;
+            *)          echo "WRT_FAMILY=other" >> $GITHUB_ENV ;;
+          esac
+          echo "WRT_KVER=none" >> $GITHUB_ENV
+          echo "WRT_LIST=none" >> $GITHUB_ENV
+
+          # 文件名里的 wifi 段：默认（带 WiFi）不加标记，只有 *-NOWIFI* 变体带 wifi-no-
+          case "${WRT_CONFIG^^}" in
+            *NOWIFI*) echo "WRT_WIFI_MARK=wifi-no-" >> $GITHUB_ENV ;;
+            # ZTE 的 Wi-Fi 试验版：文件名插 wifi- 段，和稳定版一眼分开
+            # （上游给两个变体的镜像名完全一样，只差时间戳，极易拿错）
+            ZWRT-*-WIFI) echo "WRT_WIFI_MARK=wifi-" >> $GITHUB_ENV ;;
+            # 开源 mt76 变体：wifi-mt76-，和 vendor mtwifi 的 wifi- 分开
+            ZWRT-*-MT76) echo "WRT_WIFI_MARK=wifi-mt76-" >> $GITHUB_ENV ;;
+            *)        echo "WRT_WIFI_MARK="         >> $GITHUB_ENV ;;
+          esac
+
+          # variant marker used in the release tag only (files keep upstream names)
+          case "${WRT_CONFIG^^}" in
+            *NOWIFI*) echo "WRT_VARIANT=nowifi" >> $GITHUB_ENV ;;
+            *FULL*)   echo "WRT_VARIANT=full"   >> $GITHUB_ENV ;;
+            *)        echo "WRT_VARIANT=base"   >> $GITHUB_ENV ;;
+          esac
+
+      - name: Clone Code
+        run: |
+          git clone --depth=1 --single-branch --branch $WRT_BRANCH $WRT_REPO ./wrt/
+
+          cd ./wrt/ && echo "WRT_HASH=$(git log -1 --pretty=format:'%h')" >> $GITHUB_ENV
+          # keep .git so that `git apply --3way` works for the compat patches
+          cd $GITHUB_WORKSPACE
+
+          # 2026-11-16 修复：firewall4 2026.11.08 起，源包 root/etc/config/firewall
+          # 的 defaults 段与 001-fullcone 补丁 hunk1 上下文不再匹配（Hunk #1
+          # FAILED at 5），patch 一失败整个 firewall4 就 prepare 不了，所有平台
+          # 的 Compile Firmware 全挂。hunk1 唯一作用是给 defaults 补
+          # fullcone/flow_offloading 默认值，与其余 hunk（ruleset.uc /
+          # zone-fullcone.uc / fw4.uc）无耦合，因此直接剔除该段，默认值改由
+          # base-files 的 uci-defaults 首启写入。
+          # 上一版条件写成包内相对路径，而 clone 后 cwd 已回到 $GITHUB_WORKSPACE，
+          # 判断恒假、修复从未生效，这里统一用 ./wrt/ 前缀。
+          FW4_PATCH=./wrt/package/network/config/firewall4/patches/001-firewall4-add-support-for-fullcone-nat.patch
+          if [ -f "$FW4_PATCH" ]; then
+            awk '
+              /^--- a\/root\/etc\/config\/firewall/ { skip = 1; next }
+              /^--- /                               { skip = 0 }
+              !skip                                 { print }
+            ' "$FW4_PATCH" > "$FW4_PATCH.tmp"
+            if grep -q '^+++ b/root/usr/share/ucode/fw4.uc' "$FW4_PATCH.tmp"; then
+              mv "$FW4_PATCH.tmp" "$FW4_PATCH"
+              echo "[fix] fullcone patch hunk1 stripped (upstream config file changed)"
+            else
+              rm -f "$FW4_PATCH.tmp"
+              echo "::warning::fullcone patch 结构不符合预期，保持原样（可能上游已自行修复）"
+            fi
+          fi
+
+          # 补齐被剔除的 fullcone 默认开关（等价于原 hunk1）
+          # 注意：flow offload 在 PON（airoha）机型上会让整份 nft 规则加载失败
+          # （meta l4proto {tcp,udp} flow offload @fb -> Protocol error），
+          # 结果是 input 链没有 zone 分发规则、LAN 侧全黑（DHCP/SSH/LuCI 都不通）。
+          # 所以 PON 配置只写 fullcone，不开 offload。
+          UD=./wrt/package/base-files/files/etc/uci-defaults
+          mkdir -p "$UD"
+          cat > "$UD/99-fullcone-defaults" <<'EOS'
+          #!/bin/sh
+          [ -f /etc/config/firewall ] || exit 0
+          uci -q get firewall.@defaults[0] >/dev/null 2>&1 || exit 0
+          case "$(cat /etc/openwrt_release 2>/dev/null | sed -n "s/^DISTRIB_TARGET='\(.*\)'/\1/p")" in
+            airoha/*) ;;                     # PON: 绝不开 flow offload
+            *)
+              uci -q set firewall.@defaults[0].flow_offloading='1'
+              uci -q set firewall.@defaults[0].flow_offloading_hw='1'
+              ;;
+          esac
+          uci -q set firewall.@defaults[0].fullcone='1'
+          uci -q set firewall.@defaults[0].fullcone6='0'
+          uci -q commit firewall
+          exit 0
+          EOS
+          chmod 755 "$UD/99-fullcone-defaults"
+
+      - name: Check Scripts
+        run: |
+          find ./ -maxdepth 3 -type f -iregex ".*\(txt\|sh\)$" -exec dos2unix {} \; -exec chmod +x {} \;
+
+      - name: Check Caches
+        id: check-cache
+        if: env.WRT_TEST != 'true'
+        uses: actions/cache@main
+        with:
+          key: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_HASH}}
+          restore-keys: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}
+          path: |
+            ./wrt/.ccache
+            ./wrt/staging_dir/host*
+            ./wrt/staging_dir/tool*
+
+      - name: Update Caches
+        if: env.WRT_TEST != 'true'
+        run: |
+          if [ -d "./wrt/staging_dir" ]; then
+            find "./wrt/staging_dir" -type d -name "stamp" -not -path "*target*" | while read -r DIR; do
+              find "$DIR" -type f -exec touch {} +
+            done
+            mkdir -p ./wrt/tmp && echo "1" > ./wrt/tmp/.build
+            echo "toolchain skiped done!"
+          else
+            echo "caches missed!"
+          fi
+
+          if ${{steps.check-cache.outputs.cache-hit != 'true'}}; then
+            CACHE_LIST=$(gh cache list --key "$WRT_CONFIG-$WRT_INFO" | cut -f 1)
+            for CACHE_KEY in $CACHE_LIST; do
+              gh cache delete $CACHE_KEY
+            done
+            echo "caches cleanup done!"
+          fi
+
+      - name: Update Feeds
+        # feeds 全部来自 github.com。正常情况 80 秒左右完成，但历史上出现过
+        # clone 挂死的情况（2026-11-06 / 11-07 连续两天卡在 update -a 70+ 分钟，
+        # 直到 job 被判 failure，日志也没上传）。这里给 20 分钟硬上限 + 一次重试，
+        # 卡住时快速失败并留下日志，而不是白等一个多小时。
+        timeout-minutes: 20
+        run: |
+          cd ./wrt/
+
+          # 传输层兜底：60 秒内速率低于 1KB/s 就断开，避免 git 无限等待
+          git config --global http.lowSpeedLimit 1000
+          git config --global http.lowSpeedTime 60
+          git config --global http.postBuffer 524288000
+          git config --global advice.detachedHead false
+
+          for i in 1 2; do
+            echo "== feeds update (attempt $i/2) =="
+            if ./scripts/feeds update -a; then
+              echo "feeds update ok"
+              break
+            fi
+            if [ "$i" = 2 ]; then
+              echo "::error::feeds update failed after 2 attempts"
+              exit 1
+            fi
+            echo "feeds update failed, retrying in 15s..."
+            sleep 15
+          done
+
+          ./scripts/feeds install -a
+
+      - name: Custom Packages
+        run: |
+          # NOTE: runs with CWD = <tree>/package (see Scripts/Packages.sh)
+          WRT_CONFIG="$WRT_CONFIG" WRT_TARGET="$WRT_TARGET" bash $GITHUB_WORKSPACE/Scripts/Packages.sh
+
+      - name: Custom Settings
+        run: |
+          cd ./wrt/
+
+          if [[ "${WRT_CONFIG,,}" == *"test"* ]]; then
+            cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
+          else
+            # GENERAL first (global defaults), device config last so a device
+            # file can always override any GENERAL line (later wins in kconfig).
+            #
+            # 按配置名前缀取最贴切的全局文件：Config/GENERAL-<前缀>.txt 存在就用它，
+            # 否则用 Config/GENERAL.txt。PON 系列（前缀 PON）因此用的是
+            # Config/GENERAL-PON.txt —— 无 eMMC、不带 open-box、不开 flow offload。
+            GEN_FILE="$GITHUB_WORKSPACE/Config/GENERAL.txt"
+            CFG_PREFIX="${WRT_CONFIG%%-*}"
+            if [ -f "$GITHUB_WORKSPACE/Config/GENERAL-$CFG_PREFIX.txt" ]; then
+              GEN_FILE="$GITHUB_WORKSPACE/Config/GENERAL-$CFG_PREFIX.txt"
+              echo "global config: $(basename "$GEN_FILE") (prefix $CFG_PREFIX)"
+            fi
+            cat "$GEN_FILE" $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
+          fi
+
+          WRT_CONFIG="$WRT_CONFIG" WRT_TARGET="$WRT_TARGET" bash $GITHUB_WORKSPACE/Scripts/Settings.sh
+
+          # 复用 runner 自带的 LLVM / Go / 关掉 host python PGO：
+          # 这三个是构建里最慢的"自己编主机工具链"，换成现成的能省 30–60 分钟。
+          bash $GITHUB_WORKSPACE/Scripts/Prepare-Build-Host.sh
+
+          make defconfig -j$(nproc)
+
+          # must run AFTER defconfig: DEVICE_PACKAGES are force-installed into
+          # the rootfs, so the NOWIFI variants need their per-device package
+          # lists trimmed here (setting CONFIG_PACKAGE_x=n is not enough).
+          WRT_CONFIG="$WRT_CONFIG" WRT_TARGET="$WRT_TARGET" bash $GITHUB_WORKSPACE/Scripts/Post-Defconfig.sh
+
+          make clean -j$(nproc)
+
+      - name: Download Packages
+        if: env.WRT_TEST != 'true'
+        # 同样可能卡在单个源上；正常 2 分钟，给 45 分钟上限
+        timeout-minutes: 45
+        run: |
+          cd ./wrt/
+          # 2026-12-05：三个 matrix job 同时从 github.com/jow-/lucihttp.git 拉包，
+          # 有时两个 job 撞限流直接 404，第三个却成功。串行重试 3 次即可绕过。
+          for attempt in 1 2 3; do
+            echo "===== make download (attempt $attempt) ====="
+            if make download -j$(nproc); then
+              exit 0
+            fi
+            echo "::warning::make download attempt $attempt failed; retrying after 30s"
+            sleep 30
+          done
+          echo "::error::make download failed after 3 attempts"
+          exit 1
+
+      - name: Verify open-box payload
+        if: env.WRT_TEST != 'true'
+        # 上游只发预编译 tar.gz，首启脚本是按固定路径铺装的（openwrt/initd/...）。
+        # 目录布局一旦变化，固件照样能刷能开机，但 LuCI 里没有入口 / 点进去白屏，
+        # 只有刷完机才发现。这里在编译前把关键路径过一遍，缺了直接失败。
+        timeout-minutes: 10
+        run: |
+          cd ./wrt/
+          # 不是每个配置都带 open-box：PON 系列（无 eMMC，不带面板）就没编这个包，
+          # 此时 dl/ 里当然也不会有它的发布包。先看 .config 再决定要不要校验。
+          if ! grep -q '^CONFIG_PACKAGE_open-box=y' .config; then
+            echo "open-box 未编入 $WRT_CONFIG —— 跳过 payload 校验"
+            exit 0
+          fi
+          PKG="$(ls dl/open-box-*-linux-arm64.tar.gz 2>/dev/null | head -n1)"
+          if [ -z "$PKG" ]; then
+            echo "::error::open-box payload 没下载到 dl/ —— download 阶段没成功"
+            ls -l dl/ 2>/dev/null | grep -i open-box || true
+            exit 1
+          fi
+          echo "payload: $PKG ($(du -h "$PKG" | cut -f1))"
+          LIST=/tmp/openbox.list
+          if ! tar -tzf "$PKG" > "$LIST" 2>/dev/null; then
+            echo "::error::payload 无法解压（文件损坏或不是 tar.gz）"
+            exit 1
+          fi
+          echo "entries: $(wc -l < "$LIST")"
+
+          miss=0
+          check() {
+            if grep -qx "$1" "$LIST" || grep -qx "./$1" "$LIST"; then
+              echo "  ok    $1"
+            else
+              echo "::error::payload 缺少 $1 —— /etc/init.d/open-box-firstboot 铺装时会失败"
+              miss=$((miss + 1))
+            fi
+          }
+          check openwrt/initd/openbox
+          check openwrt/initd/openbox-panel
+          check openwrt/bin/open-box
+          check openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json
+          check openwrt/luci/root/usr/share/rpcd/acl.d/luci-app-openbox.json
+          # 视图 JS 的文件名随版本变，只要求目录下有 .js
+          if grep -qE '^\.?/?openwrt/luci/htdocs/luci-static/resources/view/openbox/[^/]+\.js$' "$LIST"; then
+            echo "  ok    openwrt/luci/htdocs/.../view/openbox/*.js"
+          else
+            echo "::error::payload 缺少 LuCI 视图 JS —— 菜单点进去会白屏"
+            miss=$((miss + 1))
+          fi
+
+          if [ "$miss" -ne 0 ]; then
+            echo "---- payload 里与 open-box 相关的条目（供对照）----"
+            grep -iE 'openbox|open-box' "$LIST" | head -30 || true
+            echo "---- 顶层目录 ----"
+            cut -d/ -f1 "$LIST" | sort -u | head -20
+            exit 1
+          fi
+          echo "open-box payload layout OK"
+
+      - name: Compile Firmware
+        if: env.WRT_TEST != 'true'
+        # 无缓存首次编译约 90 分钟，命中 ccache 约 35 分钟；上限 240 分钟
+        timeout-minutes: 240
+        run: |
+          cd ./wrt/
+          make -j$(nproc) || make -j1 V=s
+
+      - name: Machine Information
+        run: |
+          cd ./wrt/
+          echo "======================="
+          lscpu | grep -E "name|Core|Thread"
+          echo "======================="
+          df -h
+          echo "======================="
+
+      - name: Package Firmware
+        run: |
+          cd ./wrt/ && mkdir -p ./upload/
+
+          cp -f ./.config ./upload/Config-"$WRT_CONFIG"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE".txt
+
+          if [[ $WRT_TEST != 'true' ]]; then
+            echo "WRT_KVER=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^kernel - \K[\d\.]+' {} \;)" >> $GITHUB_ENV
+            echo "WRT_LIST=$(find ./bin/targets/ -type f -name "*.manifest" -exec grep -oP '^luci-(app|theme)[^ ]*' {} \; | tr '\n' ' ')" >> $GITHUB_ENV
+
+            # drop metadata-only artifacts; KEEP the original upstream file names
+            find ./bin/targets/ -iregex ".*\(buildinfo\|json\|sha256sums\|packages\)$" -exec rm -rf {} +
+            find ./bin/targets/ -type f -exec mv -f {} ./upload/ \;
+
+            # ---- 统一文件名（与 ImmortalWrt-R28S 仓库完全一致）-----------------
+            #   <源码>-<分支>-[wifi-no-]<target>-<subtarget>[-<设备>]-<文件系统>[-full]-<发行者>-<日期>.<扩展名>
+            # 发行者段取仓库 owner（sy3tem），放在日期前面。
+            # 默认（带 WiFi）不带 wifi 段；无 WiFi 变体才插一个 wifi-no-。
+            # 例：immortalwrt-master-rockchip-armv8-friendlyarm_nanopi-r28s-squashfs-sysupgrade-sy3tem-26.11.22-09.51.21.img.gz
+            #     immortalwrt-master-wifi-no-rockchip-armv8-...（无 WiFi 变体）
+            # 好处：日期在末尾，同一设备不同批次一眼可分；不再有 vm_/wifi_ 这类前缀，
+            # 也不必在配置名和上游名之间反复对照。
+            # u-boot 一律不发布（刷机用出厂 bootloader 即可）。
+            FULL_MARK=""
+            [[ "${WRT_CONFIG,,}" == *full* ]] && FULL_MARK="-full"
+            cd ./upload
+            for f in *; do
+              [ -f "$f" ] || continue
+              case "$f" in
+                Config-*|*u-boot*) continue ;;
+                # 裸 Image / image-*.dtb 是内核和 dtb 的中间产物（ZTE target 的
+                # KERNELNAME 就是 "Image dtbs"）；rootfs.cpio* 是 initramfs 的中间
+                # 产物（ZWRT 开了 TARGET_ROOTFS_INITRAMFS 才会有）。刷机都用不上，
+                # 不进 Release。
+                Image|Image.gz|image-*|*.dtb|rootfs*|*.cpio|*.cpio.gz) rm -f "$f"; continue ;;
+              esac
+              # ！扩展名不能按「第一个点」切：ZWRT 的镜像名带版本号
+              # （immortalwrt-25.12-snapshot-r0-xxx-...），用 %%.* / #*. 会把名字
+              # 拆成 immortalwrt-25 和 12-snapshot-...，发布出来一串乱码。
+              # 这里按已知后缀切，未知后缀退回「最后一个点」。
+              case "$f" in
+                *.img.gz) base="${f%.img.gz}"; ext="img.gz" ;;
+                *.tar.gz) base="${f%.tar.gz}"; ext="tar.gz" ;;
+                *.*)      base="${f%.*}";     ext="${f##*.}" ;;
+                *)        continue ;;
+              esac
+              # ！必须带 || true：bin/targets 里除了固件还有 Image / image-*.dtb
+              # 这类辅助文件（ZTE target 的 KERNELNAME 就是 "Image dtbs"），它们名字里
+              # 没有 target 关键字。grep 没匹配到时返回 1，而 bash -e 下
+              # name="$(...)" 的赋值会直接让脚本静默退出 —— 表现为 Package Firmware
+              # 一行日志都没有就失败（2026-12-03 zte 两条 run 都栽在这里）。
+              name="$(printf '%s' "$base" | grep -io "\($WRT_TARGET\).*" || true)"
+              # 上游名里已带 -full 时不再重复追加
+              [[ "$name" == *full ]] && FULL_MARK=""
+              # 兜底：若文件名里没有 target 关键字（多 profile 配置、或上游改名），
+              # 退化为「去掉 immortalwrt-snapshot-r0-<hash>- 前缀」，避免二次拼接
+              [ -n "$name" ] || name="$(printf '%s' "$base" | sed -E 's/^[^-]+-snapshot-r[0-9]+-[0-9a-f]+-//')"
+              mv -f "$f" "${WRT_INFO}-${WRT_BRANCH}-${WRT_WIFI_MARK}${name}${FULL_MARK}-${WRT_USER}-${WRT_DATE}.${ext}"
+            done
+            rm -f ./*u-boot*
+            cd ..
+
+            make clean -j$(nproc)
+          fi
+
+      - name: Verify no-WiFi image
+        # 硬门禁：*-NOWIFI* 变体必须**真的**不含无线栈。
+        # 只看 .config 会误判——设备 mk 的 DEVICE_PACKAGES 被裁掉之后，
+        # .config 里仍留着 wpad-* / wifi-scripts / kmod-aic8800-* 这些 =m 行
+        # （R28S-NOWIFI 就是这种情况），但它们到底进没进镜像只有 .manifest 说了算。
+        # 所以这里直接查最终 rootfs 的装机包清单，命中任何无线包就失败、不发 Release。
+        if: env.WRT_TEST != 'true' && env.WRT_VARIANT == 'nowifi'
+        run: |
+          set -eu
+          shopt -s nullglob
+          MANS=(./wrt/upload/*.manifest)
+          [ "${#MANS[@]}" -gt 0 ] || { echo "::error::no .manifest produced"; exit 1; }
+          PAT='^(wpad|wpad-[^ ]*|kmod-mac80211[^ ]*|kmod-ath[^ ]*|ath[0-9]+k-firmware[^ ]*|wifi-scripts|kmod-aic8800[^ ]*|aic8800-[a-z]+-firmware|ipq-wifi-[^ ]*|hostapd[^ ]*|kmod-mt79[^ ]*|mt79[0-9]+-firmware) '
+          rc=0
+          for MAN in "${MANS[@]}"; do
+            echo "checking $MAN"
+            BAD=$(grep -Ei "$PAT" "$MAN" || true)
+            if [ -n "$BAD" ]; then
+              echo "$BAD"
+              echo "::error file=$MAN::no-WiFi image still ships the wireless stack"
+              rc=1
+            fi
+          done
+          [ "$rc" -eq 0 ] && echo "OK: no wireless packages in the image"
+
+      - name: Verify PON stack
+        # PonWrt 门禁：固件少了 PON 驱动或用户态照样能开机、能进 LuCI，
+        # 插上光纤才发现 PON 不亮 —— 这种问题不能靠人肉发现。
+        # 与 no-WiFi 门禁同套路：不看 .config，直接查最终镜像的装机清单。
+        if: env.WRT_TEST != 'true' && startsWith(env.WRT_CONFIG, 'PON-')
+        run: |
+          set -eu
+          shopt -s nullglob
+          MANS=(./wrt/upload/*.manifest)
+          [ "${#MANS[@]}" -gt 0 ] || { echo "::error::no .manifest produced"; exit 1; }
+          rc=0
+          for MAN in "${MANS[@]}"; do
+            echo "checking $MAN"
+            for PKG in kmod-airoha-xpon airoha-ponctl airoha-pond luci-app-pon; do
+              if grep -qE "^$PKG " "$MAN"; then
+                echo "  ok    $PKG"
+              else
+                echo "::error file=$MAN::PON stack incomplete: missing $PKG"
+                rc=1
+              fi
+            done
+          done
+          [ "$rc" -eq 0 ] && echo "OK: PON stack present in every image"
+
+      - name: Verify ZTE stack
+        # ZWRT 门禁：NPU / PON 驱动或光猫用户态缺一个，机器照样能开机、能进 LuCI，
+        # 插上光纤才发现 PON 不亮。与 PON 门禁同套路 —— 不看 .config，直接查最终
+        # 镜像的装机清单。缺驱动直接失败（这种固件刷上去没有意义），
+        # LuCI 侧的几个包只警告（CLI 还能用）。
+        if: env.WRT_TEST != 'true' && startsWith(env.WRT_CONFIG, 'ZWRT-')
+        run: |
+          set -eu
+          shopt -s nullglob
+          MANS=(./wrt/upload/*.manifest)
+          [ "${#MANS[@]}" -gt 0 ] || { echo "::error::no .manifest produced"; exit 1; }
+          rc=0
+          for MAN in "${MANS[@]}"; do
+            echo "checking $MAN"
+            for PKG in kmod-zte-npu kmod-zte-fnoffload zte-core \
+                       kmod-zte-direct-ge kmod-zte-npu-pon zte-pon-tools; do
+              if grep -qE "^$PKG " "$MAN"; then
+                echo "  ok    $PKG"
+              else
+                echo "::error file=$MAN::ZTE stack incomplete: missing $PKG"
+                rc=1
+              fi
+            done
+            for PKG in luci-app-zte-pon luci-app-zte-sqm luci-theme-argon; do
+              if grep -qE "^$PKG " "$MAN"; then
+                echo "  ok    $PKG"
+              else
+                echo "::warning file=$MAN::$PKG missing from the image"
+              fi
+            done
+
+            # Wi-Fi 隔离（2026-12-03 反馈）：不带 Wi-Fi 的 ZTE 机型（HX5 这类
+            # 光猫没有无线）镜像里绝不能出现无线驱动/服务 —— 无线栈会去碰
+            # PCIe 根复合体，在没有 Wi-Fi 的板子上探测就是挂死。有 Wi-Fi 的机型
+            # 配置名里带 wifi / g7615v2，跳过这段。
+            case "${WRT_CONFIG^^}" in
+              *WIFI*|*MT76*) echo "  wifi-skip  ${WRT_CONFIG} is a Wi-Fi config" ;;
+              *)
+                WIFI_HIT="$(grep -E "^(kmod-mac80211|kmod-cfg80211|kmod-mt76[^ ]*|kmod-mt7915e|kmod-mt7916-firmware|kmod-zte-mt7916-mtwifi|zte-mtwifi-support|wifi-scripts|hostapd[^ ]*|wpad[^ ]*) " "$MAN" || true)"
+                if [ -n "$WIFI_HIT" ]; then
+                  echo "$WIFI_HIT"
+                  echo "::error file=$MAN::non-Wi-Fi ZTE image ships the wireless stack"
+                  rc=1
+                else
+                  echo "  ok    no wireless stack (Wi-Fi isolation)"
+                fi
+                ;;
+            esac
+          done
+          [ "$rc" -eq 0 ] && echo "OK: ZTE stack present in every image"
+
+      - name: Upload Fail Image (debug)
+        # 编译/校验失败时只留排障材料：配置快照 + 包清单（几 MB 量级），
+        # 不再上传 145-170 MB 的整机镜像。账号的 Actions artifact 配额只有
+        # 500 MB（与 GitHub Packages 共享），一次失败就吃掉三分之一，两三
+        # 次叠加直接触发 90% 告警（2026-11-26 已踩过）。失败现场靠同一运行
+        # 的 Compile Firmware 日志就能定位；确实需要镜像时，把下面 path 临时
+        # 加回 *.img.gz / *.bin 再重跑即可。
+        if: failure() && env.WRT_TEST != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-${{env.WRT_CONFIG}}-${{env.WRT_DATE}}
+          path: |
+            ./wrt/upload/*.txt
+            ./wrt/upload/*.manifest
+          if-no-files-found: ignore
+          retention-days: 1
+
+      - name: Upload Test Config
+        # TEST runs never touch the Releases page; hand the generated .config
+        # back as a workflow artifact so it can still be inspected/verified.
+        if: env.WRT_TEST == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Config-${{env.WRT_CONFIG}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
+          path: ./wrt/upload/*.txt
+          retention-days: 7
+
+      - name: Release Firmware
+        # TEST runs only emit a .config, never a release
+        if: env.WRT_TEST != 'true'
+        uses: softprops/action-gh-release@master
+        with:
+          # 按平台分开：rk-26.11.22 / qca-26.11.22 / pon-26.11.22。
+          # 同平台同一天多次构建会合并进同一个 Release，不同平台互不混。
+          tag_name: ${{env.WRT_FAMILY}}-${{env.WRT_DATE_DAY}}
+          name: ${{env.WRT_FAMILY}}-${{env.WRT_DATE_DAY}}
+          files: ./wrt/upload/*.*
+          body: |
+            这个 Release 只放 ${{env.WRT_FAMILY}}（${{env.WRT_TARGET}}）这一个平台的固件。
+            同平台当天多次构建会合并到这里，别的平台去各自的 Release 取。
+
+            源码：${{env.WRT_REPO}}
+            分支：${{env.WRT_BRANCH}}
+            提交：${{env.WRT_HASH}}
+
+            配置：${{env.WRT_CONFIG}}
+            平台：${{env.WRT_TARGET}}
+
+            登录地址：${{env.WRT_IP}}
+            登录密码：${{env.WRT_PW}}
+
+            WIFI名称：${{env.WRT_SSID}}
+            WIFI密码：${{env.WRT_WORD}}
+
+            内核版本：${{env.WRT_KVER}}
+            插件列表：${{env.WRT_LIST}}
+
+            文件命名：
+              <源码>-<分支>-[wifi-no-]<平台>-<子目标>[-<设备>]-<文件系统>-<发布者>-<时间>.<扩展名>
+              例：immortalwrt-master-rockchip-armv8-friendlyarm_nanopi-r28s-squashfs-sysupgrade-sy3tem-26.11.22-09.51.21.img.gz
+            默认（带 WiFi）文件名里没有 wifi 段；无 WiFi 变体多一段 wifi-no-，方便和默认版区分。
+            对应的配置快照为 Config-<配置名>-<源码>-<分支>-<时间>.txt。
