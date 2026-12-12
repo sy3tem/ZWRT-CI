@@ -35,7 +35,7 @@ if [ -f "$TPL/g100s/devices.mk" ] && ! grep -q 'Device/zte_g100s-17n3' target/li
 	echo "[0] G100S/G100P 设备定义已追加到 pon-onus.mk"
 fi
 
-===== Inject ZWRT (ZTE ZX279133) ====="
+echo "===== Inject ZWRT (ZTE ZX279133) ====="
 
 if [ ! -d "./target/linux/zte" ]; then
 	echo "::error::源码树里没有 target/linux/zte —— 这个配置必须配 fxfall/ZWRT 用"
