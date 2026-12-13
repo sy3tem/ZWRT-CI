@@ -9,3 +9,9 @@ if uci -q get prism.config >/dev/null 2>&1; then
 	uci commit prism
 fi
 exit 0
+
+# Router role: ensure LAN DHCP/RA are on (ZTE ONU default disables them)
+uci -q set dhcp.lan.dhcpv4='server'
+uci -q set dhcp.lan.dhcpv6='server'
+uci -q set dhcp.lan.ra='server'
+uci -q commit dhcp
