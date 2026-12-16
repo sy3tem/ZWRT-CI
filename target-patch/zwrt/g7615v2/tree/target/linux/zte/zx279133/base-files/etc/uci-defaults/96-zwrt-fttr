@@ -1,0 +1,10 @@
+#!/bin/sh
+# First-boot default for G7615V2: enable the ZX279201/UX3326 FTTR downlink.
+# Preserve a later user choice on subsequent boots.
+[ "$(uci -q get system.@system[0].zwrt_fttr_default)" = "1" ] && exit 0
+grep -q 'zte,g7615v2' /proc/device-tree/compatible 2>/dev/null || exit 0
+uci -q set zte_fttr.global.enabled='1'
+uci -q set system.@system[0].zwrt_fttr_default='1'
+uci -q commit zte_fttr
+uci -q commit system
+exit 0
