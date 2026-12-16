@@ -1,7 +1,6 @@
 --- a/drivers/mfd/zx279201.c
 +++ b/drivers/mfd/zx279201.c
-@@ -218,14 +218,19 @@
- static bool zx201_miniolt_reg_allowed(unsigned int reg, bool write)
+@@ -2,9 +2,14 @@
  {
  	/* GPON control, GEM/DBA tables and management registers. */
  	if ((reg >= 0x030000 && reg <= 0x030fff) ||
@@ -10,15 +9,15 @@
 +	    (reg >= 0x050000 && reg <= 0x050fff) ||
 +	    (reg >= 0x060000 && reg <= 0x060fff) ||
 +	    reg == 0x0b0021 || reg == 0x0b0035)
- 		return true;
- 
-+	if (reg == 0x004400) /* GPON downstream TX disable */
 +		return true;
 +
++	if (reg == 0x004400) /* GPON downstream TX disable */
+ 		return true;
+ 
  	return !write && (reg == ZX201_ID_REG || reg == ZX201_INNERPORT_MAC ||
  			  reg == ZX201_INNERPORT_MAC + 1 || reg == ZX201_INNERPORT_MAC + 9);
- }
-@@ -263,6 +268,8 @@
+@@ -45,8 +50,10 @@
+ 		ret = regmap_write(zx201_miniolt_map, reg, get_unaligned_be32(request.data));
  	else {
  		ret = regmap_read(zx201_miniolt_map, reg, &value);
  		if (!ret) {
@@ -27,3 +26,4 @@
  			request.result = cpu_to_le32(value);
  			if (copy_to_user(buf, &request, sizeof(request)))
  				ret = -EFAULT;
+ 		}
