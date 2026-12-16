@@ -5,8 +5,8 @@
 +	else if (0) /* ZWRT fttrd needs full ZX201 register space */
 --- a/drivers/mfd/zx279201.c
 +++ b/drivers/mfd/zx279201.c
-@@ -1 +1 @@
--			request.result = cpu_to_le32(value);
+@@ -1,2 +1,4 @@
+ 		if (!ret) {
 +			if (reg == ZX201_ID_REG && value == 0xffffffffU)
-				value = ZX201_ID << 16;
-			request.result = cpu_to_le32(value);
++				value = 0x201d0000U;
+ 			request.result = cpu_to_le32(value);
