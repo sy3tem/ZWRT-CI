@@ -25,6 +25,10 @@ UDIR="./package/base-files/files/etc/uci-defaults"
 
 
 # ---- G100S/G100P: 文件级设备注入（DTS/base-files + 追加设备定义）----------
+if [ -d "$TPL/g7615v2/tree" ]; then
+	cp -a "$TPL/g7615v2/tree/." ./
+	echo "[0] G7615V2 驱动补丁已铺入"
+fi
 if [ -d "$TPL/g100s/tree" ]; then
 	cp -a "$TPL/g100s/tree/." ./
 	echo "[0] G100S/G100P 设备文件已铺入"
