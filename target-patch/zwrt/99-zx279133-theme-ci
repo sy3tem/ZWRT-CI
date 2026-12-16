@@ -1,23 +1,19 @@
 #!/bin/sh
-# ImmortalWrt-CI: default theme = luci-theme-vantage (vantage on every ZTE build).
+# ZWRT-CI: default theme = luci-theme-zwrt.
 #
-# Upstream's 99-zx279133-theme points a fresh install at Design; this file sorts
-# after it (same dir, larger name) and only rewrites the board default:
-#   - marker present                -> already decided (first boot or user), exit
-#   - empty / Design / Bootstrap    -> still the board default, switch to vantage
-#   - anything else                 -> user's own choice, just record the marker
-# The marker lives in /etc/config/luci, which sysupgrade preserves.
+# 上游 99-zx279133-theme 把全新安装指向 Design；本文件排在它后面，
+# 只在仍是板级默认（空/Design/Bootstrap/Vantage）时切到 ZWRT，
+# 用户自己选过其它主题则尊重。
 marker="$(uci -q get luci.main.ci_theme)"
-[ -n "$marker" ] && exit 0
+[ "$marker" = "zwrt-v1" ] && exit 0
 
-# no vantage in this build? leave the boot default alone.
-[ -d /www/luci-static/vantage ] || exit 0
+[ -d /www/luci-static/zwrt ] || exit 0
 
 current="$(uci -q get luci.main.mediaurlbase)"
 case "$current" in
-	""|/luci-static/bootstrap|/luci-static/design)
-		uci -q set luci.main.mediaurlbase='/luci-static/vantage'
-		uci -q set luci.main.ci_theme='vantage-v1'
+	""|/luci-static/bootstrap|/luci-static/design|/luci-static/vantage)
+		uci -q set luci.main.mediaurlbase='/luci-static/zwrt'
+		uci -q set luci.main.ci_theme='zwrt-v1'
 		;;
 	*)
 		uci -q set luci.main.ci_theme='user'

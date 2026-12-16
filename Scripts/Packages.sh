@@ -43,6 +43,23 @@ fi
 # passwall + xray-core was dropped earlier, then luci-app-openclash went too.
 # Nothing to vendor, patch, or extract for a proxy now — keep it that way.
 
+# ---- luci-theme-zwrt（ZWRT 主题）------------------------------------------
+# 自包含主题包，不依赖 luci.mk；仅 V2 配置显式选中，
+# 但为了让 zte 构建都能按需切换，统一把源码放进 package/。
+if [ ! -d "$PKG_PATH/luci-theme-zwrt" ]; then
+	git clone -q --depth=1 https://github.com/AA9skillz-BN/luci-theme-zwrt.git "$TREE_ROOT/.zwrt-theme-src" || \
+		echo "::warning::luci-theme-zwrt clone failed"
+	if [ -d "$TREE_ROOT/.zwrt-theme-src/luci-theme-zwrt" ]; then
+		cp -r "$TREE_ROOT/.zwrt-theme-src/luci-theme-zwrt" "$PKG_PATH/"
+		echo "luci-theme-zwrt injected (d91d0e2276)"
+	elif [ -d "$TREE_ROOT/.zwrt-theme-src" ]; then
+		cp -r "$TREE_ROOT/.zwrt-theme-src" "$PKG_PATH/luci-theme-zwrt"
+		rm -rf "$PKG_PATH/luci-theme-zwrt/.git"
+		echo "luci-theme-zwrt injected (root package layout)"
+	fi
+	rm -rf "$TREE_ROOT/.zwrt-theme-src"
+fi
+
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
 RUST_FILE=$(find "$TREE_ROOT/feeds/packages/" -maxdepth 3 -type f -wholename "*/rust/Makefile" 2>/dev/null | head -1)
 if [ -n "$RUST_FILE" ] && [ -f "$RUST_FILE" ]; then
