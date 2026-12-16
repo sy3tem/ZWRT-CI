@@ -1,19 +1,12 @@
 --- a/drivers/mfd/zx279201.c
 +++ b/drivers/mfd/zx279201.c
-@@ -1,13 +1,15 @@
+@@ -1 +1 @@
 -	else if (!zx201_miniolt_reg_allowed(reg, write))
-+	else if (0) /* ZWRT fttrd needs the full ZX201 register space */
- 		ret = -EACCES;
- 	else if (!zx201_miniolt_map)
- 		ret = -ENODEV;
- 	else if (write)
- 		ret = regmap_write(zx201_miniolt_map, reg, get_unaligned_be32(request.data));
- 	else {
- 		ret = regmap_read(zx201_miniolt_map, reg, &value);
- 		if (!ret) {
++	else if (0) /* ZWRT fttrd needs full ZX201 register space */
+--- a/drivers/mfd/zx279201.c
++++ b/drivers/mfd/zx279201.c
+@@ -1 +1 @@
+-			request.result = cpu_to_le32(value);
 +			if (reg == ZX201_ID_REG && value == 0xffffffffU)
-+				value = ZX201_ID << 16;
- 			request.result = cpu_to_le32(value);
- 			if (copy_to_user(buf, &request, sizeof(request)))
- 				ret = -EFAULT;
- 		}
+				value = ZX201_ID << 16;
+			request.result = cpu_to_le32(value);
