@@ -3,7 +3,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=zte-home-rpcd
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_LICENSE:=GPL-2.0-only
 
 include $(INCLUDE_DIR)/package.mk
@@ -11,19 +11,22 @@ include $(INCLUDE_DIR)/package.mk
 define Package/zte-home-rpcd
   SECTION:=utils
   CATEGORY:=Utilities
-  TITLE:=ZWRT homepage rpcd telemetry plugin
+  TITLE:=ZWRT homepage (LuCI view + rpcd telemetry plugin)
   DEPENDS:=@TARGET_zte +rpcd +libubus +libubox +libblobmsg-json +libjson-c +zte-pon-tools
 endef
 
 define Package/zte-home-rpcd/description
-  Native rpcd plugin exposing zte.pon.home for the ported ZWRT homepage.
-  Uses the upstream zte-ponctl status-json telemetry when the v4 SHM page
-  is not available.
+  Ported ZWRT homepage: LuCI view/assets plus the native rpcd plugin exposing
+  zte.pon.home telemetry from upstream zte-ponctl status-json.
 endef
 
 define Package/zte-home-rpcd/postinst
 #!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] || /etc/init.d/rpcd reload >/dev/null 2>&1 || true
+[ -n "$${IPKG_INSTROOT}" ] || {
+	rm -f /tmp/luci-indexcache.*
+	rm -rf /tmp/luci-modulecache/
+	/etc/init.d/rpcd reload >/dev/null 2>&1 || true
+}
 endef
 
 define Build/Prepare
@@ -42,6 +45,14 @@ endef
 define Package/zte-home-rpcd/install
 	$(INSTALL_DIR) $(1)/usr/lib/rpcd
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/zte-pon.so $(1)/usr/lib/rpcd/zte-pon.so
+	$(INSTALL_DIR) $(1)/www/luci-static/resources/view/zte-home
+	$(INSTALL_DATA) ./ui/index.js $(1)/www/luci-static/resources/view/zte-home/index.js
+	$(INSTALL_DIR) $(1)/www/luci-static/zte-home
+	$(INSTALL_DATA) ./ui/home.css $(1)/www/luci-static/zte-home/home.css
+	$(INSTALL_DIR) $(1)/usr/share/luci/menu.d
+	$(INSTALL_DATA) ./ui/menu.json $(1)/usr/share/luci/menu.d/luci-app-zte-home.json
+	$(INSTALL_DIR) $(1)/usr/share/rpcd/acl.d
+	$(INSTALL_DATA) ./ui/acl.json $(1)/usr/share/rpcd/acl.d/luci-app-zte-home.json
 endef
 
 $(eval $(call BuildPackage,zte-home-rpcd))
