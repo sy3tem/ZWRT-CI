@@ -6,8 +6,13 @@
 # Receives WRT_CONFIG / WRT_TARGET via env.
 
 # ---- default theme + IP + hostname + timezone ----
+# 有的机型配置（如 G7615V2）已经显式切到 luci-theme-zwrt；此时以配置为准，
+# 不再把 workflow 默认的 WRT_THEME=vantage 追加进来，避免多编一套 Vantage。
+THEME_PKG="$WRT_THEME"
+grep -q '^CONFIG_PACKAGE_luci-theme-zwrt=y' ./.config 2>/dev/null && THEME_PKG="zwrt"
+echo "build theme: $THEME_PKG"
 sed -i "/attendedsysupgrade/d" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
-sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
+sed -i "s/luci-theme-bootstrap/luci-theme-$THEME_PKG/g" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
 sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $(find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" 2>/dev/null) 2>/dev/null
 
 WIFI_SH=$(find ./target/linux/{mediatek/filogic,qualcommax}/base-files/etc/uci-defaults/ -type f -name "*set-wireless.sh" 2>/dev/null)
@@ -42,7 +47,7 @@ echo "default root password set to 'password'!"
 # ---- luci / theme / language appended to .config ----
 echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
+echo "CONFIG_PACKAGE_luci-theme-$THEME_PKG=y" >> ./.config
 
 # ---- apk feed = official (snapshots) ----
 # dependency chain: IMAGEOPT -> VERSIONOPT -> VERSION_REPO (all three required,
