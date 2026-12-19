@@ -3,11 +3,10 @@
 # Post-defconfig fixups. Runs AFTER `make defconfig`, with CWD = tree root.
 #
 # WHY this exists:
-#   A device's DEVICE_PACKAGES (from image/*.mk or ipq60xx.mk) are emitted into
-#   .config as CONFIG_TARGET_DEVICE_PACKAGES_<target>_DEVICE_<dev>="..." and are
+#   A device's DEVICE_PACKAGES (from image/*.mk) are emitted into .config as
+#   CONFIG_TARGET_DEVICE_PACKAGES_<target>_DEVICE_<dev>="..." and are
 #   FORCE-INSTALLED into the rootfs — setting CONFIG_PACKAGE_<x>=n does NOT
-#   remove them. So for the *-NOWIFI* variants that string must be trimmed here,
-#   after defconfig has regenerated it.
+#   remove them. Theme trimming therefore also edits those package lists.
 
 set -e
 
@@ -133,20 +132,10 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 		echo "post-defconfig: 关掉 luci-proto-wireguard（上游 DEFAULT_PACKAGES 强带）"
 	fi
 
-	# ---- 只保留 luci-theme-vantage，去掉其它主题省空间 -------------------
-	# 上游 zte target.mk / pon-onus.mk 的 DEVICE_PACKAGES 里带着
-	# luci-theme-bootstrap + luci-theme-design；现在默认主题是 vantage，
-	# 这两个纯占空间。_trim_themes.py 会同时清 .config 的 PACKAGE 行和
+	# ---- 全系统一 ZWRT 主题 ---------------------------------------------
+	# 清掉上游默认带入的其它主题/旧的 Vantage 仪表盘包，避免无用编译。
+	# _trim_themes.py 会同时处理 .config 的 PACKAGE 行和
 	# CONFIG_TARGET_DEVICE_PACKAGES_* 列表（后者是 force-install 的来源）。
-	# 脚本自带保护：没有选中 luci-theme-vantage 就什么都不删。
 	python3 "$GITHUB_WORKSPACE/Scripts/_trim_themes.py" || true
 fi
 
-if [[ "${WRT_CONFIG^^}" != *NOWIFI* ]]; then
-	echo "post-defconfig: not a NOWIFI config, nothing to trim"
-	exit 0
-fi
-
-echo "post-defconfig: trimming WiFi packages from device package lists"
-python3 "$GITHUB_WORKSPACE/Scripts/_trim_wifi.py"
-echo "post-defconfig: done"

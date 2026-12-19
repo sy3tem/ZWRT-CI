@@ -8,7 +8,7 @@
 #   target-patch/zwrt/*.patch   按文件名顺序 git apply；补丁是上游对齐的增量
 #   target-patch/zwrt/<file>    同一个文件的副本，补丁打不上时做文件级兜底
 #
-# 目前只有一条：首启默认主题从上游的 Design 换成 argon（CI 基线）。
+# 目前主题相关：首启默认从上游的 Design 换成 luci-theme-zwrt（全系统一）。
 # 上游改了那个目录的写法时，补丁会失败，这里退回直接铺文件，并打 warning ——
 # 编译不因此中断，但日志里会明确提示去看一眼。
 #
@@ -50,7 +50,7 @@ fi
 # 两层：
 #   target-patch/zwrt/*.patch                 所有 ZTE 设备共用（CI 基线：默认主题）
 #   target-patch/zwrt/<device>/*.patch        只在配置名带 <device> 时打（设备移植）
-# 设备移植补丁动的是 DTS / PCIe 驱动 / 设备包，HX5 用不到也绝不能打上去。
+# 设备移植补丁动的是 DTS / PCIe 驱动 / 设备包，不能打到不匹配的机型上。
 shopt -s nullglob
 CFG_LC="${WRT_CONFIG,,}"
 
@@ -145,9 +145,9 @@ if [ -d ./tmp ]; then
 	echo "[1] 清掉 tmp/.targetinfo（设备元数据会重新生成）"
 fi
 
-# ---- 2) 兜底 + 校验：首启默认主题 = argon ----
+# ---- 2) 兜底 + 校验：首启默认主题 = luci-theme-zwrt ----
 mkdir -p "$ZTE_UD"
-if [ ! -f "$THEME_UD" ] || ! grep -q 'luci-static/vantage' "$THEME_UD"; then
+if [ ! -f "$THEME_UD" ] || ! grep -q 'zwrt-v1' "$THEME_UD"; then
 	install -D -m 755 "$TPL/99-zx279133-theme-ci" "$THEME_UD"
 	echo "[2] 99-zx279133-theme-ci 已铺入（文件级兜底）"
 
@@ -158,10 +158,10 @@ if [ -f "$TPL/98-zwrt-defaults" ]; then
 fi
 
 fi
-if grep -q 'luci-static/vantage' "$THEME_UD"; then
-	echo "[2] 默认主题 = vantage（首启覆盖上游的 Design）"
+if grep -q 'zwrt-v1' "$THEME_UD"; then
+	echo "[2] 默认主题 = luci-theme-zwrt（首启覆盖上游的 Design）"
 else
-	echo "::error::默认主题没改成 vantage"
+	echo "::error::默认主题没改成 luci-theme-zwrt"
 	exit 1
 fi
 
@@ -272,11 +272,11 @@ echo "[3] 99-zte-flow-offload-off installed (fw4 flow offload 默认关闭)"
 
 # ---- 3b) 上游那个把主题写死成 Design 的脚本还在吗 ----
 # 我们的主题文件排在它后面才生效。它要是被上游改名/删掉，这里提醒一下，
-# 不中断（argon 照样会被装进镜像，只是首启没人去改 mediaurlbase）。
+# 不中断（上游首启脚本行为变化会记录 warning）。
 if [ -f "$ZTE_UD/99-zx279133-theme" ]; then
 	echo "[3] 上游 99-zx279133-theme 在位，我们的脚本排在它后面"
 else
-	echo "::warning::上游 99-zx279133-theme 不见了（改了名？），确认 argon 首启默认是否还有效"
+	echo "::warning::上游 99-zx279133-theme 不见了（改了名？），确认 zwrt 首启默认是否还有效"
 fi
 
 # ---- 4) ZTE 栈落点自检：对应 profile 必须在这棵树里 ----
@@ -287,7 +287,6 @@ for f in "./target/linux/zte/image/pon-onus.mk" \
 done
 
 case "$CFG_LC" in
-*hx5*)      DEV_PROFILE="Device/cmdc_hx5-9salite" ;;
 *g7615v2*)  DEV_PROFILE="Device/zte_g7615v2" ;;
 *)          DEV_PROFILE="" ;;
 esac

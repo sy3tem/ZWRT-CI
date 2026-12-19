@@ -1,27 +1,19 @@
 # SPDX-License-Identifier: MIT
-# ZTE ZX279133 / ZX279132（ZWRT）编译矩阵。
+# ZTE ZX279133 / ZX279132 (ZWRT) 编译矩阵。
 #
-# Devices : CMDC HX5-9saLite（cmdc_hx5-9salite，OEM 板号 F627 V6.0）
-# Source  : fxfall/ZWRT @ master —— ImmortalWrt v25.12.1 + Linux 7.3 的 ZTE 分支。
-#           NPU 硬件转发（kmod-zte-npu / fnoffload）、原生 PON（kmod-zte-npu-pon /
-#           zte-pon-tools）、BTTL SEC 这些包只在这棵树里有，换成官方 immortalwrt
-#           编出来是个空 target。
-# Config  : Config/GENERAL.txt（本仓库统一基线）+ Config/ZWRT-<设备>.txt（ZTE 差异）
-# Patch   : target-patch/zwrt/*.patch —— 叠在上游上的最小补丁集，由
-#           Scripts/Inject-ZTE.sh 在 feeds 装好之后打上树
-# Build   : 原生 runner（apt 装依赖），不走 docker / 容器，与 RK/QCA/PON 三条线一致
+# Targets : G7615AV5 / G7615V2 / G100S / G100P（原生 mt76）
+# Source  : fxfall/ZWRT @ next
+# Config  : Config/GENERAL.txt + Config/ZWRT-<设备>.txt
+# Patch   : target-patch/zwrt/* —— 由 Scripts/Inject-ZTE.sh 注入源码树
+# Theme   : luci-theme-zwrt（全系统一）
 #
-# 产物：immortalwrt-<…>-zte-zx279133-cmdc_hx5-9salite-squashfs-sysupgrade.bin
-#       + 同名 initramfs.itb（RAM 启动 / 救砖）。
-# 刷机：zxboot 的 kernel1 槽刷 sysupgrade.bin；起不来就用 initramfs.itb 走 TFTP。
-
 name: ZWRT-CI
 
 on:
   workflow_dispatch:
     inputs:
       CONFIGS:
-        description: 'JSON 数组，如 ["ZWRT-HX5"]；留空则编译全部。'
+        description: 'JSON 数组，如 ["ZWRT-G7615V2-MT76"]；留空则编译全部。'
         required: false
         type: string
       PACKAGE:
@@ -49,7 +41,7 @@ jobs:
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       WRT_CONFIG: ${{matrix.CONFIG}}
-      WRT_THEME: vantage
+      WRT_THEME: zwrt
       WRT_NAME: ImmortalWrt
       WRT_SSID: ImmortalWrt
       WRT_WORD: '12345678'
