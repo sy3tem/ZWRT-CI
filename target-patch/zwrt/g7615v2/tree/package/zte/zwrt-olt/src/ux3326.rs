@@ -2183,6 +2183,35 @@ impl Ux3326Transceiver {
         Ok(v2)
     }
 
+    /// V2/G7615V2 boards ship the legacy 1,344 B blob; its initialize path must be allowed
+    /// through the fail-closed gate even though the G100 full-page format is not available.
+    fn require_board_calibration(&self) -> Result<()> {
+        let Some(ref cal) = self.cal else {
+            return Err(OltError::SafetyInterlock(
+                "缺少已校验的 UX3326S 出厂标定文件 (bob_ux3326s.bin / bob_ux3326.bin)，拒绝初始化与开光".to_string(),
+            ));
+        };
+        if cal.unbound_file {
+            return Err(OltError::SafetyInterlock(
+                "光模块标定文件未与本机出厂标定核对，拒绝开光".to_string(),
+            ));
+        }
+        match &cal.data {
+            Ux3326CalData::V2Full5744(_) => {
+                let _ = self.require_board_v2_calibration()?;
+                Ok(())
+            }
+            Ux3326CalData::Legacy1344 { init_block, .. } => {
+                if init_block.iter().all(|&b| b == 0 || b == 0xff) {
+                    return Err(OltError::SafetyInterlock(
+                        "UX3326S 旧版标定 init block 全 0/0xFF，判定为未标定或损坏文件".to_string(),
+                    ));
+                }
+                Ok(())
+            }
+        }
+    }
+
     /// Uploads and readback-verifies the full `5,744 B` UX3326S calibration tables in exact
     /// OEM `load_A2_Table_to_UX3326S` + `init_UX3326S` order (only permitted while laser is OFF).
     pub fn program_and_verify_init_block(&mut self) -> Result<()> {
@@ -2204,15 +2233,29 @@ impl Ux3326Transceiver {
             ));
         };
 
-        match cal.data {
-            Ux3326CalData::V2Full5744(v2) => self.program_and_verify_v2(&v2),
-            Ux3326CalData::Legacy1344 { .. } => {
-                self.init_verified = false;
-                Err(OltError::SafetyInterlock(
-                    "旧版 1344 字节标定格式不适配 UX3326S，拒绝编程".to_string(),
-                ))
-            }
+        match &cal.data {
+            Ux3326CalData::V2Full5744(v2) => self.program_and_verify_v2(v2),
+            Ux3326CalData::Legacy1344 { init_block, .. } => self.program_and_verify_legacy(init_block),
         }
+    }
+
+    fn program_and_verify_legacy(&mut self, init_block: &[u8; UX3326_INIT_BLOCK_LEN]) -> Result<()> {
+        self.init_verified = false;
+        // Matches the factory C fttrd legacy path: write 0x00..0x27 at 1 ms/byte,
+        // then read the full block back. The legacy blob has no page-LUT payload.
+        let written = self.write_seq_paced(0x00, init_block)?;
+        let mut cur = [0u8; UX3326_INIT_BLOCK_LEN];
+        self.i2c.read_block(UX3326_I2C_ADDR, 0x00, &mut cur)?;
+        if &cur != init_block {
+            return Err(OltError::SafetyInterlock(
+                "UX3326S 初始化 0x00..0x27 回读与旧版标定不一致".to_string(),
+            ));
+        }
+        self.bytes_written = written;
+        self.pages_verified = 0;
+        self.calibrated = true;
+        self.init_verified = true;
+        Ok(())
     }
 
     fn program_and_verify_v2(&mut self, v2: &Ux3326CalV2) -> Result<()> {
@@ -2286,8 +2329,8 @@ impl Ux3326Transceiver {
         self.init_verified = false;
         self.calibrated = false;
 
-        // Fail-closed P0-01 gate: refuse initialization without a valid board-appropriate 5744B blob.
-        let _ = self.require_board_v2_calibration()?;
+        // Fail-closed P0-01 gate: accept G100 5744B or G7615V2 legacy 1344B factory blob.
+        self.require_board_calibration()?;
 
         let did_release = self.ensure_gpio6_released(spi_bus)?;
 

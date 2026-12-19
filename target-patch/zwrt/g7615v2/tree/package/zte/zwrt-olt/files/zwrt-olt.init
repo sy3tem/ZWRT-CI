@@ -64,7 +64,7 @@ start_service() {
 		serve --state-file "$STATE_DIR/state.json" --policy "$policy" \
 		--isolate off --enable-laser
 	procd_set_param env ZWRT_OLT_DIRECT_LASER=1
-	procd_set_param env ZWRT_OLT_V2_NONA_CHIP_ID=1
+	procd_append_param env ZWRT_OLT_V2_NONA_CHIP_ID=1
 	procd_set_param respawn 3600 5 5
 	procd_set_param stdout 1
 	procd_set_param stderr 1
