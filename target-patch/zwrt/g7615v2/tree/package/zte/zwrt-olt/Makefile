@@ -33,7 +33,7 @@ define Build/Compile
 		PATH="$(HOME)/.cargo/bin:$(PATH)" \
 		STAGING_DIR="$(STAGING_DIR)" \
 		CARGO_TARGET_DIR="$(PKG_BUILD_DIR)/target" \
-		CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$(TARGET_CC)" \
+		CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$(TARGET_CROSS)gcc" \
 		RUSTFLAGS="-C target-feature=-crt-static -C link-arg=-Wl,--gc-sections -C link-arg=-Wl,--as-needed" \
 		cargo build --release --offline \
 			--manifest-path $(PKG_BUILD_DIR)/Cargo.toml \
