@@ -127,5 +127,5 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	# _trim_themes.py 会同时处理 .config 的 PACKAGE 行和
 	# CONFIG_TARGET_DEVICE_PACKAGES_* 列表（后者是 force-install 的来源）。
 	python3 "$GITHUB_WORKSPACE/Scripts/_trim_themes.py" || true
+	python3 "$GITHUB_WORKSPACE/Scripts/_drop_wireguard.py" || true
 fi
-
