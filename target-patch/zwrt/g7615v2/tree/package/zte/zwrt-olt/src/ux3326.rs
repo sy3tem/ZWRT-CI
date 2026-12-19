@@ -115,6 +115,13 @@ pub const MTD_CALIB_FILENAMES: &[&str] = &[
     "bobdefault_ux3326s.bin",
 ];
 
+/// Legacy filenames used by earlier boards such as G7615V2 (1,344 B blob).
+pub const MTD_LEGACY_CALIB_FILENAMES: &[&str] = &[
+    "bob_ux3326.bin",
+    "BOB_UX3326.bin",
+    "bob/bob_ux3326.bin",
+];
+
 /// Maximum bytes read from an MTD char device during read-only JFFS2 scan (8 MiB).
 const MAX_MTD_SCAN_BYTES: usize = 8 * 1024 * 1024;
 
@@ -1436,8 +1443,17 @@ impl Ux3326Calibration {
                 return Ok((cal, raw));
             }
         }
+        // G7615V2 mtd2 "parameter tags" still carries the older 1,344 B
+        // bob_ux3326.bin; its CRC32 is 0x2de934c0 on the test device.
+        for &fname in MTD_LEGACY_CALIB_FILENAMES {
+            if let Some(raw) = jffs2_ro::extract_jffs2_file(mtd_bytes, fname) {
+                let mut cal = Self::parse_legacy_1344(&raw)?;
+                cal.source_path = Some(PathBuf::from(format!("{source_label}:/{fname}")));
+                return Ok((cal, raw));
+            }
+        }
         Err(OltError::Io(format!(
-            "在只读 MTD 分区 {source_label} 中未找到有效 5744B bob_ux3326s.bin"
+            "在只读 MTD 分区 {source_label} 中未找到有效 bob_ux3326s.bin 或 bob_ux3326.bin"
         )))
     }
 
@@ -1476,6 +1492,16 @@ impl Ux3326Calibration {
                     UX3326S_CAL_SIZE,
                 ) {
                     if let Ok(mut cal) = Self::parse_5744(&raw) {
+                        cal.source_path = Some(PathBuf::from(format!("{label}:/{rel}")));
+                        return Ok(Some((cal, raw)));
+                    }
+                }
+if let Some((raw, rel)) = linux_mtd_ro::read_file_from_mtdblock_jffs2_ro(
+                    mtd_num,
+                    MTD_LEGACY_CALIB_FILENAMES,
+                    UX3326_CAL_SIZE,
+                ) {
+                    if let Ok(mut cal) = Self::parse_legacy_1344(&raw) {
                         cal.source_path = Some(PathBuf::from(format!("{label}:/{rel}")));
                         return Ok(Some((cal, raw)));
                     }

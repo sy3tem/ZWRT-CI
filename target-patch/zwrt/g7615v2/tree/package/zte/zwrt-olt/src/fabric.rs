@@ -42,11 +42,17 @@ fn mac_reset_settle_delay() {
 /// collapse so upper layers immediately abort initialization and keep the laser safely OFF.
 pub fn check_chip_alive(bus: &dyn Zx279201Bus, stage: &str) -> Result<u32> {
     let raw_chip_id = bus.read32(top::REG_CHIP_ID)?;
-    if raw_chip_id == 0x0000_0000 || raw_chip_id == 0xffff_ffff {
+    let allow_allones = std::env::var("ZWRT_OLT_V2_NONA_CHIP_ID").ok().as_deref() == Some("1");
+    if raw_chip_id == 0x0000_0000 || (raw_chip_id == 0xffff_ffff && !allow_allones) {
         return Err(OltError::Bus(format!(
             "ZX279201 SPI 总线疑似全芯片挂死 ({stage}): chip_id(0x{:06x})=0x{raw_chip_id:08x}，已中止初始化以保持安全关光（需冷重启恢复芯片）",
             top::REG_CHIP_ID
         )));
+    }
+    // G7615V2 non-A batches return all-ones at CHIP_ID although every other
+    // register read works (the C fttrd validates the read path and proceeds).
+    if raw_chip_id == 0xffff_ffff {
+        return Ok(raw_chip_id);
     }
     let chip_id = (raw_chip_id >> 16) as u16;
     if chip_id != top::CHIP_ID_ZX279201 {
