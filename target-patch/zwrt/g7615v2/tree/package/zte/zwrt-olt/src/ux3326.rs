@@ -1989,7 +1989,8 @@ impl Ux3326Transceiver {
     ///   forces laser OFF, pulls GPIO6 LOW 200ms -> HIGH 50ms), and ensures `0x000038 BIT6=1` via SPI.
     pub fn ensure_gpio6_released(&mut self, spi_bus: &dyn Zx279201Bus) -> Result<bool> {
         let cur = spi_bus.read32(top::REG_GPIO_DIR_OUT)?;
-        if cur & top::GPIO6_UX3326_MASK == top::GPIO6_UX3326_RST_N_BIT {
+		// The fxfall 433 driver retains all-ones upper GPIO bits; only the RST_N pin matters.
+		if cur & top::GPIO6_UX3326_RST_N_BIT != 0 {
             self.gpio6_released = true;
             return Ok(false);
         }
@@ -2025,7 +2026,7 @@ impl Ux3326Transceiver {
     /// Check both the live pin and intervening SPI pulses (even if already high again).
     pub(crate) fn check_reset_state(&mut self, spi_bus: &dyn Zx279201Bus) -> Result<()> {
         let gpio = spi_bus.read32(top::REG_GPIO_DIR_OUT);
-        if matches!(gpio, Ok(v) if v & top::GPIO6_UX3326_MASK == top::GPIO6_UX3326_RST_N_BIT)
+		if matches!(gpio, Ok(v) if v & top::GPIO6_UX3326_RST_N_BIT != 0)
             && self.verified_epoch == Some(spi_bus.ux3326_reset_epoch())
         {
             return Ok(());
@@ -2559,8 +2560,7 @@ impl Ux3326Transceiver {
         if let Some(bus) = spi_bus {
             if let Ok(gpio) = bus.read32(top::REG_GPIO_DIR_OUT) {
                 if gpio != 0xffff_ffff {
-                    self.gpio6_released =
-                        gpio & top::GPIO6_UX3326_MASK == top::GPIO6_UX3326_RST_N_BIT;
+					self.gpio6_released = gpio & top::GPIO6_UX3326_RST_N_BIT != 0;
                     gpio_sampled = true;
                 }
             }
