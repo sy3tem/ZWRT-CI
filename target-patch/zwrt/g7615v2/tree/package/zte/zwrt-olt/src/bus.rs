@@ -626,6 +626,23 @@ mod linux_ffi {
         do_i2c_read_reg(path, addr, 0x2c).is_ok()
     }
 
+    pub fn open_spi_fd(path: &Path) -> io::Result<c_int> {
+        open_dev_flags(path, O_RDWR | O_CLOEXEC)
+    }
+
+    pub fn do_spi_ioctl_fd(
+        fd: c_int,
+        cmd: u32,
+        req: &mut super::Zx201SpiRequest,
+    ) -> io::Result<()> {
+        let rc = unsafe { ioctl(fd, cmd as c_ulong, req as *mut super::Zx201SpiRequest) };
+        if rc < 0 {
+            Err(io::Error::last_os_error())
+        } else {
+            Ok(())
+        }
+    }
+
     pub fn do_spi_ioctl(path: &Path, cmd: u32, req: &mut super::Zx201SpiRequest) -> io::Result<()> {
         let fd = open_dev(path)?;
         let rc = unsafe { ioctl(fd, cmd as c_ulong, req as *mut super::Zx201SpiRequest) };
@@ -778,6 +795,10 @@ pub struct LinuxSpiBus {
     laser_allowed: AtomicBool,
     reset_epoch: AtomicUsize,
     io_lock: Mutex<()>,
+    /// Persistent /dev/peripheral fd. fxfall 433 forces the 1490nm laser off
+    /// when the “laser owner” file descriptor closes; G100's per-ioctl
+    /// open/close breaks laser emission immediately.
+    spi_fd: Mutex<Option<std::os::raw::c_int>>,
 }
 
 impl LinuxSpiBus {
@@ -794,6 +815,7 @@ impl LinuxSpiBus {
             laser_allowed: AtomicBool::new(false),
             reset_epoch: AtomicUsize::new(0),
             io_lock: Mutex::new(()),
+            spi_fd: Mutex::new(None),
         }
     }
 
@@ -840,7 +862,16 @@ impl LinuxSpiBus {
 
     #[cfg(target_os = "linux")]
     fn exec_ioctl(&self, cmd: u32, req: &mut Zx201SpiRequest) -> Result<()> {
-        linux_ffi::do_spi_ioctl(&self.dev_path, cmd, req)
+        let mut slot = self
+            .spi_fd
+            .lock()
+            .map_err(|_| OltError::Bus("SPI fd 互斥锁异常".to_string()))?;
+        if slot.is_none() {
+            let fd = linux_ffi::open_spi_fd(&self.dev_path)
+                .map_err(|e| OltError::Bus(format!("打开 {} 失败: {e}", self.dev_path.display())))?;
+            *slot = Some(fd);
+        }
+        linux_ffi::do_spi_ioctl_fd(slot.unwrap(), cmd, req)
             .map_err(|e| OltError::Bus(format!("SPI ioctl 0x{cmd:02x} 失败: {e}")))
     }
 
