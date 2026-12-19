@@ -70,3 +70,5 @@ CONFIG_PACKAGE_zte-fttrd=y
 CONFIG_PACKAGE_luci-app-zte-fttr=y
 #--- Heroicus ZWRT homepage (UI shipped by zte-home-rpcd) --------------------
 CONFIG_PACKAGE_zte-home-rpcd=y
+#--- Ported Heroicus zwrt-olt Rust engine (ZX279201 Mini-OLT) ----------------
+CONFIG_PACKAGE_zwrt-olt=y

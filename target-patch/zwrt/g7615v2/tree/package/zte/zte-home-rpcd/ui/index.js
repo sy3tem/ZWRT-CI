@@ -1647,7 +1647,14 @@ return view.extend({
 				});
 			}
 
+			var lanCount = 0;
 			for (var n = 1; n <= 5; n++) {
+				if (byName['lan' + n])
+					lanCount = n;
+			}
+			if (!lanCount)
+				lanCount = 4;
+			for (var n = 1; n <= lanCount; n++) {
 				var nm = 'lan' + n;
 				var rec = byName[nm] || rawPorts[n] || {};
 				var isUp = rec.up === true;

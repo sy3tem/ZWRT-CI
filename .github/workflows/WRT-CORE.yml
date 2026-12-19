@@ -271,6 +271,11 @@ jobs:
           # 被取消，新缓存不会保存，旧缓存又被删掉，下一次就只能 70~90 分钟冷编。
           # 旧缓存交给 GitHub 的 10GB LRU/7 天策略回收即可。
 
+      - name: Install Rust target for zwrt-olt
+        if: env.WRT_TEST != 'true' && startsWith(env.WRT_CONFIG, 'ZWRT-')
+        run: |
+          rustup target add aarch64-unknown-linux-musl
+
       - name: Update Feeds
         # feeds 全部来自 github.com。正常情况 80 秒左右完成，但历史上出现过
         # clone 挂死的情况（2026-11-06 / 11-07 连续两天卡在 update -a 70+ 分钟，
