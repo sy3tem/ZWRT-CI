@@ -58,7 +58,11 @@ static int rpc_zte_pon_home(struct ubus_context *ctx, struct ubus_object *obj,
 	volatile struct zte_pon_shm *shm = rpc_ensure_shm();
 	struct zte_pon_shm snap;
 	bool has_shm = false;
-	uint64_t now_ms = rpc_mono_ms();
+	uint64_t now_ms;
+
+	/* Refresh active-app stats before rpc_load_stats() reads them. */
+	home_up_refresh_stats();
+	now_ms = rpc_mono_ms();
 	uint64_t t0_ns = 0ULL, t1_ns = 0ULL;
 	struct timespec ts0, ts1;
 	void *tbl, *sub, *arr;

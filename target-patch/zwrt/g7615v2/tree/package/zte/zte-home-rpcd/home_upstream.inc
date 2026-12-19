@@ -139,4 +139,263 @@ static bool rpc_fill_pon_from_upstream(struct zte_pon_shm *snap)
 	json_object_put(root);
 	return true;
 }
+
+/*
+ * Active apps for the homepage.
+ *
+ * Heroicus builds these from its private SHM app table.  fxfall 3.0 has no
+ * such SHM producer, but its native sqm-npu-ctl already exposes per-MAC OAF
+ * app accounting via "mac-snap".  On each home RPC (throttled to 2 s) run that
+ * read-only snapshot, aggregate by application name, and publish the small
+ * /var/run/zte-home-stats.json document consumed by home_cache.inc.
+ */
+#define HOME_UP_MAX_APPS	64
+#define HOME_UP_MAX_ROWS	14
+#define HOME_UP_STATS_PATH	"/var/run/zte-home-stats.json"
+#define HOME_UP_STATS_TMP	"/var/run/.zte-home-stats.tmp"
+
+struct home_up_app_row {
+	int id;
+	int cat_id;
+	char name[80];
+	unsigned long long bytes;
+	unsigned long long hits;
+	unsigned long long active_sec;
+	unsigned int dev_count;
+	char devs[3][48];
+};
+
+static unsigned long long home_up_u64(json_object *obj, const char *key)
+{
+	json_object *v = NULL;
+
+	if (!obj || !json_object_object_get_ex(obj, key, &v) || !v)
+		return 0;
+	if (json_object_is_type(v, json_type_int))
+		return (unsigned long long)json_object_get_int64(v);
+	if (json_object_is_type(v, json_type_double))
+		return (unsigned long long)json_object_get_double(v);
+	return 0;
+}
+
+static void home_up_dev_label(json_object *client, char *out, size_t out_sz)
+{
+	const char *s = home_up_str(client, "hostname", "");
+
+	if (!s || !*s)
+		s = home_up_str(client, "ip", "");
+	if (!s || !*s)
+		s = home_up_str(client, "mac", "");
+	if (!s || !*s)
+		s = "终端";
+	snprintf(out, out_sz, "%.40s", s);
+}
+
+static int home_up_app_cmp(const void *pa, const void *pb)
+{
+	const struct home_up_app_row *a = pa, *b = pb;
+
+	if (a->bytes != b->bytes)
+		return a->bytes < b->bytes ? 1 : -1;
+	if (a->hits != b->hits)
+		return a->hits < b->hits ? 1 : -1;
+	return strcmp(a->name, b->name);
+}
+
+static bool home_up_write_stats(char *buf, size_t len)
+{
+	FILE *fp = fopen(HOME_UP_STATS_TMP, "w");
+
+	if (!fp)
+		return false;
+	if (fwrite(buf, 1, len, fp) != len || fclose(fp) != 0) {
+		remove(HOME_UP_STATS_TMP);
+		return false;
+	}
+	if (rename(HOME_UP_STATS_TMP, HOME_UP_STATS_PATH) != 0) {
+		remove(HOME_UP_STATS_TMP);
+		return false;
+	}
+	return true;
+}
+
+static void home_up_refresh_stats(void)
+{
+	static uint64_t last_ms;
+	struct timespec ts;
+	uint64_t now_ms;
+	FILE *fp;
+	char *raw = NULL;
+	size_t cap = 65536, len = 0;
+	json_object *root = NULL, *clients = NULL;
+	struct home_up_app_row *rows = NULL;
+	unsigned int row_count = 0, total_clients = 0;
+	size_t i, j;
+
+	if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0)
+		return;
+	now_ms = (uint64_t)ts.tv_sec * 1000ULL + (uint64_t)(ts.tv_nsec / 1000000L);
+	if (last_ms && now_ms >= last_ms && now_ms - last_ms < 1800ULL && access(HOME_UP_STATS_PATH, R_OK) == 0)
+		return;
+	last_ms = now_ms;
+
+	fp = popen("/usr/sbin/sqm-npu-ctl mac-snap 2>/dev/null", "r");
+	if (!fp)
+		return;
+	raw = malloc(cap);
+	if (!raw) {
+		pclose(fp);
+		return;
+	}
+	for (;;) {
+		size_t n;
+
+		if (len + 1 >= cap) {
+			char *nb;
+
+			if (cap >= 2U * 1024U * 1024U)
+				break;
+			cap *= 2;
+			nb = realloc(raw, cap);
+			if (!nb)
+				break;
+			raw = nb;
+		}
+		n = fread(raw + len, 1, cap - 1 - len, fp);
+		if (!n)
+			break;
+		len += n;
+	}
+	pclose(fp);
+	raw[len] = 0;
+	root = json_tokener_parse(raw);
+	free(raw);
+	raw = NULL;
+	if (!root || !json_object_is_type(root, json_type_object))
+		goto out;
+	json_object_object_get_ex(root, "clients", &clients);
+	if (!clients || !json_object_is_type(clients, json_type_array))
+		goto out;
+
+	rows = calloc(HOME_UP_MAX_APPS, sizeof(*rows));
+	if (!rows)
+		goto out;
+	total_clients = (unsigned int)json_object_array_length(clients);
+	for (i = 0; i < json_object_array_length(clients); i++) {
+		json_object *client = json_object_array_get_idx(clients, i);
+		json_object *apps = NULL;
+		char dev[48];
+
+		if (!client || !json_object_is_type(client, json_type_object))
+			continue;
+		if (!json_object_object_get_ex(client, "apps", &apps) || !apps ||
+		    !json_object_is_type(apps, json_type_array))
+			continue;
+		home_up_dev_label(client, dev, sizeof(dev));
+		for (j = 0; j < json_object_array_length(apps); j++) {
+			json_object *ap = json_object_array_get_idx(apps, j);
+			const char *name = home_up_str(ap, "app_name", "");
+			unsigned long long bytes, hits, sec;
+			int id;
+			struct home_up_app_row *row = NULL;
+			unsigned int k;
+
+			if (!ap || !json_object_is_type(ap, json_type_object) || !name || !*name)
+				continue;
+			id = (int)home_up_u64(ap, "app_id");
+			bytes = home_up_u64(ap, "bytes");
+			hits = home_up_u64(ap, "hits");
+			sec = home_up_u64(ap, "active_sec");
+			if (id == 0 || (bytes == 0ULL && hits == 0ULL))
+				continue;
+			for (k = 0; k < row_count; k++) {
+				if (!strcmp(rows[k].name, name)) {
+					row = &rows[k];
+					break;
+				}
+			}
+			if (!row) {
+				if (row_count >= HOME_UP_MAX_APPS)
+					continue;
+				row = &rows[row_count++];
+				memset(row, 0, sizeof(*row));
+				snprintf(row->name, sizeof(row->name), "%.70s", name);
+				row->id = id;
+				row->cat_id = (int)home_up_u64(ap, "cat_id");
+			} else if (row->id == 0 || id >= 5000) {
+				row->id = id;
+				row->cat_id = (int)home_up_u64(ap, "cat_id");
+			}
+			row->bytes += bytes;
+			row->hits += hits;
+			row->active_sec += sec;
+			row->dev_count++;
+			for (k = 0; k < 3; k++) {
+				if ((k == 0 || row->devs[k - 1][0]) && !row->devs[k][0]) {
+					snprintf(row->devs[k], sizeof(row->devs[k]), "%s", dev);
+					break;
+				}
+				if (!strcmp(row->devs[k], dev))
+					break;
+			}
+		}
+	}
+	if (row_count > 1)
+		qsort(rows, row_count, sizeof(*rows), home_up_app_cmp);
+
+	{
+		unsigned int take = row_count > HOME_UP_MAX_ROWS ? HOME_UP_MAX_ROWS : row_count;
+
+		while (take <= row_count) {
+			json_object *doc = json_object_new_object();
+			json_object *apps = json_object_new_object();
+			json_object *arr = json_object_new_array();
+			unsigned int r;
+			const char *str;
+
+			json_object_object_add(doc, "schema", json_object_new_int(1));
+			json_object_object_add(doc, "sample_mono_ms", json_object_new_int64((int64_t)now_ms));
+			json_object_object_add(apps, "available", json_object_new_boolean(1));
+			json_object_object_add(apps, "total_apps", json_object_new_int((int)row_count));
+			json_object_object_add(apps, "clients", json_object_new_int((int)total_clients));
+			for (r = 0; r < take; r++) {
+				struct home_up_app_row *row = &rows[r];
+				json_object *item = json_object_new_object();
+				json_object *devs = json_object_new_array();
+				unsigned int k;
+
+				json_object_object_add(item, "id", json_object_new_int(row->id));
+				json_object_object_add(item, "cat_id", json_object_new_int(row->cat_id));
+				json_object_object_add(item, "name", json_object_new_string(row->name));
+				json_object_object_add(item, "bytes", json_object_new_int64((int64_t)row->bytes));
+				json_object_object_add(item, "hits", json_object_new_int64((int64_t)row->hits));
+				json_object_object_add(item, "active_sec", json_object_new_int64((int64_t)row->active_sec));
+				json_object_object_add(item, "dev_count", json_object_new_int((int)row->dev_count));
+				for (k = 0; k < 3 && row->devs[k][0]; k++)
+					json_object_array_add(devs, json_object_new_string(row->devs[k]));
+				json_object_object_add(item, "devs", devs);
+				json_object_array_add(arr, item);
+			}
+			json_object_object_add(apps, "apps", arr);
+			json_object_object_add(doc, "apps", apps);
+			str = json_object_to_json_string_ext(doc, JSON_C_TO_STRING_PLAIN);
+			if (str && strlen(str) <= 16000U) {
+				home_up_write_stats((char *)str, strlen(str));
+				json_object_put(doc);
+				break;
+			}
+			json_object_put(doc);
+			if (!take)
+				break;
+			take--;
+		}
+	}
+
+out:
+	if (rows)
+		free(rows);
+	if (root)
+		json_object_put(root);
+}
+
 #endif
