@@ -10,13 +10,13 @@
 
 static bool home_up_truthy(json_object *obj)
 {
-	if (!obj || json_is_null(obj))
+	if (!obj || json_object_is_type(obj, json_type_null))
 		return false;
-	if (json_is_boolean(obj))
+	if (json_object_is_type(obj, json_type_boolean))
 		return json_object_get_boolean(obj) != 0;
-	if (json_is_int(obj))
+	if (json_object_is_type(obj, json_type_int))
 		return json_object_get_int(obj) != 0;
-	if (json_is_string(obj)) {
+	if (json_object_is_type(obj, json_type_string)) {
 		const char *s = json_object_get_string(obj);
 		return s && (!strcmp(s, "1") || !strcasecmp(s, "true"));
 	}
@@ -28,11 +28,11 @@ static double home_up_num(json_object *obj, const char *key, double fallback)
 	json_object *v = NULL;
 	const char *s;
 
-	if (!obj || !json_object_object_get_ex(obj, key, &v) || !v || json_is_null(v))
+	if (!obj || !json_object_object_get_ex(obj, key, &v) || !v || json_object_is_type(v, json_type_null))
 		return fallback;
-	if (json_is_double(v) || json_is_int(v))
+	if (json_object_is_type(v, json_type_double) || json_object_is_type(v, json_type_int))
 		return json_object_get_double(v);
-	if (json_is_string(v)) {
+	if (json_object_is_type(v, json_type_string)) {
 		s = json_object_get_string(v);
 		return s && *s ? strtod(s, NULL) : fallback;
 	}
@@ -43,9 +43,9 @@ static const char *home_up_str(json_object *obj, const char *key, const char *fa
 {
 	json_object *v = NULL;
 
-	if (!obj || !json_object_object_get_ex(obj, key, &v) || !v || json_is_null(v))
+	if (!obj || !json_object_object_get_ex(obj, key, &v) || !v || json_object_is_type(v, json_type_null))
 		return fallback;
-	if (!json_is_string(v))
+	if (!json_object_is_type(v, json_type_string))
 		return fallback;
 	return json_object_get_string(v);
 }
