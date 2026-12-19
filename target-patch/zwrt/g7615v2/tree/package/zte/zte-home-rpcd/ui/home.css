@@ -3,5 +3,19 @@
 .zwrt-home .port.sfp-up b{color:#0ea572}
 @media (max-width: 650px){.zwrt-home .ports.has-sfp{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-/* ZWRT-CI embedded-theme offset: theme sidebar is 224px, content starts at 179px */
-@media (min-width:1161px){body.zwrt-home-active.zwrt-home-embedded #view{padding-left:45px!important}}
+/* ZWRT-CI: embedded homepage must keep the outer ZWRT theme's sidebar offset.
+ * The legacy embedded reset zeroed #maincontent(.zw-main) margin/padding, so the
+ * theme's 72px tablet rail and 224px desktop sidebar overlapped the content. */
+@media (min-width: 855px) {
+	body.zwrt-home-active.zwrt-home-embedded #maincontent.zw-main {
+		margin-left: var(--zw-sidebar-w) !important;
+		padding: 20px 28px 24px !important;
+		width: auto !important;
+		max-width: none !important;
+		display: flex !important;
+		flex-direction: column !important;
+	}
+	body.zwrt-home-active.zwrt-home-embedded #view {
+		padding-left: 0 !important;
+	}
+}

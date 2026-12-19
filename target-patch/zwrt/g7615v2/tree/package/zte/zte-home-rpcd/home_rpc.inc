@@ -51,6 +51,37 @@ static void rpc_emit_ports_fallback(void)
 	}
 }
 
+/* V2 upstream does not populate the Wi-Fi shared-memory thermal fields.
+ * mt7915 exposes one hwmon per PHY: phy0 = radio0 (2.4 GHz), phy1 = radio1 (5 GHz).
+ */
+static int32_t rpc_hwmon_temp_x10(const char *match)
+{
+	char path[128], name[64];
+	FILE *fp;
+	int i;
+
+	for (i = 0; i < 16; i++) {
+		snprintf(path, sizeof(path), "/sys/class/hwmon/hwmon%d/name", i);
+		fp = fopen(path, "r");
+		if (!fp)
+			break;
+		if (!fgets(name, sizeof(name), fp)) {
+			fclose(fp);
+			continue;
+		}
+		fclose(fp);
+		name[strcspn(name, "\r\n")] = '\0';
+		if (strcmp(name, match) != 0)
+			continue;
+		snprintf(path, sizeof(path), "/sys/class/hwmon/hwmon%d/temp1_input", i);
+		int32_t mdeg = rpc_read_i32(path, -999999);
+		if (mdeg <= -100000 || mdeg >= 200000)
+			return -1000;
+		return mdeg >= 0 ? (mdeg + 50) / 100 : (mdeg - 50) / 100;
+	}
+	return -1000;
+}
+
 static int rpc_zte_pon_home(struct ubus_context *ctx, struct ubus_object *obj,
 			    struct ubus_request_data *req, const char *method,
 			    struct blob_attr *msg)
@@ -231,12 +262,16 @@ static int rpc_zte_pon_home(struct ubus_context *ctx, struct ubus_object *obj,
 			rpc_add_null(&g_rbuf, "soc_c");
 		}
 	}
-	if (has_shm && snap.sys_temp_wifi5_x10 > -1000)
-		blobmsg_add_double(&g_rbuf, "wifi5_c", (double)snap.sys_temp_wifi5_x10 / 10.0);
+	int32_t wifi5_x10 = (has_shm && snap.sys_temp_wifi5_x10 > -1000) ?
+		snap.sys_temp_wifi5_x10 : rpc_hwmon_temp_x10("mt7915_phy1");
+	int32_t wifi24_x10 = (has_shm && snap.sys_temp_wifi24_x10 > -1000) ?
+		snap.sys_temp_wifi24_x10 : rpc_hwmon_temp_x10("mt7915_phy0");
+	if (wifi5_x10 > -1000)
+		blobmsg_add_double(&g_rbuf, "wifi5_c", (double)wifi5_x10 / 10.0);
 	else
 		rpc_add_null(&g_rbuf, "wifi5_c");
-	if (has_shm && snap.sys_temp_wifi24_x10 > -1000)
-		blobmsg_add_double(&g_rbuf, "wifi24_c", (double)snap.sys_temp_wifi24_x10 / 10.0);
+	if (wifi24_x10 > -1000)
+		blobmsg_add_double(&g_rbuf, "wifi24_c", (double)wifi24_x10 / 10.0);
 	else
 		rpc_add_null(&g_rbuf, "wifi24_c");
 	if (has_shm && snap.opt_valid_ddm)

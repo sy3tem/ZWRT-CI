@@ -25,6 +25,20 @@ if [ ! -d "$PKG_PATH/luci-theme-zwrt" ]; then
 	rm -rf "$TREE_ROOT/.zwrt-theme-src"
 fi
 
+# ---- ZWRT-CI theme CSS overrides (responsive/readable progress bars) ------
+if [ -f "$GITHUB_WORKSPACE/target-patch/zwrt/theme-ci.css" ]; then
+	THEME_CSS="$PKG_PATH/luci-theme-zwrt/htdocs/luci-static/zwrt/css/responsive.css"
+	if [ -f "$THEME_CSS" ] && ! grep -q 'ZWRT-CI theme override' "$THEME_CSS"; then
+		printf '\n/* ZWRT-CI theme override */\n' >> "$THEME_CSS"
+		cat "$GITHUB_WORKSPACE/target-patch/zwrt/theme-ci.css" >> "$THEME_CSS"
+		if (cd "$PKG_PATH/luci-theme-zwrt" && python3 scripts/build_bundle.py); then
+			echo "theme CSS override applied and bundle rebuilt"
+		else
+			echo "::warning::luci-theme-zwrt bundle rebuild failed after CSS override"
+		fi
+	fi
+fi
+
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
 RUST_FILE=$(find "$TREE_ROOT/feeds/packages/" -maxdepth 3 -type f -wholename "*/rust/Makefile" 2>/dev/null | head -1)
 if [ -n "$RUST_FILE" ] && [ -f "$RUST_FILE" ]; then

@@ -772,10 +772,10 @@ function shortPonCap(pon, ponRec) {
 function fmtWifiMode(wifi) {
 	var m = String((wifi && wifi.mode) || '').trim().toLowerCase();
 	if ((wifi && wifi.woe_enabled === true) || m.indexOf('woe') >= 0 || m.indexOf('hw') >= 0)
-		return 'Wi-Fi 7 · 硬件直通';
+		return 'Wi-Fi 6 · 硬件直通';
 	if (m.indexOf('sw') >= 0 || m.indexOf('linux') >= 0)
-		return 'Wi-Fi 7 · 标准转发';
-	return 'Wi-Fi 7';
+		return 'Wi-Fi 6 · 标准转发';
+	return 'Wi-Fi 6';
 }
 
 function niceYMax(peakMbps) {
@@ -827,7 +827,7 @@ var ROUTE_META = {
 	mesh:     { title: '全光无缝漫游', icon: 'mesh',     route: 'admin/network/zte-mesh/overview',          words: '11k 11v usteer 漫游 MLD FTTR' },
 	meshd:    { title: 'Mesh 组网',   icon: 'mesh',     route: 'admin/network/zte-mesh/overview',          words: 'Mesh 组网 从猫 下联 光纤 FTTR 节点 中继 配对' },
 	diag:     { title: '诊断维护',     icon: 'diag',     route: 'admin/network/zte-pon/diagnostics',   words: 'OMCI 抓包 诊断 校准 备份' },
-	wifi:     { title: 'Wi-Fi 7 无线', icon: 'wifi',     route: 'admin/network/wireless',  words: 'wifi MLO 无线设置 5G 2.4G' },
+	wifi:     { title: 'Wi-Fi 6 无线', icon: 'wifi',     route: 'admin/network/wireless',  words: 'wifi 无线设置 5G 2.4G' },
 	wan:      { title: '接口与拨号',   icon: 'world',    route: 'admin/network/network',   words: 'WAN 网口 上网 PPPoE LAN' },
 	firewall: { title: '防火墙与 IPTV',icon: 'shield',   route: 'admin/network/firewall',  words: 'NAT 防火墙 端口转发 IPTV' },
 	iptv:     { title: 'IPTV 专网',    icon: 'network',  route: 'admin/network/zte-iptv',  words: '组播 机顶盒 专网 IPTV' },
@@ -1131,7 +1131,7 @@ return view.extend({
 		refs.topoClientsTotal = el('b', { text: '--' });
 
 		refs.topoWired = el('b', { text: '--' });
-		refs.topoWifiSub = el('span', { 'class': 'v', text: 'Wi-Fi 7' });
+		refs.topoWifiSub = el('span', { 'class': 'v', text: 'Wi-Fi 6' });
 		refs.topoWireless = el('b', { text: '--' });
 
 		var topologyCard = el('section', { 'class': 'card topology', 'aria-labelledby': 'topo-h' }, [
@@ -1836,7 +1836,7 @@ return view.extend({
 			refs.navClientsCount.textContent = cTotal != null ? String(cTotal) : '--';
 			refs.topoWired.textContent = cWired != null ? String(cWired) : '--';
 			refs.topoWireless.textContent = cWireless != null ? String(cWireless) : '--';
-			refs.topoWifiSub.textContent = 'Wi-Fi 7';
+			refs.topoWifiSub.textContent = 'Wi-Fi 6';
 
 			/* Traffic Card */
 			var rxMbps = wan.rx_bps != null && isFinite(Number(wan.rx_bps)) ? Math.max(0, Number(wan.rx_bps) / 1e6) : 0;
@@ -2701,7 +2701,7 @@ return view.extend({
 					[ '广域网状态', wan.up ? ((wan.ifname || 'WAN') + ' 已连接') : '未连接' ]
 				]);
 			} else if (key === 'wifi') {
-				title = 'Wi-Fi 7 无线';
+				title = 'Wi-Fi 6 无线';
 				ico = 'wifi';
 				appendSection(refs.detailBody, '无线射频状态', [
 					[ '无线在线终端', (clients.wireless != null ? clients.wireless : (wifi.stas != null ? wifi.stas : 0)) + ' 台' ],

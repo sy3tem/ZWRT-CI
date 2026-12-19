@@ -1,0 +1,23 @@
+/* Unify standard overview progress bars with the ZWRT blue accents and
+ * keep their labels readable on the mobile stacked .table layout. */
+.cbi-progressbar {
+	background: rgba(37, 99, 235, 0.07);
+	border-color: rgba(37, 99, 235, 0.20);
+}
+.cbi-progressbar > div {
+	background: linear-gradient(90deg, rgba(37, 99, 235, 0.62), rgba(37, 99, 235, 0.42));
+}
+@media (max-width: 854px) {
+	.zw-view .table .td > .cbi-progressbar[title*="iB"] {
+		height: 24px;
+		min-width: 0;
+		width: 100%;
+	}
+	.zw-view .table .td > .cbi-progressbar[title*="iB"]::after {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		font-size: 10.5px;
+		padding: 0 6px;
+	}
+}
