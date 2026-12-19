@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 'require view';
 'require rpc';
 'require poll';
@@ -7,7 +7,7 @@ var SVG_NS = 'http://www.w3.org/2000/svg';
 var CSS_ID = 'zwrt-home-stylesheet-v200';
 var THEME_STORAGE_KEY = 'zwrt_theme';
 
-/* ── RPC Declarations ───────────────────────────────────────────────── */
+/* 鈹€鈹€ RPC Declarations 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 var callPonHome = rpc.declare({
 	object: 'zte.pon',
@@ -56,7 +56,7 @@ var callOtaSetMirror = rpc.declare({
 	expect: { '': {} }
 });
 
-/* ── URL & Safe DOM Helpers (Safe DOM only) ─────────────────────────── */
+/* 鈹€鈹€ URL & Safe DOM Helpers (Safe DOM only) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 function luciUrl(path) {
 	if (typeof L !== 'undefined' && typeof L.url === 'function')
@@ -187,7 +187,7 @@ function closeDialog(dlg) {
 	}
 }
 
-/* ── Static Vector Icons (1:1 from GPT ZWRT 2.0 Spec) ───────────────── */
+/* 鈹€鈹€ Static Vector Icons (1:1 from GPT ZWRT 2.0 Spec) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 var ICON_SPEC = {
 	grid: [
@@ -315,7 +315,7 @@ function makeIcon(key) {
 	return svg;
 }
 
-/* ── Shared SVG Defs (ZWRT Logo + 3D Gateway Router + Metallic Gradients) ─ */
+/* 鈹€鈹€ Shared SVG Defs (ZWRT Logo + 3D Gateway Router + Metallic Gradients) 鈹€ */
 
 function makeLinearGrad(id, attrs, stops) {
 	var g = svgEl('linearGradient', Object.assign({ id: id }, attrs || {}));
@@ -448,7 +448,7 @@ function buildSvgDefs() {
 	}, [ defs ]);
 }
 
-/* ── Realistic Metallic Port SVGs (SC / 2.5G Gold / Chrome RJ45 / USB 3.0) ─ */
+/* 鈹€鈹€ Realistic Metallic Port SVGs (SC / 2.5G Gold / Chrome RJ45 / USB 3.0) 鈹€ */
 
 function buildPortSvg(kind, isUp, isGold) {
 	var svg = svgEl('svg', { viewBox: '0 0 64 48', 'aria-hidden': 'true' });
@@ -536,7 +536,7 @@ function buildPortSvg(kind, isUp, isGold) {
 	return svg;
 }
 
-/* ── Smooth SVG Curves (Catmull-Rom Cubic Bezier, Safe DOM only) ────── */
+/* 鈹€鈹€ Smooth SVG Curves (Catmull-Rom Cubic Bezier, Safe DOM only) 鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 function buildCurveGroup(values, maxVal, gradId, color, mini, totalSlots) {
 	var g = svgEl('g');
@@ -627,7 +627,7 @@ function buildCurveGroup(values, maxVal, gradId, color, mini, totalSlots) {
 	return g;
 }
 
-/* ── Formatting Helpers ─────────────────────────────────────────────── */
+/* 鈹€鈹€ Formatting Helpers 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 function fmtSigned(num, digits) {
 	if (num == null || !isFinite(Number(num)))
@@ -685,10 +685,10 @@ function fmtEta(sec) {
 		return '--';
 	var s = Math.round(Number(sec));
 	if (s < 60)
-		return s + ' 秒';
+		return s + ' 绉?;
 	var m = Math.floor(s / 60);
 	var rem = s % 60;
-	return m + ' 分 ' + rem + ' 秒';
+	return m + ' 鍒?' + rem + ' 绉?;
 }
 
 function fmtUptime(sec) {
@@ -699,15 +699,15 @@ function fmtUptime(sec) {
 	var hours = Math.floor((s % 86400) / 3600);
 	var mins = Math.floor((s % 3600) / 60);
 	if (days > 0)
-		return '已运行 ' + days + ' 天 ' + hours + ' 小时';
+		return '宸茶繍琛?' + days + ' 澶?' + hours + ' 灏忔椂';
 	if (hours > 0)
-		return '已运行 ' + hours + ' 小时 ' + mins + ' 分钟';
-	return '已运行 ' + mins + ' 分钟';
+		return '宸茶繍琛?' + hours + ' 灏忔椂 ' + mins + ' 鍒嗛挓';
+	return '宸茶繍琛?' + mins + ' 鍒嗛挓';
 }
 
 function fmtPortSpeed(speedMbps, up) {
 	if (!up)
-		return '未连接';
+		return '鏈繛鎺?;
 	var sp = Number(speedMbps) || 0;
 	if (sp >= 10000)
 		return '10 Gbps';
@@ -719,13 +719,13 @@ function fmtPortSpeed(speedMbps, up) {
 		return '100 Mbps';
 	if (sp > 0)
 		return sp + ' Mbps';
-	return '已连接';
+	return '宸茶繛鎺?;
 }
 
 function fmtPonModeLabel(mode) {
 	var m = String(mode || '').trim();
 	if (!m)
-		return '光口接入';
+		return '鍏夊彛鎺ュ叆';
 	var u = m.toUpperCase();
 	if (u === 'XG-PON' || u === 'XGPON')
 		return 'XG-PON 10G';
@@ -749,9 +749,9 @@ function shortPonState(pon) {
 	if (m)
 		return m[1].toUpperCase();
 	if (st === 'EPON_LINK_UP')
-		return '在线';
+		return '鍦ㄧ嚎';
 	if (st === 'EPON_WAIT_LINK')
-		return '等待注册';
+		return '绛夊緟娉ㄥ唽';
 	if (pon && pon.state_num != null && Number(pon.state_num) >= 1 && Number(pon.state_num) <= 7)
 		return 'O' + Number(pon.state_num);
 	return st;
@@ -772,9 +772,9 @@ function shortPonCap(pon, ponRec) {
 function fmtWifiMode(wifi) {
 	var m = String((wifi && wifi.mode) || '').trim().toLowerCase();
 	if ((wifi && wifi.woe_enabled === true) || m.indexOf('woe') >= 0 || m.indexOf('hw') >= 0)
-		return 'Wi-Fi 7 · 硬件直通';
+		return 'Wi-Fi 7 路 纭欢鐩撮€?;
 	if (m.indexOf('sw') >= 0 || m.indexOf('linux') >= 0)
-		return 'Wi-Fi 7 · 标准转发';
+		return 'Wi-Fi 7 路 鏍囧噯杞彂';
 	return 'Wi-Fi 7';
 }
 
@@ -808,45 +808,45 @@ var CAT_COLOR = {
 	8: '#14b8a6', 9: '#eab308', 10: '#a855f7', 11: '#ef4444', 12: '#64748b'
 };
 
-/* ── Navigation & Route Registry ────────────────────────────────────── */
+/* 鈹€鈹€ Navigation & Route Registry 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 var NAV_GROUPS = [
 	{ title: '', items: [ 'home', 'clients' ] },
-	{ title: '光猫管理', items: [ 'pon', 'multidial', 'accel', 'olt', 'mesh', 'meshd', 'diag' ] },
-	{ title: '网络设置', items: [ 'wifi', 'wan', 'firewall' ] },
-	{ title: '应用与系统', items: [ 'store', 'share', 'apps', 'os' ] }
+	{ title: '鍏夌尗绠＄悊', items: [ 'pon', 'multidial', 'accel', 'olt', 'mesh', 'meshd', 'diag' ] },
+	{ title: '缃戠粶璁剧疆', items: [ 'wifi', 'wan', 'firewall' ] },
+	{ title: '搴旂敤涓庣郴缁?, items: [ 'store', 'share', 'apps', 'os' ] }
 ];
 
 var ROUTE_META = {
-	home:     { title: '网络总览',     icon: 'grid',     route: null,                      words: '首页 概览 总览' },
-	clients:  { title: '终端设备',     icon: 'clients',  route: null,                      modal: true, words: '在线 客户端 设备 DHCP 租约' },
-	pon:      { title: '光猫配置',     icon: 'pon',      route: 'admin/ont/config',        words: 'SN LOID 认证 光口 XG-PON GPON EPON' },
-	multidial:{ title: '多拨上网',     icon: 'world',    route: 'admin/ont/multidial',     words: '多拨 双拨 多账号 PPPoE 并发 主备' },
-	accel:    { title: '硬件加速',     icon: 'bolt',     route: 'admin/ont/npu',           words: 'NPU SQM ZCAM PPU 加速 队列' },
-	olt:      { title: '下联光口（FTTR）', icon: 'pon', route: 'admin/ont/olt', words: 'FTTR 下联光口 Mini-OLT 从光猫 光纤 拓扑 光路 准入 DDM' },
-	mesh:     { title: '全光无缝漫游', icon: 'mesh',     route: 'admin/ont/roam',          words: '11k 11v usteer 漫游 MLD FTTR' },
-	meshd:    { title: 'Mesh 组网',   icon: 'mesh',     route: 'admin/ont/mesh',          words: 'Mesh 组网 从猫 下联 光纤 FTTR 节点 中继 配对' },
-	diag:     { title: '诊断维护',     icon: 'diag',     route: 'admin/ont/diagnostics',   words: 'OMCI 抓包 诊断 校准 备份' },
-	wifi:     { title: 'Wi-Fi 7 无线', icon: 'wifi',     route: 'admin/network/wireless',  words: 'wifi MLO 无线设置 5G 2.4G' },
-	wan:      { title: '接口与拨号',   icon: 'world',    route: 'admin/network/network',   words: 'WAN 网口 上网 PPPoE LAN' },
-	firewall: { title: '防火墙与 IPTV',icon: 'shield',   route: 'admin/network/firewall',  words: 'NAT 防火墙 端口转发 IPTV' },
-	iptv:     { title: 'IPTV 专网',    icon: 'network',  route: 'admin/network/zte-iptv',  words: '组播 机顶盒 专网 IPTV' },
-	store:    { title: 'iStore 商店',  icon: 'store',    route: 'admin/store',             words: '插件 生态 软件中心 商店' },
-	share:    { title: 'ksmbd 文件共享', icon: 'folder',  route: 'admin/services/ksmbd',    words: 'SMB NAS 文件夹 USB 共享' },
-	apps:     { title: '应用流量统计', icon: 'stats',    route: 'admin/status/apps',       words: '活跃应用 流量统计 DPI' },
-	os:       { title: '系统与固件',   icon: 'settings', route: null,                      modal: true, words: '系统升级 版本 OTA 固件 刷机' },
-	ota:      { title: '固件在线升级', icon: 'download', route: null,                      ota: true, words: 'OTA 在线升级 更新 检查版本' }
+	home:     { title: '缃戠粶鎬昏',     icon: 'grid',     route: null,                      words: '棣栭〉 姒傝 鎬昏' },
+	clients:  { title: '缁堢璁惧',     icon: 'clients',  route: null,                      modal: true, words: '鍦ㄧ嚎 瀹㈡埛绔?璁惧 DHCP 绉熺害' },
+	pon:      { title: '鍏夌尗閰嶇疆',     icon: 'pon',      route: 'admin/ont/config',        words: 'SN LOID 璁よ瘉 鍏夊彛 XG-PON GPON EPON' },
+	multidial:{ title: '澶氭嫧涓婄綉',     icon: 'world',    route: 'admin/ont/multidial',     words: '澶氭嫧 鍙屾嫧 澶氳处鍙?PPPoE 骞跺彂 涓诲' },
+	accel:    { title: '纭欢鍔犻€?,     icon: 'bolt',     route: 'admin/ont/npu',           words: 'NPU SQM ZCAM PPU 鍔犻€?闃熷垪' },
+	olt:      { title: '涓嬭仈鍏夊彛锛團TTR锛?, icon: 'pon', route: 'admin/ont/olt', words: 'FTTR 涓嬭仈鍏夊彛 Mini-OLT 浠庡厜鐚?鍏夌氦 鎷撴墤 鍏夎矾 鍑嗗叆 DDM' },
+	mesh:     { title: '鍏ㄥ厜鏃犵紳婕父', icon: 'mesh',     route: 'admin/ont/roam',          words: '11k 11v usteer 婕父 MLD FTTR' },
+	meshd:    { title: 'Mesh 缁勭綉',   icon: 'mesh',     route: 'admin/ont/mesh',          words: 'Mesh 缁勭綉 浠庣尗 涓嬭仈 鍏夌氦 FTTR 鑺傜偣 涓户 閰嶅' },
+	diag:     { title: '璇婃柇缁存姢',     icon: 'diag',     route: 'admin/ont/diagnostics',   words: 'OMCI 鎶撳寘 璇婃柇 鏍″噯 澶囦唤' },
+	wifi:     { title: 'Wi-Fi 7 鏃犵嚎', icon: 'wifi',     route: 'admin/network/wireless',  words: 'wifi MLO 鏃犵嚎璁剧疆 5G 2.4G' },
+	wan:      { title: '鎺ュ彛涓庢嫧鍙?,   icon: 'world',    route: 'admin/network/network',   words: 'WAN 缃戝彛 涓婄綉 PPPoE LAN' },
+	firewall: { title: '闃茬伀澧欎笌 IPTV',icon: 'shield',   route: 'admin/network/firewall',  words: 'NAT 闃茬伀澧?绔彛杞彂 IPTV' },
+	iptv:     { title: 'IPTV 涓撶綉',    icon: 'network',  route: 'admin/network/zte-iptv',  words: '缁勬挱 鏈洪《鐩?涓撶綉 IPTV' },
+	store:    { title: 'iStore 鍟嗗簵',  icon: 'store',    route: 'admin/store',             words: '鎻掍欢 鐢熸€?杞欢涓績 鍟嗗簵' },
+	share:    { title: 'ksmbd 鏂囦欢鍏变韩', icon: 'folder',  route: 'admin/services/ksmbd',    words: 'SMB NAS 鏂囦欢澶?USB 鍏变韩' },
+	apps:     { title: '搴旂敤娴侀噺缁熻', icon: 'stats',    route: 'admin/status/apps',       words: '娲昏穬搴旂敤 娴侀噺缁熻 DPI' },
+	os:       { title: '绯荤粺涓庡浐浠?,   icon: 'settings', route: null,                      modal: true, words: '绯荤粺鍗囩骇 鐗堟湰 OTA 鍥轰欢 鍒锋満' },
+	ota:      { title: '鍥轰欢鍦ㄧ嚎鍗囩骇', icon: 'download', route: null,                      ota: true, words: 'OTA 鍦ㄧ嚎鍗囩骇 鏇存柊 妫€鏌ョ増鏈? }
 };
 
 var DETAIL_FINDER_KEYS = [
-	{ key: 'chain',    title: '全光链路详情', icon: 'network',  words: '光路 网络拓扑 链路' },
-	{ key: 'hardware', title: '硬件状态',     icon: 'cpu',      words: 'CPU 处理器 性能 调频 负载' },
-	{ key: 'memory',   title: '内存状态',     icon: 'cpu',      words: '内存 压缩 缓存 物理内存' },
-	{ key: 'temp',     title: '设备温度',     icon: 'activity', words: '温控 散热 传感器 温度' },
-	{ key: 'ports',    title: '物理接口',     icon: 'jack',     words: 'LAN USB PON 网口 速率' }
+	{ key: 'chain',    title: '鍏ㄥ厜閾捐矾璇︽儏', icon: 'network',  words: '鍏夎矾 缃戠粶鎷撴墤 閾捐矾' },
+	{ key: 'hardware', title: '纭欢鐘舵€?,     icon: 'cpu',      words: 'CPU 澶勭悊鍣?鎬ц兘 璋冮 璐熻浇' },
+	{ key: 'memory',   title: '鍐呭瓨鐘舵€?,     icon: 'cpu',      words: '鍐呭瓨 鍘嬬缉 缂撳瓨 鐗╃悊鍐呭瓨' },
+	{ key: 'temp',     title: '璁惧娓╁害',     icon: 'activity', words: '娓╂帶 鏁ｇ儹 浼犳劅鍣?娓╁害' },
+	{ key: 'ports',    title: '鐗╃悊鎺ュ彛',     icon: 'jack',     words: 'LAN USB PON 缃戝彛 閫熺巼' }
 ];
 
-/* ── CSS & Theme Management ─────────────────────────────────────────── */
+/* 鈹€鈹€ CSS & Theme Management 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 function ensureCss() {
 	if (typeof document === 'undefined' || !document.head)
@@ -877,10 +877,8 @@ function enforceLightTheme() {
 }
 
 function hasGlobalZwrtTheme() {
-	if (typeof document === 'undefined')
-		return false;
-	return !!((document.documentElement && document.documentElement.classList.contains('zwrt-theme')) ||
-		(document.body && document.body.classList.contains('zwrt-theme')));
+	/* ZWRT-CI: luci-theme-zwrt is always the outer shell for this view. */
+	return true;
 }
 
 function normalizeVerBadge(raw) {
@@ -988,7 +986,7 @@ return view.extend({
 
 		enforceLightTheme();
 
-		/* ── Build Static Shell (1:1 GPT Layout, Safe DOM only) ───────── */
+		/* 鈹€鈹€ Build Static Shell (1:1 GPT Layout, Safe DOM only) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		var refs = {};
 
@@ -997,7 +995,7 @@ return view.extend({
 			type: 'button',
 			'class': 'btn icon',
 			id: 'navClose',
-			'aria-label': '收起导航'
+			'aria-label': '鏀惰捣瀵艰埅'
 		}, [ makeIcon('x') ]);
 
 		var initBrandVer = detectBrandVersion(initHome);
@@ -1052,7 +1050,7 @@ return view.extend({
 			makeIcon('right')
 		]);
 
-		refs.sidebar = el('aside', { id: 'sidebar', 'aria-label': '主导航' }, [
+		refs.sidebar = el('aside', { id: 'sidebar', 'aria-label': '涓诲鑸? }, [
 			brand,
 			refs.nav,
 			el('div', { 'class': 'device-wrap' }, [ deviceBtn ])
@@ -1065,12 +1063,12 @@ return view.extend({
 			type: 'button',
 			id: 'menu',
 			'class': 'btn icon',
-			'aria-label': '展开导航',
+			'aria-label': '灞曞紑瀵艰埅',
 			'aria-expanded': 'false',
 			'aria-controls': 'sidebar'
 		}, [ makeIcon('menu') ]);
 
-		refs.statusText = el('span', { text: '连接中…' });
+		refs.statusText = el('span', { text: '杩炴帴涓€? });
 		refs.statusWrap = el('span', { 'class': 'status' }, [
 			el('i', { 'class': 'dot' }),
 			refs.statusText
@@ -1082,7 +1080,7 @@ return view.extend({
 			type: 'button',
 			id: 'otaPill',
 			'class': 'btn ota-pill hide',
-			'aria-label': '查看固件更新'
+			'aria-label': '鏌ョ湅鍥轰欢鏇存柊'
 		}, [
 			el('i', { 'class': 'ota-pill-dot' }),
 			refs.otaPillText
@@ -1092,10 +1090,10 @@ return view.extend({
 			type: 'button',
 			'class': 'search row',
 			id: 'search',
-			'aria-label': '搜索功能或设置'
+			'aria-label': '鎼滅储鍔熻兘鎴栬缃?
 		}, [
 			makeIcon('search'),
-			el('span', { text: '搜索功能或设置' }),
+			el('span', { text: '鎼滅储鍔熻兘鎴栬缃? }),
 			el('kbd', { text: '\u2318 K' })
 		]);
 
@@ -1103,15 +1101,15 @@ return view.extend({
 			type: 'button',
 			'class': 'btn icon',
 			id: 'full',
-			'aria-label': '全屏',
-			title: '全屏'
+			'aria-label': '鍏ㄥ睆',
+			title: '鍏ㄥ睆'
 		}, [ makeIcon('maximize') ]);
 		if (typeof document !== 'undefined' && !document.fullscreenEnabled)
 			refs.fullBtn.classList.add('hide');
 
 		var topHeader = el('div', { 'class': 'top row', role: 'banner' }, [
 			refs.menuBtn,
-			el('h1', { text: '网络总览' }),
+			el('h1', { text: '缃戠粶鎬昏' }),
 			refs.statusWrap,
 			refs.runtime,
 			el('div', { 'class': 'tools row' }, [
@@ -1127,7 +1125,7 @@ return view.extend({
 		refs.topoPonWay = el('em', { text: '--' });
 
 		refs.topoNpuHit = el('b', { text: '--' });
-		refs.topoNpuWay = el('em', { text: '硬件直通' });
+		refs.topoNpuWay = el('em', { text: '纭欢鐩撮€? });
 
 		refs.topoModel = el('span', { 'class': 'k', text: '--' });
 		refs.topoClientsTotal = el('b', { text: '--' });
@@ -1138,14 +1136,14 @@ return view.extend({
 
 		var topologyCard = el('section', { 'class': 'card topology', 'aria-labelledby': 'topo-h' }, [
 			el('div', { 'class': 'cap' }, [
-				el('h2', { 'class': 'title', id: 'topo-h' }, [ makeIcon('network'), '全光链路' ]),
+				el('h2', { 'class': 'title', id: 'topo-h' }, [ makeIcon('network'), '鍏ㄥ厜閾捐矾' ]),
 				el('div', { 'class': 'row' }, [
 					el('button', { type: 'button', 'class': 'btn snapshot', 'data-detail': 'snapshot' }, [
-						makeIcon('clock'), '数据快照'
+						makeIcon('clock'), '鏁版嵁蹇収'
 					]),
 					el('span', { 'class': 'sep' }),
 					el('button', { type: 'button', 'class': 'btn more', 'data-detail': 'chain' }, [
-						'链路详情', makeIcon('right')
+						'閾捐矾璇︽儏', makeIcon('right')
 					])
 				])
 			]),
@@ -1153,19 +1151,19 @@ return view.extend({
 				el('button', { type: 'button', 'class': 'node', 'data-detail': 'pon' }, [
 					el('span', { 'class': 'tile' }, [ makeIcon('world') ]),
 					refs.topoPonMode,
-					el('span', { 'class': 'v' }, [ '收光 ', refs.topoPonRx, ' dBm' ]),
+					el('span', { 'class': 'v' }, [ '鏀跺厜 ', refs.topoPonRx, ' dBm' ]),
 					el('span', { 'class': 'way', 'aria-hidden': 'true' }, [ refs.topoPonWay ])
 				]),
 				el('button', { type: 'button', 'class': 'node', 'data-detail': 'accel' }, [
 					el('span', { 'class': 'tile' }, [ makeIcon('cpu') ]),
-					el('span', { 'class': 'k', text: '硬件加速' }),
-					el('span', { 'class': 'v' }, [ '硬件连接占比 ', refs.topoNpuHit ]),
+					el('span', { 'class': 'k', text: '纭欢鍔犻€? }),
+					el('span', { 'class': 'v' }, [ '纭欢杩炴帴鍗犳瘮 ', refs.topoNpuHit ]),
 					el('span', { 'class': 'way', 'aria-hidden': 'true' }, [ refs.topoNpuWay ])
 				]),
 				el('button', { type: 'button', 'class': 'node gateway', 'data-detail': 'gateway' }, [
 					el('span', { 'class': 'tile' }, [ makeIcon('onu') ]),
 					refs.topoModel,
-					el('span', { 'class': 'v' }, [ '在线终端 ', refs.topoClientsTotal, ' 台' ])
+					el('span', { 'class': 'v' }, [ '鍦ㄧ嚎缁堢 ', refs.topoClientsTotal, ' 鍙? ])
 				]),
 				el('div', { 'class': 'exits' }, [
 					svgEl('svg', {
@@ -1179,25 +1177,25 @@ return view.extend({
 					el('button', { type: 'button', 'class': 'endpoint', 'data-detail': 'ports' }, [
 						el('span', { 'class': 'tile' }, [ makeIcon('jack') ]),
 						el('span', {}, [
-							el('span', { 'class': 'k', text: '有线终端' }),
+							el('span', { 'class': 'k', text: '鏈夌嚎缁堢' }),
 							el('span', { 'class': 'v', text: '2.5G / 1G LAN' })
 						]),
-						el('span', { 'class': 'amount' }, [ refs.topoWired, ' 台' ])
+						el('span', { 'class': 'amount' }, [ refs.topoWired, ' 鍙? ])
 					]),
 					el('button', { type: 'button', 'class': 'endpoint', 'data-detail': 'wifi' }, [
 						el('span', { 'class': 'tile' }, [ makeIcon('wifi') ]),
 						el('span', {}, [
-							el('span', { 'class': 'k', text: '无线终端' }),
+							el('span', { 'class': 'k', text: '鏃犵嚎缁堢' }),
 							refs.topoWifiSub
 						]),
-						el('span', { 'class': 'amount' }, [ refs.topoWireless, ' 台' ])
+						el('span', { 'class': 'amount' }, [ refs.topoWireless, ' 鍙? ])
 					])
 				])
 			])
 		]);
 
 		/* Card 2: Network Traffic */
-		refs.periodLabel = el('span', { text: '近 60 秒' });
+		refs.periodLabel = el('span', { text: '杩?60 绉? });
 		refs.periodBtn = el('button', {
 			type: 'button',
 			'class': 'btn hours',
@@ -1211,14 +1209,14 @@ return view.extend({
 				type: 'button',
 				'data-count': String(sec),
 				'aria-pressed': sec === 60 ? 'true' : 'false',
-				text: '近 ' + sec + ' 秒'
+				text: '杩?' + sec + ' 绉?
 			});
 		});
 		refs.optionsMenu = el('div', { id: 'options', 'class': 'range-options', hidden: true }, refs.rangeOptionBtns);
 
-		refs.dlTotal = el('span', { 'class': 'total', text: '累计 --' });
+		refs.dlTotal = el('span', { 'class': 'total', text: '绱 --' });
 		refs.dlRate = el('strong', { text: '0.0' });
-		refs.ulTotal = el('span', { 'class': 'total', text: '累计 --' });
+		refs.ulTotal = el('span', { 'class': 'total', text: '绱 --' });
 		refs.ulRate = el('strong', { text: '0.0' });
 		refs.rttVal = el('strong', { text: '--' });
 
@@ -1245,7 +1243,7 @@ return view.extend({
 			'class': 'fig',
 			tabindex: '0',
 			role: 'group',
-			'aria-label': '实时网络速率曲线，使用左右方向键查看采样点，单位 Mbps'
+			'aria-label': '瀹炴椂缃戠粶閫熺巼鏇茬嚎锛屼娇鐢ㄥ乏鍙虫柟鍚戦敭鏌ョ湅閲囨牱鐐癸紝鍗曚綅 Mbps'
 		}, [
 			refs.yticks,
 			refs.xticks,
@@ -1255,14 +1253,14 @@ return view.extend({
 
 		var trafficCard = el('section', { 'class': 'card traffic', 'aria-labelledby': 'traffic-h' }, [
 			el('div', { 'class': 'cap' }, [
-				el('h2', { 'class': 'title', id: 'traffic-h' }, [ makeIcon('activity'), '网络流量' ]),
+				el('h2', { 'class': 'title', id: 'traffic-h' }, [ makeIcon('activity'), '缃戠粶娴侀噺' ]),
 				el('div', { 'class': 'range' }, [ refs.periodBtn, refs.optionsMenu ])
 			]),
 			el('div', { 'class': 'summary' }, [
 				el('div', { 'class': 'speed' }, [
 					el('div', { 'class': 'row' }, [
 						el('span', { 'class': 'arrow' }, [ makeIcon('dl') ]),
-						'下行速率',
+						'涓嬭閫熺巼',
 						refs.dlTotal
 					]),
 					refs.dlRate,
@@ -1271,7 +1269,7 @@ return view.extend({
 				el('div', { 'class': 'speed up' }, [
 					el('div', { 'class': 'row' }, [
 						el('span', { 'class': 'arrow' }, [ makeIcon('ul') ]),
-						'上行速率',
+						'涓婅閫熺巼',
 						refs.ulTotal
 					]),
 					refs.ulRate,
@@ -1280,7 +1278,7 @@ return view.extend({
 				el('div', { 'class': 'speed ping' }, [
 					el('div', { 'class': 'row' }, [
 						el('span', { 'class': 'arrow' }, [ makeIcon('clock') ]),
-						'链路延迟'
+						'閾捐矾寤惰繜'
 					]),
 					refs.rttVal,
 					el('span', { 'class': 'unit', text: 'ms' })
@@ -1314,7 +1312,7 @@ return view.extend({
 		refs.memTicks = el('i', { 'class': 'ticks', id: 'memTicks' });
 		refs.memPct = el('strong', { text: '--' });
 		refs.memRow = el('button', { type: 'button', 'class': 'srow memory', 'data-detail': 'memory' }, [
-			el('b', { text: '内存' }),
+			el('b', { text: '鍐呭瓨' }),
 			refs.memSpan,
 			refs.memTicks,
 			refs.memPct
@@ -1322,14 +1320,14 @@ return view.extend({
 
 		function makeTempCell(label) {
 			var numNode = document.createTextNode('--');
-			var strong = el('strong', {}, [ numNode, el('small', { text: '°C' }) ]);
+			var strong = el('strong', {}, [ numNode, el('small', { text: '掳C' }) ]);
 			var wrap = el('span', {}, [ strong, label ]);
 			return { wrap: wrap, num: numNode };
 		}
-		var tSoc = makeTempCell('SoC 主控');
+		var tSoc = makeTempCell('SoC 涓绘帶');
 		var tW5 = makeTempCell('5 GHz');
 		var tW24 = makeTempCell('2.4 GHz');
-		var tOpt = makeTempCell('光模块');
+		var tOpt = makeTempCell('鍏夋ā鍧?);
 		refs.tempSoc = tSoc.num;
 		refs.tempW5 = tW5.num;
 		refs.tempW24 = tW24.num;
@@ -1337,9 +1335,9 @@ return view.extend({
 
 		var systemCard = el('section', { 'class': 'card system', 'aria-labelledby': 'cpu-h' }, [
 			el('div', { 'class': 'cap' }, [
-				el('h2', { 'class': 'title', id: 'cpu-h' }, [ makeIcon('cpu'), '硬件状态' ]),
+				el('h2', { 'class': 'title', id: 'cpu-h' }, [ makeIcon('cpu'), '纭欢鐘舵€? ]),
 				el('button', { type: 'button', 'class': 'btn more', 'data-detail': 'hardware' }, [
-					'查看详情', makeIcon('right')
+					'鏌ョ湅璇︽儏', makeIcon('right')
 				])
 			]),
 			refs.cpu0Row,
@@ -1354,11 +1352,11 @@ return view.extend({
 		]);
 
 		/* Card 4: Physical Ports */
-		refs.portsCountText = document.createTextNode('-- 个网络口已连接');
+		refs.portsCountText = document.createTextNode('-- 涓綉缁滃彛宸茶繛鎺?);
 		refs.portsGrid = el('div', { 'class': 'ports', id: 'ports' });
 		var chassisCard = el('section', { 'class': 'card chassis', 'aria-labelledby': 'jacks-h' }, [
 			el('div', { 'class': 'cap' }, [
-				el('h2', { 'class': 'title', id: 'jacks-h' }, [ makeIcon('jack'), '物理接口' ]),
+				el('h2', { 'class': 'title', id: 'jacks-h' }, [ makeIcon('jack'), '鐗╃悊鎺ュ彛' ]),
 				el('button', { type: 'button', 'class': 'btn more', 'data-detail': 'ports' }, [
 					refs.portsCountText, makeIcon('right')
 				])
@@ -1368,13 +1366,13 @@ return view.extend({
 
 		/* Card 5: Active Apps */
 		refs.appsGrid = el('div', { 'class': 'apps', id: 'apps' }, [
-			el('div', { 'class': 'apps-empty', text: '正在读取活跃应用…' })
+			el('div', { 'class': 'apps-empty', text: '姝ｅ湪璇诲彇娲昏穬搴旂敤鈥? })
 		]);
 		var servicesCard = el('section', { 'class': 'card services', 'aria-labelledby': 'apps-h' }, [
 			el('div', { 'class': 'cap' }, [
-				el('h2', { 'class': 'title', id: 'apps-h' }, [ makeIcon('grid'), '活跃应用' ]),
+				el('h2', { 'class': 'title', id: 'apps-h' }, [ makeIcon('grid'), '娲昏穬搴旂敤' ]),
 				el('button', { type: 'button', 'class': 'btn more', 'data-nav': 'apps' }, [
-					'全部应用', makeIcon('right')
+					'鍏ㄩ儴搴旂敤', makeIcon('right')
 				])
 			]),
 			refs.appsGrid
@@ -1398,7 +1396,7 @@ return view.extend({
 				el('button', {
 					type: 'button',
 					'class': 'icon btn',
-					'aria-label': '关闭',
+					'aria-label': '鍏抽棴',
 					'data-dismiss': '1'
 				}, [ makeIcon('x') ])
 			]),
@@ -1409,19 +1407,19 @@ return view.extend({
 		refs.queryInput = el('input', {
 			type: 'search',
 			id: 'query',
-			placeholder: '搜索功能、接口或应用…',
-			'aria-label': '搜索',
+			placeholder: '鎼滅储鍔熻兘銆佹帴鍙ｆ垨搴旂敤鈥?,
+			'aria-label': '鎼滅储',
 			autocomplete: 'off'
 		});
 		refs.hits = el('div', { id: 'hits' });
-		refs.finderDialog = el('dialog', { id: 'finder', 'aria-label': '功能搜索' }, [
+		refs.finderDialog = el('dialog', { id: 'finder', 'aria-label': '鍔熻兘鎼滅储' }, [
 			el('div', { 'class': 'row dialog-top' }, [
 				makeIcon('search'),
 				refs.queryInput,
 				el('button', {
 					type: 'button',
 					'class': 'icon btn',
-					'aria-label': '关闭搜索',
+					'aria-label': '鍏抽棴鎼滅储',
 					'data-dismiss': '1'
 				}, [ makeIcon('x') ])
 			]),
@@ -1433,13 +1431,13 @@ return view.extend({
 		refs.otaCloseBtn = el('button', {
 			type: 'button',
 			'class': 'icon btn',
-			'aria-label': '关闭固件更新',
+			'aria-label': '鍏抽棴鍥轰欢鏇存柊',
 			'data-dismiss': '1'
 		}, [ makeIcon('x') ]);
 		refs.otaDialog = el('dialog', { id: 'otaDialog', 'aria-labelledby': 'ota-h' }, [
 			el('div', { 'class': 'row dialog-top' }, [
 				el('span', { 'class': 'dialog-ico' }, [ makeIcon('download') ]),
-				el('h2', { id: 'ota-h', text: '系统固件更新' }),
+				el('h2', { id: 'ota-h', text: '绯荤粺鍥轰欢鏇存柊' }),
 				refs.otaCloseBtn
 			]),
 			refs.otaBody
@@ -1460,7 +1458,7 @@ return view.extend({
 			'class': embeddedShell ? 'zwrt-home zwrt-home-embedded' : 'zwrt-home'
 		}, rootChildren);
 
-		/* ── Chart Rendering & Interactive Pointer Probe ────────────── */
+		/* 鈹€鈹€ Chart Rendering & Interactive Pointer Probe 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		function getRangeSlots(sec) {
 			return Math.max(2, Math.round(sec / 2) + 1);
@@ -1496,7 +1494,7 @@ return view.extend({
 			clearNode(refs.xticks);
 			var xSteps = sec === 15 ? 5 : 6;
 			for (var xi = 0; xi <= xSteps; xi++) {
-				var xLabel = xi === xSteps ? '现在' : Math.round(sec - xi * (sec / xSteps)) + 's';
+				var xLabel = xi === xSteps ? '鐜板湪' : Math.round(sec - xi * (sec / xSteps)) + 's';
 				refs.xticks.appendChild(el('span', {
 					style: { left: (xi * 100 / xSteps).toFixed(4) + '%' },
 					text: xLabel
@@ -1551,7 +1549,7 @@ return view.extend({
 			refs.probeDotDl.style.top = dlPct.toFixed(2) + '%';
 			refs.probeDotUl.style.top = ulPct.toFixed(2) + '%';
 
-			refs.probeTime.textContent = secAgo === 0 ? '现在' : (secAgo + ' 秒前');
+			refs.probeTime.textContent = secAgo === 0 ? '鐜板湪' : (secAgo + ' 绉掑墠');
 			refs.probeDl.textContent = '\u2193 ' + pt.dl.toFixed(1) + ' Mbps';
 			refs.probeUl.textContent = '\u2191 ' + pt.ul.toFixed(1) + ' Mbps';
 		}
@@ -1574,7 +1572,7 @@ return view.extend({
 				refs.spark1.appendChild(buildCurveGroup(c1, max1, 'zwrt-spark1', 'var(--chart-up)', true, c1.length));
 		}
 
-		/* ── Normalize & Render Ports (7 Physical Slots) ────────────── */
+		/* 鈹€鈹€ Normalize & Render Ports (7 Physical Slots) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		function getNormalizedPorts(d) {
 			var rawPorts = Array.isArray(d && d.ports) ? d.ports : [];
@@ -1594,8 +1592,8 @@ return view.extend({
 			var ponRec = byName.pon || rawPorts[0] || {};
 			var ponUp = ponRec.up === true || isPonStateOnline(pon);
 			var ponCap = shortPonCap(pon, ponRec);
-			var ponStateShort = shortPonState(pon) || (ponUp ? '在线' : '离线');
-			var ponSub = ponUp ? (ponCap + ' \u00b7 ' + ponStateShort) : '未连接';
+			var ponStateShort = shortPonState(pon) || (ponUp ? '鍦ㄧ嚎' : '绂荤嚎');
+			var ponSub = ponUp ? (ponCap + ' \u00b7 ' + ponStateShort) : '鏈繛鎺?;
 
 			var list = [
 				{
@@ -1621,7 +1619,7 @@ return view.extend({
 			 * LAN1 is a 2.5G Combo jack shared between the RTL8221B RJ45 PHY
 			 * and the SFP cage through the SGM7300AN mux. When the kernel
 			 * reports sfp_combo, surface the cage as its own port card and
-			 * mark whichever side is currently muxed away as "复用中".
+			 * mark whichever side is currently muxed away as "澶嶇敤涓?.
 			 */
 			var l1Rec = byName.lan1 || rawPorts[1] || {};
 			var l1Up = l1Rec.up === true;
@@ -1629,7 +1627,7 @@ return view.extend({
 			if (hasSfp) {
 				var sfpUp = sfpActive && l1Up;
 				var sfpSub = sfpActive ? fmtPortSpeed(l1Sp, sfpUp) :
-					(l1Up ? '复用中' : (sfpPresent ? '已插入' : '未连接'));
+					(l1Up ? '澶嶇敤涓? : (sfpPresent ? '宸叉彃鍏? : '鏈繛鎺?));
 				list.push({
 					idx: list.length,
 					key: 'sfp',
@@ -1678,7 +1676,7 @@ return view.extend({
 				if (n === 1 && sfpActive) {
 					lanItem.comboMuted = true;
 					lanItem.up = false;
-					lanItem.sub = '复用中';
+					lanItem.sub = '澶嶇敤涓?;
 					lanItem.speed = 0;
 					lanItem.duplex = '';
 					lanItem.rx_bps = 0;
@@ -1697,7 +1695,7 @@ return view.extend({
 				kind: 'usb',
 				up: usbMounted,
 				isGold: false,
-				sub: usbMounted ? '已挂载' : '未接入',
+				sub: usbMounted ? '宸叉寕杞? : '鏈帴鍏?,
 				device: usb.device ? String(usb.device) : '',
 				mountpoint: usb.mountpoint ? String(usb.mountpoint) : '',
 				route: 'share'
@@ -1715,7 +1713,7 @@ return view.extend({
 					netUpCount++;
 				sigParts.push(list[i].key + ':' + (list[i].up ? '1' : '0') + ':' + (list[i].isGold ? 'g' : '') + ':' + list[i].sub);
 			}
-			refs.portsCountText.nodeValue = netUpCount + ' 个网络口已连接';
+			refs.portsCountText.nodeValue = netUpCount + ' 涓綉缁滃彛宸茶繛鎺?;
 
 			var sig = sigParts.join('|');
 			if (sig === state.lastPortsSig)
@@ -1753,14 +1751,14 @@ return view.extend({
 			}
 		}
 
-		/* ── Apply Live Telemetry from zte.pon.home ─────────────────── */
+		/* 鈹€鈹€ Apply Live Telemetry from zte.pon.home 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		function applyHomeData(d) {
 			if (!d || typeof d !== 'object' || d.ok !== true) {
 				state.homeOk = false;
-				state.homeErr = (d && d.error) ? String(d.error) : '无法读取设备实时状态';
+				state.homeErr = (d && d.error) ? String(d.error) : '鏃犳硶璇诲彇璁惧瀹炴椂鐘舵€?;
 				refs.statusWrap.className = 'status is-err';
-				refs.statusText.textContent = '采集异常';
+				refs.statusText.textContent = '閲囬泦寮傚父';
 				return;
 			}
 
@@ -1802,13 +1800,13 @@ return view.extend({
 				: (wanKnown ? wan.up === true : ponOnline);
 			if (netOk) {
 				refs.statusWrap.className = 'status';
-				refs.statusText.textContent = '运行正常';
+				refs.statusText.textContent = '杩愯姝ｅ父';
 			} else if (ponOnline) {
 				refs.statusWrap.className = 'status is-warn';
-				refs.statusText.textContent = '宽带未连接';
+				refs.statusText.textContent = '瀹藉甫鏈繛鎺?;
 			} else {
 				refs.statusWrap.className = 'status is-warn';
-				refs.statusText.textContent = '光口离线';
+				refs.statusText.textContent = '鍏夊彛绂荤嚎';
 			}
 
 			/* Topology Card */
@@ -1818,18 +1816,18 @@ return view.extend({
 			refs.topoPonRx.textContent = pon.rx_dbm != null ? fmtSigned(pon.rx_dbm, 2) : '--';
 			var ponWayState = shortPonState(pon);
 			if (ponOnline)
-				refs.topoPonWay.textContent = (ponWayState && ponWayState !== '在线') ? (ponWayState + ' 在线') : '在线';
+				refs.topoPonWay.textContent = (ponWayState && ponWayState !== '鍦ㄧ嚎') ? (ponWayState + ' 鍦ㄧ嚎') : '鍦ㄧ嚎';
 			else if (ponWayState)
-				refs.topoPonWay.textContent = ponWayState + ' 离线';
+				refs.topoPonWay.textContent = ponWayState + ' 绂荤嚎';
 			else
-				refs.topoPonWay.textContent = '未注册';
+				refs.topoPonWay.textContent = '鏈敞鍐?;
 
 			refs.topoNpuHit.textContent = (npu.hw_flow_pct != null && isFinite(Number(npu.hw_flow_pct)))
 				? Number(npu.hw_flow_pct).toFixed(1) + '%'
 				: '--';
 			refs.topoNpuWay.textContent = npu.hw_offload_enabled === true
-				? '硬件直通'
-				: (npu.offload_enabled === true ? '软件加速' : '常规转发');
+				? '纭欢鐩撮€?
+				: (npu.offload_enabled === true ? '杞欢鍔犻€? : '甯歌杞彂');
 
 			var cTotal = clients.total != null ? Number(clients.total) : null;
 			var cWired = clients.wired != null ? Number(clients.wired) : null;
@@ -1846,9 +1844,9 @@ return view.extend({
 			var sampleTsMs = (d.ts_ms != null && isFinite(Number(d.ts_ms))) ? Number(d.ts_ms) : null;
 			refs.dlRate.textContent = rxMbps.toFixed(1);
 			refs.ulRate.textContent = txMbps.toFixed(1);
-			refs.dlTotal.textContent = '累计 ' + fmtBytes(wan.rx_bytes);
+			refs.dlTotal.textContent = '绱 ' + fmtBytes(wan.rx_bytes);
 			refs.dlTotal.title = refs.dlTotal.textContent;
-			refs.ulTotal.textContent = '累计 ' + fmtBytes(wan.tx_bytes);
+			refs.ulTotal.textContent = '绱 ' + fmtBytes(wan.tx_bytes);
 			refs.ulTotal.title = refs.ulTotal.textContent;
 			refs.rttVal.textContent = (wan.rtt_ms != null && isFinite(Number(wan.rtt_ms)) && Number(wan.rtt_ms) > 0)
 				? Number(wan.rtt_ms).toFixed(1)
@@ -1890,8 +1888,8 @@ return view.extend({
 			refs.cpu1Mhz.textContent = mhz1 != null ? (mhz1 + ' MHz') : '-- MHz';
 			refs.cpu0Pct.textContent = pct0 != null ? (pct0 + '%') : '--';
 			refs.cpu1Pct.textContent = pct1 != null ? (pct1 + '%') : '--';
-			refs.cpu0Row.setAttribute('aria-label', 'CPU 0，' + refs.cpu0Mhz.textContent + '，负载 ' + refs.cpu0Pct.textContent);
-			refs.cpu1Row.setAttribute('aria-label', 'CPU 1，' + refs.cpu1Mhz.textContent + '，负载 ' + refs.cpu1Pct.textContent);
+			refs.cpu0Row.setAttribute('aria-label', 'CPU 0锛? + refs.cpu0Mhz.textContent + '锛岃礋杞?' + refs.cpu0Pct.textContent);
+			refs.cpu1Row.setAttribute('aria-label', 'CPU 1锛? + refs.cpu1Mhz.textContent + '锛岃礋杞?' + refs.cpu1Pct.textContent);
 
 			if (pct0 != null) {
 				state.cpu0Ring.push(pct0);
@@ -1926,7 +1924,7 @@ return view.extend({
 			renderPorts(d);
 		}
 
-		/* ── Active applications from the same bounded home snapshot ─ */
+		/* 鈹€鈹€ Active applications from the same bounded home snapshot 鈹€ */
 
 		function applyAppsData(data) {
 			if (!data || typeof data !== 'object' || !data.available || !Array.isArray(data.apps) || !data.apps.length) {
@@ -1935,7 +1933,7 @@ return view.extend({
 				if (state.lastAppsSig !== 'empty') {
 					state.lastAppsSig = 'empty';
 					clearNode(refs.appsGrid);
-					refs.appsGrid.appendChild(el('div', { 'class': 'apps-empty', text: '暂无活跃应用' }));
+					refs.appsGrid.appendChild(el('div', { 'class': 'apps-empty', text: '鏆傛棤娲昏穬搴旂敤' }));
 				}
 				return;
 			}
@@ -1952,7 +1950,7 @@ return view.extend({
 			var spriteUrl = staticResource('zte-app-icons/sprite.webp') + (iconVer ? ('?v=' + encodeURIComponent(iconVer)) : '');
 
 			var enriched = data.apps.map(function(ap) {
-				var name = String(ap.name || '应用');
+				var name = String(ap.name || '搴旂敤');
 				var pos = (icons.by_name && icons.by_name[name]) || (icons.by_id && icons.by_id[ap.id]);
 				var bytes = Math.max(0, Number(ap.bytes) || 0);
 				var hits = Math.max(0, Number(ap.hits) || 0);
@@ -1965,8 +1963,8 @@ return view.extend({
 				var devs = Array.isArray(ap.devs) ? ap.devs.map(String) : [];
 				var devCount = Number(ap.dev_count) || devs.length;
 				var devLabel = devCount > 1
-					? ((devs[0] || '终端') + ' +' + (devCount - 1))
-					: (devs[0] || '在线终端');
+					? ((devs[0] || '缁堢') + ' +' + (devCount - 1))
+					: (devs[0] || '鍦ㄧ嚎缁堢');
 
 				return {
 					id: Number(ap.id) || 0,
@@ -2030,8 +2028,8 @@ return view.extend({
 					type: 'button',
 					'class': 'app',
 					'data-detail': 'app' + i,
-					title: item.name + ' · ' + item.devLabel,
-					'aria-label': item.name + '，' + item.devLabel
+					title: item.name + ' 路 ' + item.devLabel,
+					'aria-label': item.name + '锛? + item.devLabel
 				}, [
 					el('span', { 'class': 'app-ico-box' }, [ icoInner ]),
 					el('b', { title: item.name, text: item.name }),
@@ -2061,16 +2059,16 @@ return view.extend({
 			var latestVer = o.latest_version || (o.check && o.check.latest_version) || '';
 
 			if (ph === 'downloading') {
-				refs.otaPillText.textContent = '固件下载 ' + pct + '%';
+				refs.otaPillText.textContent = '鍥轰欢涓嬭浇 ' + pct + '%';
 				refs.otaPill.classList.remove('hide');
 			} else if (ph === 'verifying') {
-				refs.otaPillText.textContent = '正在校验固件…';
+				refs.otaPillText.textContent = '姝ｅ湪鏍￠獙鍥轰欢鈥?;
 				refs.otaPill.classList.remove('hide');
 			} else if (ph === 'ready') {
-				refs.otaPillText.textContent = '固件就绪 · 可升级';
+				refs.otaPillText.textContent = '鍥轰欢灏辩华 路 鍙崌绾?;
 				refs.otaPill.classList.remove('hide');
 			} else if (hasUpdate && latestVer) {
-				refs.otaPillText.textContent = '新版 v' + String(latestVer).replace(/^v/i, '');
+				refs.otaPillText.textContent = '鏂扮増 v' + String(latestVer).replace(/^v/i, '');
 				refs.otaPill.classList.remove('hide');
 			} else {
 				refs.otaPill.classList.add('hide');
@@ -2146,7 +2144,7 @@ return view.extend({
 					return;
 				if (++attempts > 80) {
 					state.otaFlashing = false;
-					state.otaError = '尚未确认升级结果，请重新登录查看固件版本和配置恢复状态。';
+					state.otaError = '灏氭湭纭鍗囩骇缁撴灉锛岃閲嶆柊鐧诲綍鏌ョ湅鍥轰欢鐗堟湰鍜岄厤缃仮澶嶇姸鎬併€?;
 					renderOtaDialog();
 					return;
 				}
@@ -2169,7 +2167,7 @@ return view.extend({
 					}
 					if (result && result.transaction_id === plan.transaction_id && result.phase === 'error') {
 						state.otaFlashing = false;
-						state.otaError = '升级未获确认，请检查设备版本和配置恢复状态。';
+						state.otaError = '鍗囩骇鏈幏纭锛岃妫€鏌ヨ澶囩増鏈拰閰嶇疆鎭㈠鐘舵€併€?;
 						applyOtaStatus(result);
 						return;
 					}
@@ -2195,28 +2193,28 @@ return view.extend({
 			refs.otaCloseBtn.disabled = phase === 'flashing';
 
 			/* Version Summary Header */
-			var badgeText = '已是最新';
+			var badgeText = '宸叉槸鏈€鏂?;
 			var badgeClass = 'ota-badge is-ok';
 			if (phase === 'flashing') {
-				badgeText = '正在刷写';
+				badgeText = '姝ｅ湪鍒峰啓';
 				badgeClass = 'ota-badge';
 			} else if (phase === 'downloading') {
-				badgeText = '下载中 ' + (Number(st.percent) || 0) + '%';
+				badgeText = '涓嬭浇涓?' + (Number(st.percent) || 0) + '%';
 				badgeClass = 'ota-badge';
 			} else if (phase === 'verifying') {
-				badgeText = '校验中';
+				badgeText = '鏍￠獙涓?;
 				badgeClass = 'ota-badge';
 			} else if (readyToFlash) {
-				badgeText = '校验通过 · 可升级';
+				badgeText = '鏍￠獙閫氳繃 路 鍙崌绾?;
 				badgeClass = 'ota-badge is-ok';
 			} else if (phase === 'error') {
-				badgeText = '操作失败';
+				badgeText = '鎿嶄綔澶辫触';
 				badgeClass = 'ota-badge is-err';
 			} else if (hasUpdate) {
-				badgeText = '发现新版本';
+				badgeText = '鍙戠幇鏂扮増鏈?;
 				badgeClass = 'ota-badge';
 			} else if (!chk) {
-				badgeText = '未检查';
+				badgeText = '鏈鏌?;
 				badgeClass = 'ota-badge';
 			}
 
@@ -2245,19 +2243,19 @@ return view.extend({
 			if (chk && chk.notes) {
 				refs.otaBody.appendChild(el('div', { 'class': 'ota-notes', text: String(chk.notes) }));
 			} else if (!chk) {
-				refs.otaBody.appendChild(el('div', { 'class': 'ota-notes', text: '尚未获取远端版本清单，点击下方「重新检查」获取最新版本信息。' }));
+				refs.otaBody.appendChild(el('div', { 'class': 'ota-notes', text: '灏氭湭鑾峰彇杩滅鐗堟湰娓呭崟锛岀偣鍑讳笅鏂广€岄噸鏂版鏌ャ€嶈幏鍙栨渶鏂扮増鏈俊鎭€? }));
 			} else if (!hasUpdate) {
-				refs.otaBody.appendChild(el('div', { 'class': 'ota-notes', text: '当前已运行最新稳定版本，无需更新。' }));
+				refs.otaBody.appendChild(el('div', { 'class': 'ota-notes', text: '褰撳墠宸茶繍琛屾渶鏂扮ǔ瀹氱増鏈紝鏃犻渶鏇存柊銆? }));
 			}
 
 			if (chk && (chk.size || chk.published_at || chk.filename)) {
 				var metaItems = [];
 				if (chk.published_at)
-					metaItems.push('发布日期：' + fmtDateShort(chk.published_at));
+					metaItems.push('鍙戝竷鏃ユ湡锛? + fmtDateShort(chk.published_at));
 				if (chk.size)
-					metaItems.push('固件大小：' + fmtBytes(chk.size));
+					metaItems.push('鍥轰欢澶у皬锛? + fmtBytes(chk.size));
 				if (chk.source)
-					metaItems.push('清单来源：' + (chk.source === 'direct' ? '直连' : '镜像'));
+					metaItems.push('娓呭崟鏉ユ簮锛? + (chk.source === 'direct' ? '鐩磋繛' : '闀滃儚'));
 				refs.otaBody.appendChild(el('div', { 'class': 'ota-meta', text: metaItems.join('  \u00b7  ') }));
 			}
 
@@ -2267,16 +2265,16 @@ return view.extend({
 			if (chk && hasUpdate) {
 				if (chk.board_supported === false) {
 					guardBlocked = true;
-					guardMsg = '当前发布清单不包含本机型固件，已阻止下载。';
+					guardMsg = '褰撳墠鍙戝竷娓呭崟涓嶅寘鍚湰鏈哄瀷鍥轰欢锛屽凡闃绘涓嬭浇銆?;
 				} else if (chk.compat_matched === false) {
 					guardBlocked = true;
-					guardMsg = '分区布局不兼容，请使用对应分区版本的手动刷写包。';
+					guardMsg = '鍒嗗尯甯冨眬涓嶅吋瀹癸紝璇蜂娇鐢ㄥ搴斿垎鍖虹増鏈殑鎵嬪姩鍒峰啓鍖呫€?;
 				} else if (chk.min_version_ok === false) {
 					guardBlocked = true;
-					guardMsg = '当前版本过低，不满足跨版本直接升级条件。';
+					guardMsg = '褰撳墠鐗堟湰杩囦綆锛屼笉婊¤冻璺ㄧ増鏈洿鎺ュ崌绾ф潯浠躲€?;
 				} else if (chk.ram_guard && chk.ram_guard.enough_ram === false) {
 					guardBlocked = true;
-					guardMsg = '可用内存不足：' + (chk.ram_guard.message ? String(chk.ram_guard.message) : '请释放内存后重试。');
+					guardMsg = '鍙敤鍐呭瓨涓嶈冻锛? + (chk.ram_guard.message ? String(chk.ram_guard.message) : '璇烽噴鏀惧唴瀛樺悗閲嶈瘯銆?);
 				}
 			}
 			if (guardMsg)
@@ -2284,11 +2282,11 @@ return view.extend({
 
 			/* Mirror Source Selector & Keep Config Checkbox */
 			var sources = [
-				{ id: 'auto', label: '自动加速（多镜像）' },
-				{ id: 'direct', label: 'GitHub 直连' },
-				{ id: 'proxy', label: '国内镜像' }
+				{ id: 'auto', label: '鑷姩鍔犻€燂紙澶氶暅鍍忥級' },
+				{ id: 'direct', label: 'GitHub 鐩磋繛' },
+				{ id: 'proxy', label: '鍥藉唴闀滃儚' }
 			];
-			var segGroup = el('div', { 'class': 'ota-seg', role: 'group', 'aria-label': '下载源选择' }, sources.map(function(src) {
+			var segGroup = el('div', { 'class': 'ota-seg', role: 'group', 'aria-label': '涓嬭浇婧愰€夋嫨' }, sources.map(function(src) {
 				return el('button', {
 					type: 'button',
 					'class': state.otaSource === src.id ? 'is-active' : '',
@@ -2302,17 +2300,17 @@ return view.extend({
 						renderOtaDialog();
 						callOtaSetMirror(src.id).then(function(res) {
 							if (!res || !res.ok)
-								throw new Error('无法保存下载线路');
+								throw new Error('鏃犳硶淇濆瓨涓嬭浇绾胯矾');
 							state.otaSource = src.id;
 							return callOtaCheck(true, true, null);
 						}).then(function(res) {
 							if (!res || !res.ok)
-								throw new Error('无法检查更新');
+								throw new Error('鏃犳硶妫€鏌ユ洿鏂?);
 							state.otaBusy = false;
 							return refreshUpgrade();
 						}).catch(function() {
 							state.otaBusy = false;
-							state.otaError = '无法切换线路或检查更新，请稍后重试。';
+							state.otaError = '鏃犳硶鍒囨崲绾胯矾鎴栨鏌ユ洿鏂帮紝璇风◢鍚庨噸璇曘€?;
 							renderOtaDialog();
 						});
 					}
@@ -2332,11 +2330,11 @@ return view.extend({
 						callOtaVerify(state.otaKeepConfig).then(function(res) {
 							state.otaBusy = false;
 							if (res && res.ok === false)
-								state.otaError = res.error || '重新校验失败';
+								state.otaError = res.error || '閲嶆柊鏍￠獙澶辫触';
 							return refreshUpgrade();
 						}).catch(function(err) {
 							state.otaBusy = false;
-							state.otaError = (err && err.message) ? String(err.message) : '重新校验失败';
+							state.otaError = (err && err.message) ? String(err.message) : '閲嶆柊鏍￠獙澶辫触';
 							renderOtaDialog();
 						});
 					} else {
@@ -2347,12 +2345,12 @@ return view.extend({
 
 			refs.otaBody.appendChild(el('div', { 'class': 'ota-controls' }, [
 				el('div', { 'class': 'ota-field' }, [
-					el('span', { text: '下载线路' }),
+					el('span', { text: '涓嬭浇绾胯矾' }),
 					segGroup
 				]),
 				el('label', { 'class': 'ota-check-label' }, [
 					keepCb,
-					el('span', { text: '保留当前网络、无线与插件配置（推荐）' })
+					el('span', { text: '淇濈暀褰撳墠缃戠粶銆佹棤绾夸笌鎻掍欢閰嶇疆锛堟帹鑽愶級' })
 				])
 			]));
 
@@ -2360,15 +2358,15 @@ return view.extend({
 			if (phase === 'downloading' || phase === 'verifying' || readyToFlash || phase === 'flashing') {
 				var pct = phase === 'ready' || phase === 'flashing' ? 100 : Math.max(0, Math.min(100, Number(st.percent) || 0));
 				var progTitle = phase === 'downloading'
-					? '正在下载固件…'
-					: (phase === 'verifying' ? '正在校验完整性与兼容性…' : (phase === 'flashing' ? '正在写入固件并重启…' : '固件已就绪'));
+					? '姝ｅ湪涓嬭浇鍥轰欢鈥?
+					: (phase === 'verifying' ? '姝ｅ湪鏍￠獙瀹屾暣鎬т笌鍏煎鎬р€? : (phase === 'flashing' ? '姝ｅ湪鍐欏叆鍥轰欢骞堕噸鍚€? : '鍥轰欢宸插氨缁?));
 				var srcLabel = st.active_source === 'proxy'
-					? '国内镜像'
-					: (st.active_source === 'direct' ? 'GitHub 直连' : (st.active_source === 'custom' ? '自定义源' : ''));
+					? '鍥藉唴闀滃儚'
+					: (st.active_source === 'direct' ? 'GitHub 鐩磋繛' : (st.active_source === 'custom' ? '鑷畾涔夋簮' : ''));
 				var doneStr = fmtBytes(st.bytes_done) + ' / ' + fmtBytes(st.bytes_total || (chk && chk.size) || 0);
 				var speedEta = phase === 'downloading'
-					? (fmtByteRate(st.speed_bps) + '  \u00b7  剩余 ' + fmtEta(st.eta_sec) + (srcLabel ? ('  \u00b7  ' + srcLabel) : ''))
-					: (srcLabel ? ('来源：' + srcLabel) : '');
+					? (fmtByteRate(st.speed_bps) + '  \u00b7  鍓╀綑 ' + fmtEta(st.eta_sec) + (srcLabel ? ('  \u00b7  ' + srcLabel) : ''))
+					: (srcLabel ? ('鏉ユ簮锛? + srcLabel) : '');
 
 				refs.otaBody.appendChild(el('div', { 'class': 'ota-progress' }, [
 					el('div', { 'class': 'ota-prog-top' }, [
@@ -2393,15 +2391,15 @@ return view.extend({
 
 				var steps = [
 					{
-						label: '大小校验',
+						label: '澶у皬鏍￠獙',
 						cls: sizeDone ? 'is-pass' : (phase === 'downloading' ? 'is-active' : '')
 					},
 					{
-						label: 'SHA-256 校验',
+						label: 'SHA-256 鏍￠獙',
 						cls: shaDone ? 'is-pass' : (phase === 'verifying' ? 'is-active' : '')
 					},
 					{
-						label: '固件预检',
+						label: '鍥轰欢棰勬',
 						cls: sysDone ? 'is-pass' : (phase === 'verifying' && shaDone ? 'is-active' : '')
 					}
 				];
@@ -2418,7 +2416,7 @@ return view.extend({
 			if (phase === 'flashing') {
 				refs.otaBody.appendChild(el('div', {
 					'class': 'ota-alert is-info',
-					text: '正在写入固件，请勿断电或刷新页面。设备将在刷写完成后自动重启并恢复连接…'
+					text: '姝ｅ湪鍐欏叆鍥轰欢锛岃鍕挎柇鐢垫垨鍒锋柊椤甸潰銆傝澶囧皢鍦ㄥ埛鍐欏畬鎴愬悗鑷姩閲嶅惎骞舵仮澶嶈繛鎺モ€?
 				}));
 			} else if (errText) {
 				refs.otaBody.appendChild(el('div', { 'class': 'ota-alert', text: errText }));
@@ -2430,7 +2428,7 @@ return view.extend({
 				type: 'button',
 				'class': 'ota-btn ota-btn-ghost',
 				disabled: phase === 'flashing',
-				text: '手动刷写',
+				text: '鎵嬪姩鍒峰啓',
 				onClick: function() {
 					window.location.href = luciUrl('admin/system/flash');
 				}
@@ -2441,7 +2439,7 @@ return view.extend({
 					type: 'button',
 					'class': 'ota-btn ota-btn-secondary',
 					disabled: state.otaBusy,
-					text: state.otaBusy ? '处理中…' : '重新检查',
+					text: state.otaBusy ? '澶勭悊涓€? : '閲嶆柊妫€鏌?,
 					onClick: function() {
 						state.otaBusy = true;
 						state.otaError = '';
@@ -2449,11 +2447,11 @@ return view.extend({
 						callOtaCheck(true, false, null).then(function(res) {
 							state.otaBusy = false;
 							if (res && res.ok === false)
-								state.otaError = res.error || '检查更新失败';
+								state.otaError = res.error || '妫€鏌ユ洿鏂板け璐?;
 							return refreshUpgrade();
 						}).catch(function(err) {
 							state.otaBusy = false;
-							state.otaError = (err && err.message) ? String(err.message) : '检查更新失败';
+							state.otaError = (err && err.message) ? String(err.message) : '妫€鏌ユ洿鏂板け璐?;
 							renderOtaDialog();
 						});
 					}
@@ -2465,7 +2463,7 @@ return view.extend({
 					type: 'button',
 					'class': 'ota-btn ota-btn-secondary',
 					disabled: state.otaBusy || phase === 'flashing',
-					text: '取消',
+					text: '鍙栨秷',
 					onClick: function() {
 
 						state.otaBusy = true;
@@ -2476,7 +2474,7 @@ return view.extend({
 							return refreshUpgrade();
 						}).catch(function(err) {
 							state.otaBusy = false;
-							state.otaError = (err && err.message) ? String(err.message) : '取消失败';
+							state.otaError = (err && err.message) ? String(err.message) : '鍙栨秷澶辫触';
 							renderOtaDialog();
 						});
 					}
@@ -2488,11 +2486,11 @@ return view.extend({
 					type: 'button',
 					'class': 'ota-btn ota-btn-primary',
 					disabled: state.otaBusy || guardBlocked,
-					text: '立即升级',
+					text: '绔嬪嵆鍗囩骇',
 					onClick: function() {
 						if (!state.otaKeepConfig) {
 							if (typeof window.confirm === 'function' &&
-								!window.confirm('已取消勾选保留配置，升级后设备将恢复出厂默认设置。确定继续？'))
+								!window.confirm('宸插彇娑堝嬀閫変繚鐣欓厤缃紝鍗囩骇鍚庤澶囧皢鎭㈠鍑哄巶榛樿璁剧疆銆傜‘瀹氱户缁紵'))
 								return;
 						}
 
@@ -2502,7 +2500,7 @@ return view.extend({
 						callOtaApply(state.otaKeepConfig).then(function(res) {
 							state.otaBusy = false;
 							if (!res || res.ok === false) {
-								state.otaError = (res && res.error) ? String(res.error) : '启动刷写失败';
+								state.otaError = (res && res.error) ? String(res.error) : '鍚姩鍒峰啓澶辫触';
 								renderOtaDialog();
 								return;
 							}
@@ -2512,7 +2510,7 @@ return view.extend({
 							startRebootProbe(res);
 						}).catch(function(err) {
 							state.otaBusy = false;
-							state.otaError = (err && err.message) ? String(err.message) : '启动刷写失败';
+							state.otaError = (err && err.message) ? String(err.message) : '鍚姩鍒峰啓澶辫触';
 							renderOtaDialog();
 						});
 					}
@@ -2522,7 +2520,7 @@ return view.extend({
 					type: 'button',
 					'class': 'ota-btn ota-btn-primary',
 					disabled: state.otaBusy || guardBlocked,
-					text: '下载并校验',
+					text: '涓嬭浇骞舵牎楠?,
 					onClick: function() {
 						state.otaBusy = true;
 						state.otaError = '';
@@ -2530,7 +2528,7 @@ return view.extend({
 						callOtaDownload(true, state.otaSource, state.otaKeepConfig).then(function(res) {
 							state.otaBusy = false;
 							if (!res || res.ok === false) {
-								state.otaError = (res && res.error) ? String(res.error) : '无法开始下载';
+								state.otaError = (res && res.error) ? String(res.error) : '鏃犳硶寮€濮嬩笅杞?;
 								renderOtaDialog();
 								return;
 							}
@@ -2538,7 +2536,7 @@ return view.extend({
 							return refreshUpgrade();
 						}).catch(function(err) {
 							state.otaBusy = false;
-							state.otaError = (err && err.message) ? String(err.message) : '无法开始下载';
+							state.otaError = (err && err.message) ? String(err.message) : '鏃犳硶寮€濮嬩笅杞?;
 							renderOtaDialog();
 						});
 					}
@@ -2561,7 +2559,7 @@ return view.extend({
 			refreshUpgrade().catch(function() {});
 		}
 
-		/* ── Detail Modal Builders (100% Live Data, Safe DOM only) ───── */
+		/* 鈹€鈹€ Detail Modal Builders (100% Live Data, Safe DOM only) 鈹€鈹€鈹€鈹€鈹€ */
 
 		function appendSection(parent, heading, pairs) {
 			parent.appendChild(el('h3', { text: heading }));
@@ -2593,29 +2591,29 @@ return view.extend({
 			clearNode(refs.detailIcon);
 			clearNode(refs.detailBody);
 
-			var title = '实时详情';
+			var title = '瀹炴椂璇︽儏';
 			var ico = 'network';
 
 			if (key === 'clients') {
-				title = '终端设备';
+				title = '缁堢璁惧';
 				ico = 'clients';
-				appendSection(refs.detailBody, '在线终端概览', [
-					[ '设备总数', (clients.total != null ? clients.total : 0) + ' 台' ],
-					[ '有线接入', (clients.wired != null ? clients.wired : 0) + ' 台' ],
-					[ '无线接入', (clients.wireless != null ? clients.wireless : 0) + ' 台' ]
+				appendSection(refs.detailBody, '鍦ㄧ嚎缁堢姒傝', [
+					[ '璁惧鎬绘暟', (clients.total != null ? clients.total : 0) + ' 鍙? ],
+					[ '鏈夌嚎鎺ュ叆', (clients.wired != null ? clients.wired : 0) + ' 鍙? ],
+					[ '鏃犵嚎鎺ュ叆', (clients.wireless != null ? clients.wireless : 0) + ' 鍙? ]
 				]);
 
 				var clist = Array.isArray(clients.list) ? clients.list : [];
-				refs.detailBody.appendChild(el('h3', { text: '在线设备列表' }));
+				refs.detailBody.appendChild(el('h3', { text: '鍦ㄧ嚎璁惧鍒楄〃' }));
 				if (!clist.length) {
-					refs.detailBody.appendChild(el('p', { text: '当前暂未检测到活跃终端。' }));
+					refs.detailBody.appendChild(el('p', { text: '褰撳墠鏆傛湭妫€娴嬪埌娲昏穬缁堢銆? }));
 				} else {
 					var listWrap = el('div', { 'class': 'client-list' });
 					for (var ci = 0; ci < clist.length; ci++) {
 						var c = clist[ci] || {};
 						var cname = (c.hostname && String(c.hostname).trim() && c.hostname !== '*')
 							? String(c.hostname)
-							: (c.ip ? String(c.ip) : '未知终端');
+							: (c.ip ? String(c.ip) : '鏈煡缁堢');
 						var isWifi = String(c.kind || '') === 'wireless';
 						listWrap.appendChild(el('div', { 'class': 'client-row' }, [
 							el('div', { 'class': 'client-main' }, [
@@ -2624,7 +2622,7 @@ return view.extend({
 							]),
 							el('span', {
 								'class': 'client-tag' + (isWifi ? ' is-wifi' : ''),
-								text: isWifi ? '无线' : '有线'
+								text: isWifi ? '鏃犵嚎' : '鏈夌嚎'
 							})
 						]));
 					}
@@ -2632,7 +2630,7 @@ return view.extend({
 				}
 
 			} else if (key === 'os') {
-				title = '系统与固件';
+				title = '绯荤粺涓庡浐浠?;
 				ico = 'settings';
 				var otaVer = (state.ota && state.ota.current_version) || '--';
 				var otaLatest = (state.ota && state.ota.latest_version) || '';
@@ -2640,31 +2638,31 @@ return view.extend({
 				var ovFree = dev.overlay_free_kb != null ? (Number(dev.overlay_free_kb) / 1024).toFixed(1) + ' MiB' : '--';
 				var ovTotal = dev.overlay_total_kb != null ? (Number(dev.overlay_total_kb) / 1024).toFixed(1) + ' MiB' : '--';
 
-				appendSection(refs.detailBody, dev.model ? String(dev.model) : '设备信息', [
-					[ '系统版本', 'FerroOS ' + String(otaVer).replace(/^v/i, '') + ' \u00b7 ' + (dev.os || 'iStoreOS 25.12') ],
-					[ '运行时间', fmtUptime(dev.uptime_sec) ],
-					[ '内核版本', dev.kernel ? ('Linux ' + String(dev.kernel)) : '--' ],
-					[ '可用存储空间', ovFree + ' / ' + ovTotal ],
-					[ '固件更新状态', otaHasUp && otaLatest ? ('可升级至 v' + String(otaLatest).replace(/^v/i, '')) : '已是最新版本' ]
+				appendSection(refs.detailBody, dev.model ? String(dev.model) : '璁惧淇℃伅', [
+					[ '绯荤粺鐗堟湰', 'FerroOS ' + String(otaVer).replace(/^v/i, '') + ' \u00b7 ' + (dev.os || 'iStoreOS 25.12') ],
+					[ '杩愯鏃堕棿', fmtUptime(dev.uptime_sec) ],
+					[ '鍐呮牳鐗堟湰', dev.kernel ? ('Linux ' + String(dev.kernel)) : '--' ],
+					[ '鍙敤瀛樺偍绌洪棿', ovFree + ' / ' + ovTotal ],
+					[ '鍥轰欢鏇存柊鐘舵€?, otaHasUp && otaLatest ? ('鍙崌绾ц嚦 v' + String(otaLatest).replace(/^v/i, '')) : '宸叉槸鏈€鏂扮増鏈? ]
 				]);
 
 			} else if (key === 'pon') {
 				title = fmtPonModeLabel(pon.mode);
 				ico = 'pon';
-				appendSection(refs.detailBody, '光路与注册状态', [
-					[ '注册状态', pon.state ? (String(pon.state) + (pon.service_ready ? ' 在线' : '')) : '未注册' ],
-					[ '接收光功率', pon.rx_dbm != null ? (fmtSigned(pon.rx_dbm, 2) + ' dBm') : '--' ],
-					[ '发射光功率', pon.tx_dbm != null ? (fmtSigned(pon.tx_dbm, 2) + ' dBm') : '--' ],
-					[ '偏置电流', pon.bias_ma != null ? (Number(pon.bias_ma).toFixed(1) + ' mA') : '--' ],
-					[ '光模块温度', therm.optical_c != null ? (Number(therm.optical_c).toFixed(1) + ' °C') : '--' ],
-					[ '光模块型号', pon.vendor ? String(pon.vendor) : '--' ],
-					[ 'OLT 厂商', pon.olt_vendor ? String(pon.olt_vendor) : '--' ],
+				appendSection(refs.detailBody, '鍏夎矾涓庢敞鍐岀姸鎬?, [
+					[ '娉ㄥ唽鐘舵€?, pon.state ? (String(pon.state) + (pon.service_ready ? ' 鍦ㄧ嚎' : '')) : '鏈敞鍐? ],
+					[ '鎺ユ敹鍏夊姛鐜?, pon.rx_dbm != null ? (fmtSigned(pon.rx_dbm, 2) + ' dBm') : '--' ],
+					[ '鍙戝皠鍏夊姛鐜?, pon.tx_dbm != null ? (fmtSigned(pon.tx_dbm, 2) + ' dBm') : '--' ],
+					[ '鍋忕疆鐢垫祦', pon.bias_ma != null ? (Number(pon.bias_ma).toFixed(1) + ' mA') : '--' ],
+					[ '鍏夋ā鍧楁俯搴?, therm.optical_c != null ? (Number(therm.optical_c).toFixed(1) + ' 掳C') : '--' ],
+					[ '鍏夋ā鍧楀瀷鍙?, pon.vendor ? String(pon.vendor) : '--' ],
+					[ 'OLT 鍘傚晢', pon.olt_vendor ? String(pon.olt_vendor) : '--' ],
 					[ 'ONU ID / EqD', (pon.onu_id || '--') + ' / ' + (pon.eqd != null ? String(pon.eqd) : '--') ],
-					[ '认证状态', pon.loid_auth_status != null ? (Number(pon.loid_auth_status) === 1 ? '认证通过' : ('状态 ' + pon.loid_auth_status)) : '--' ],
-					[ '广域网接口', wan.ifname ? String(wan.ifname) : '--' ]
+					[ '璁よ瘉鐘舵€?, pon.loid_auth_status != null ? (Number(pon.loid_auth_status) === 1 ? '璁よ瘉閫氳繃' : ('鐘舵€?' + pon.loid_auth_status)) : '--' ],
+					[ '骞垮煙缃戞帴鍙?, wan.ifname ? String(wan.ifname) : '--' ]
 				]);
 			} else if (key === 'accel') {
-				title = '硬件加速';
+				title = '纭欢鍔犻€?;
 				ico = 'bolt';
 				var zcamLabel = npu.zcam_used != null
 					? (npu.zcam_capacity != null && Number(npu.zcam_capacity) > 0
@@ -2672,120 +2670,120 @@ return view.extend({
 						: String(npu.zcam_used))
 					: '--';
 				var accelPairs = [
-					[ '硬件加速连接占比', npu.hw_flow_pct != null ? (Number(npu.hw_flow_pct).toFixed(1) + '%') : '--' ],
-					[ '硬件加速连接', npu.conntrack_hw != null ? npu.conntrack_hw : '--' ],
-					[ '软件加速连接', npu.conntrack_sw != null ? npu.conntrack_sw : '--' ],
-					[ '全部连接', npu.conntrack_total != null ? npu.conntrack_total : '--' ],
-					[ '硬件流表占用', zcamLabel ],
-					[ '硬件流表加速', npu.hw_offload_enabled === true ? '已开启' : '未开启' ],
-					[ 'NAT 转发模式', Number(npu.fullcone) === 2 ? 'FullCone v2' : (Number(npu.fullcone) >= 1 ? 'FullCone NAT' : '标准 NAT') ],
-					[ '2.5G 桥接链路', npu.zx279201_ready === true ? ((npu.zx279201_speed_mbps || 2500) + ' Mbps 就绪') : (npu.zx279201_ready === false ? '未就绪' : '--') ],
-					[ '无线硬件卸载', wifi.woe_enabled === true ? '已激活' : '未激活' ]
+					[ '纭欢鍔犻€熻繛鎺ュ崰姣?, npu.hw_flow_pct != null ? (Number(npu.hw_flow_pct).toFixed(1) + '%') : '--' ],
+					[ '纭欢鍔犻€熻繛鎺?, npu.conntrack_hw != null ? npu.conntrack_hw : '--' ],
+					[ '杞欢鍔犻€熻繛鎺?, npu.conntrack_sw != null ? npu.conntrack_sw : '--' ],
+					[ '鍏ㄩ儴杩炴帴', npu.conntrack_total != null ? npu.conntrack_total : '--' ],
+					[ '纭欢娴佽〃鍗犵敤', zcamLabel ],
+					[ '纭欢娴佽〃鍔犻€?, npu.hw_offload_enabled === true ? '宸插紑鍚? : '鏈紑鍚? ],
+					[ 'NAT 杞彂妯″紡', Number(npu.fullcone) === 2 ? 'FullCone v2' : (Number(npu.fullcone) >= 1 ? 'FullCone NAT' : '鏍囧噯 NAT') ],
+					[ '2.5G 妗ユ帴閾捐矾', npu.zx279201_ready === true ? ((npu.zx279201_speed_mbps || 2500) + ' Mbps 灏辩华') : (npu.zx279201_ready === false ? '鏈氨缁? : '--') ],
+					[ '鏃犵嚎纭欢鍗歌浇', wifi.woe_enabled === true ? '宸叉縺娲? : '鏈縺娲? ]
 				];
 				if (typeof npu.mcast_offload === 'boolean') {
 					accelPairs.push([
-						'原生组播卸载',
+						'鍘熺敓缁勬挱鍗歌浇',
 						npu.mcast_offload
-							? ('已开启' + (npu.mcast_active_groups != null ? (' · ' + npu.mcast_active_groups + ' 个活跃组') : ''))
-							: '未开启'
+							? ('宸插紑鍚? + (npu.mcast_active_groups != null ? (' 路 ' + npu.mcast_active_groups + ' 涓椿璺冪粍') : ''))
+							: '鏈紑鍚?
 					]);
 				}
-				appendSection(refs.detailBody, '硬件转发引擎', accelPairs);
+				appendSection(refs.detailBody, '纭欢杞彂寮曟搸', accelPairs);
 			} else if (key === 'gateway') {
-				title = dev.model ? String(dev.model) : '网关概览';
+				title = dev.model ? String(dev.model) : '缃戝叧姒傝';
 				ico = 'onu';
-				appendSection(refs.detailBody, '网关转发概览', [
-					[ '设备型号', dev.model ? String(dev.model) : '--' ],
-					[ '系统版本', dev.os ? String(dev.os) : 'iStoreOS 25.12' ],
-					[ '在线终端总数', (clients.total != null ? clients.total : 0) + ' 台' ],
-					[ '有线终端', (clients.wired != null ? clients.wired : 0) + ' 台' ],
-					[ '无线终端', (clients.wireless != null ? clients.wireless : 0) + ' 台' ],
-					[ '广域网状态', wan.up ? ((wan.ifname || 'WAN') + ' 已连接') : '未连接' ]
+				appendSection(refs.detailBody, '缃戝叧杞彂姒傝', [
+					[ '璁惧鍨嬪彿', dev.model ? String(dev.model) : '--' ],
+					[ '绯荤粺鐗堟湰', dev.os ? String(dev.os) : 'iStoreOS 25.12' ],
+					[ '鍦ㄧ嚎缁堢鎬绘暟', (clients.total != null ? clients.total : 0) + ' 鍙? ],
+					[ '鏈夌嚎缁堢', (clients.wired != null ? clients.wired : 0) + ' 鍙? ],
+					[ '鏃犵嚎缁堢', (clients.wireless != null ? clients.wireless : 0) + ' 鍙? ],
+					[ '骞垮煙缃戠姸鎬?, wan.up ? ((wan.ifname || 'WAN') + ' 宸茶繛鎺?) : '鏈繛鎺? ]
 				]);
 			} else if (key === 'wifi') {
-				title = 'Wi-Fi 7 无线';
+				title = 'Wi-Fi 7 鏃犵嚎';
 				ico = 'wifi';
-				appendSection(refs.detailBody, '无线射频状态', [
-					[ '无线在线终端', (clients.wireless != null ? clients.wireless : (wifi.stas != null ? wifi.stas : 0)) + ' 台' ],
-					[ '无线硬件卸载', wifi.woe_enabled === true ? '已激活' : '未激活' ],
-					[ '工作模式', fmtWifiMode(wifi) ],
-					[ '5 GHz 射频', wifi.ap5_up === true ? '运行中' : (wifi.ap5_up === false ? '未启用' : '--') ],
-					[ '2.4 GHz 射频', wifi.ap24_up === true ? '运行中' : (wifi.ap24_up === false ? '未启用' : '--') ],
-					[ '5 GHz 温度', therm.wifi5_c != null ? (Number(therm.wifi5_c).toFixed(1) + ' °C') : '--' ],
-					[ '2.4 GHz 温度', therm.wifi24_c != null ? (Number(therm.wifi24_c).toFixed(1) + ' °C') : '--' ]
+				appendSection(refs.detailBody, '鏃犵嚎灏勯鐘舵€?, [
+					[ '鏃犵嚎鍦ㄧ嚎缁堢', (clients.wireless != null ? clients.wireless : (wifi.stas != null ? wifi.stas : 0)) + ' 鍙? ],
+					[ '鏃犵嚎纭欢鍗歌浇', wifi.woe_enabled === true ? '宸叉縺娲? : '鏈縺娲? ],
+					[ '宸ヤ綔妯″紡', fmtWifiMode(wifi) ],
+					[ '5 GHz 灏勯', wifi.ap5_up === true ? '杩愯涓? : (wifi.ap5_up === false ? '鏈惎鐢? : '--') ],
+					[ '2.4 GHz 灏勯', wifi.ap24_up === true ? '杩愯涓? : (wifi.ap24_up === false ? '鏈惎鐢? : '--') ],
+					[ '5 GHz 娓╁害', therm.wifi5_c != null ? (Number(therm.wifi5_c).toFixed(1) + ' 掳C') : '--' ],
+					[ '2.4 GHz 娓╁害', therm.wifi24_c != null ? (Number(therm.wifi24_c).toFixed(1) + ' 掳C') : '--' ]
 				]);
 			} else if (key === 'chain') {
-				title = '全光链路详情';
+				title = '鍏ㄥ厜閾捐矾璇︽儏';
 				ico = 'network';
-				appendSection(refs.detailBody, '接入与加速链路', [
-					[ '接入制式', fmtPonModeLabel(pon.mode) ],
-					[ '注册状态', pon.state ? String(pon.state) : '--' ],
-					[ '接收光功率', pon.rx_dbm != null ? (fmtSigned(pon.rx_dbm, 2) + ' dBm') : '--' ],
-					[ '硬件加速连接占比', npu.hw_flow_pct != null ? (Number(npu.hw_flow_pct).toFixed(1) + '%') : '--' ],
-					[ '链路延迟', (wan.rtt_ms != null && isFinite(Number(wan.rtt_ms)) && Number(wan.rtt_ms) > 0) ? (Number(wan.rtt_ms).toFixed(1) + ' ms') : '--' ]
+				appendSection(refs.detailBody, '鎺ュ叆涓庡姞閫熼摼璺?, [
+					[ '鎺ュ叆鍒跺紡', fmtPonModeLabel(pon.mode) ],
+					[ '娉ㄥ唽鐘舵€?, pon.state ? String(pon.state) : '--' ],
+					[ '鎺ユ敹鍏夊姛鐜?, pon.rx_dbm != null ? (fmtSigned(pon.rx_dbm, 2) + ' dBm') : '--' ],
+					[ '纭欢鍔犻€熻繛鎺ュ崰姣?, npu.hw_flow_pct != null ? (Number(npu.hw_flow_pct).toFixed(1) + '%') : '--' ],
+					[ '閾捐矾寤惰繜', (wan.rtt_ms != null && isFinite(Number(wan.rtt_ms)) && Number(wan.rtt_ms) > 0) ? (Number(wan.rtt_ms).toFixed(1) + ' ms') : '--' ]
 				]);
-				appendSection(refs.detailBody, '本地局域网出口', [
-					[ '在线终端总数', (clients.total != null ? clients.total : 0) + ' 台' ],
-					[ '有线终端', (clients.wired != null ? clients.wired : 0) + ' 台' ],
-					[ '无线终端', (clients.wireless != null ? clients.wireless : 0) + ' 台' ],
-					[ '无线硬件卸载', wifi.woe_enabled === true ? '已激活' : '未激活' ]
+				appendSection(refs.detailBody, '鏈湴灞€鍩熺綉鍑哄彛', [
+					[ '鍦ㄧ嚎缁堢鎬绘暟', (clients.total != null ? clients.total : 0) + ' 鍙? ],
+					[ '鏈夌嚎缁堢', (clients.wired != null ? clients.wired : 0) + ' 鍙? ],
+					[ '鏃犵嚎缁堢', (clients.wireless != null ? clients.wireless : 0) + ' 鍙? ],
+					[ '鏃犵嚎纭欢鍗歌浇', wifi.woe_enabled === true ? '宸叉縺娲? : '鏈縺娲? ]
 				]);
 			} else if (key === 'snapshot') {
-				title = '数据快照';
+				title = '鏁版嵁蹇収';
 				ico = 'clock';
 				var tsText = state.lastPollTs ? new Date(state.lastPollTs).toLocaleTimeString() : '--';
-				appendSection(refs.detailBody, '实时采样信息', [
-					[ '设备型号', dev.model ? String(dev.model) : '--' ],
-					[ '连接状态', state.homeOk ? '实时在线采集' : ('异常：' + state.homeErr) ],
-					[ '最近更新', tsText ],
-					[ '刷新频率', '每 2 秒' ],
-					[ '广域网接口', wan.ifname ? String(wan.ifname) : '--' ]
+				appendSection(refs.detailBody, '瀹炴椂閲囨牱淇℃伅', [
+					[ '璁惧鍨嬪彿', dev.model ? String(dev.model) : '--' ],
+					[ '杩炴帴鐘舵€?, state.homeOk ? '瀹炴椂鍦ㄧ嚎閲囬泦' : ('寮傚父锛? + state.homeErr) ],
+					[ '鏈€杩戞洿鏂?, tsText ],
+					[ '鍒锋柊棰戠巼', '姣?2 绉? ],
+					[ '骞垮煙缃戞帴鍙?, wan.ifname ? String(wan.ifname) : '--' ]
 				]);
 			} else if (key === 'hardware') {
-				title = '硬件状态';
+				title = '纭欢鐘舵€?;
 				ico = 'cpu';
 				var minMhz = cpu.min_khz ? Math.round(Number(cpu.min_khz) / 1000) : null;
 				var maxMhz = cpu.max_khz ? Math.round(Number(cpu.max_khz) / 1000) : null;
 				var c0Mhz = cpu.cpu0_khz ? Math.round(Number(cpu.cpu0_khz) / 1000) : null;
 				var c1Mhz = cpu.cpu1_khz ? Math.round(Number(cpu.cpu1_khz) / 1000) : c0Mhz;
 
-				appendSection(refs.detailBody, '处理器与调度', [
-					[ '调速策略', cpu.governor ? String(cpu.governor) : '--' ],
-					[ '频率范围', (minMhz != null && maxMhz != null) ? (minMhz + ' – ' + maxMhz + ' MHz') : '--' ],
-					[ 'CPU 0 频率 / 负载', (c0Mhz != null ? c0Mhz + ' MHz' : '--') + ' / ' + (cpu.cpu0_pct != null ? cpu.cpu0_pct + '%' : '--') ],
-					[ 'CPU 1 频率 / 负载', (c1Mhz != null ? c1Mhz + ' MHz' : '--') + ' / ' + (cpu.cpu1_pct != null ? cpu.cpu1_pct + '%' : '--') ],
-					[ '软中断 / 硬中断', (cpu.sirq_pct != null ? cpu.sirq_pct + '%' : '--') + ' / ' + (cpu.irq_pct != null ? cpu.irq_pct + '%' : '--') ],
-					[ '用户态 / 内核态', (cpu.usr_pct != null ? cpu.usr_pct + '%' : '--') + ' / ' + (cpu.sys_pct != null ? cpu.sys_pct + '%' : '--') ],
-					[ '平均负载 (1 / 5 / 15m)', (cpu.load1 || '--') + ' / ' + (cpu.load5 || '--') + ' / ' + (cpu.load15 || '--') ]
+				appendSection(refs.detailBody, '澶勭悊鍣ㄤ笌璋冨害', [
+					[ '璋冮€熺瓥鐣?, cpu.governor ? String(cpu.governor) : '--' ],
+					[ '棰戠巼鑼冨洿', (minMhz != null && maxMhz != null) ? (minMhz + ' 鈥?' + maxMhz + ' MHz') : '--' ],
+					[ 'CPU 0 棰戠巼 / 璐熻浇', (c0Mhz != null ? c0Mhz + ' MHz' : '--') + ' / ' + (cpu.cpu0_pct != null ? cpu.cpu0_pct + '%' : '--') ],
+					[ 'CPU 1 棰戠巼 / 璐熻浇', (c1Mhz != null ? c1Mhz + ' MHz' : '--') + ' / ' + (cpu.cpu1_pct != null ? cpu.cpu1_pct + '%' : '--') ],
+					[ '杞腑鏂?/ 纭腑鏂?, (cpu.sirq_pct != null ? cpu.sirq_pct + '%' : '--') + ' / ' + (cpu.irq_pct != null ? cpu.irq_pct + '%' : '--') ],
+					[ '鐢ㄦ埛鎬?/ 鍐呮牳鎬?, (cpu.usr_pct != null ? cpu.usr_pct + '%' : '--') + ' / ' + (cpu.sys_pct != null ? cpu.sys_pct + '%' : '--') ],
+					[ '骞冲潎璐熻浇 (1 / 5 / 15m)', (cpu.load1 || '--') + ' / ' + (cpu.load5 || '--') + ' / ' + (cpu.load15 || '--') ]
 				]);
 			} else if (key === 'memory') {
-				title = '内存状态';
+				title = '鍐呭瓨鐘舵€?;
 				ico = 'cpu';
 				var mib = function(kb) { return kb != null ? (Math.round(Number(kb) / 1024) + ' MiB') : '--'; };
-				appendSection(refs.detailBody, '物理内存分配', [
-					[ '物理内存总量', mib(mem.total_kb) ],
-					[ '已用内存', mib(mem.used_kb) + (mem.used_pct != null ? (' · ' + mem.used_pct + '%') : '') ],
-					[ '可用内存', mib(mem.avail_kb) ],
-					[ '空闲内存', mib(mem.free_kb) ],
-					[ '缓冲区 / 缓存', mib(mem.buffers_kb) + ' / ' + mib(mem.cached_kb) ],
-					[ '内核 Slab', mib(mem.slab_kb) ],
-					[ '交换空间已用 / 总量', mib(mem.zram_used_kb) + ' / ' + mib(mem.zram_total_kb) ],
-					[ '压缩前数据', mem.zram_original_bytes == null ? '--' : fmtBytes(mem.zram_original_bytes) ],
-					[ '压缩实际占用', mem.zram_physical_bytes == null ? '--' : fmtBytes(mem.zram_physical_bytes) ],
-					[ '节省物理内存', mem.zram_saved_bytes == null ? '--' : fmtBytes(mem.zram_saved_bytes) ]
+				appendSection(refs.detailBody, '鐗╃悊鍐呭瓨鍒嗛厤', [
+					[ '鐗╃悊鍐呭瓨鎬婚噺', mib(mem.total_kb) ],
+					[ '宸茬敤鍐呭瓨', mib(mem.used_kb) + (mem.used_pct != null ? (' 路 ' + mem.used_pct + '%') : '') ],
+					[ '鍙敤鍐呭瓨', mib(mem.avail_kb) ],
+					[ '绌洪棽鍐呭瓨', mib(mem.free_kb) ],
+					[ '缂撳啿鍖?/ 缂撳瓨', mib(mem.buffers_kb) + ' / ' + mib(mem.cached_kb) ],
+					[ '鍐呮牳 Slab', mib(mem.slab_kb) ],
+					[ '浜ゆ崲绌洪棿宸茬敤 / 鎬婚噺', mib(mem.zram_used_kb) + ' / ' + mib(mem.zram_total_kb) ],
+					[ '鍘嬬缉鍓嶆暟鎹?, mem.zram_original_bytes == null ? '--' : fmtBytes(mem.zram_original_bytes) ],
+					[ '鍘嬬缉瀹為檯鍗犵敤', mem.zram_physical_bytes == null ? '--' : fmtBytes(mem.zram_physical_bytes) ],
+					[ '鑺傜渷鐗╃悊鍐呭瓨', mem.zram_saved_bytes == null ? '--' : fmtBytes(mem.zram_saved_bytes) ]
 				]);
 			} else if (key === 'temp') {
-				title = '设备温度';
+				title = '璁惧娓╁害';
 				ico = 'activity';
-				var tc = function(v) { return v != null && isFinite(Number(v)) ? (Number(v).toFixed(1) + ' °C') : '--'; };
-				appendSection(refs.detailBody, '实时温度读数', [
-					[ 'SoC 主控', tc(therm.soc_c) ],
-					[ '5 GHz 射频', tc(therm.wifi5_c) ],
-					[ '2.4 GHz 射频', tc(therm.wifi24_c) ],
-					[ '光模块', tc(therm.optical_c) ]
+				var tc = function(v) { return v != null && isFinite(Number(v)) ? (Number(v).toFixed(1) + ' 掳C') : '--'; };
+				appendSection(refs.detailBody, '瀹炴椂娓╁害璇绘暟', [
+					[ 'SoC 涓绘帶', tc(therm.soc_c) ],
+					[ '5 GHz 灏勯', tc(therm.wifi5_c) ],
+					[ '2.4 GHz 灏勯', tc(therm.wifi24_c) ],
+					[ '鍏夋ā鍧?, tc(therm.optical_c) ]
 				]);
 			} else if (key === 'ports') {
-				title = '物理接口';
+				title = '鐗╃悊鎺ュ彛';
 				ico = 'jack';
 				var plist = getNormalizedPorts(d);
 				var netPairs = [];
@@ -2793,10 +2791,10 @@ return view.extend({
 					if (plist[pi].kind !== 'usb')
 						netPairs.push([ plist[pi].label, plist[pi].sub ]);
 				}
-				appendSection(refs.detailBody, '网络接口状态', netPairs);
+				appendSection(refs.detailBody, '缃戠粶鎺ュ彛鐘舵€?, netPairs);
 				var usbItem = plist[plist.length - 1];
-				appendSection(refs.detailBody, '外部存储接口', [
-					[ 'USB 3.0', usbItem.up ? ((usbItem.device || '已挂载') + (usbItem.mountpoint ? (' · ' + usbItem.mountpoint) : '')) : '未接入' ]
+				appendSection(refs.detailBody, '澶栭儴瀛樺偍鎺ュ彛', [
+					[ 'USB 3.0', usbItem.up ? ((usbItem.device || '宸叉寕杞?) + (usbItem.mountpoint ? (' 路 ' + usbItem.mountpoint) : '')) : '鏈帴鍏? ]
 				]);
 			} else if (key.indexOf('port') === 0) {
 				var pidx = Number(key.slice(4));
@@ -2805,39 +2803,39 @@ return view.extend({
 				title = pObj.label;
 				ico = pObj.kind === 'usb' ? 'folder' : 'jack';
 				if (pObj.kind === 'usb') {
-					appendSection(refs.detailBody, 'USB 存储状态', [
-						[ '接口', 'USB 3.0' ],
-						[ '挂载状态', pObj.up ? '已挂载' : '未接入' ],
-						[ '设备分区', pObj.device || '--' ],
-						[ '挂载路径', pObj.mountpoint || '--' ]
+					appendSection(refs.detailBody, 'USB 瀛樺偍鐘舵€?, [
+						[ '鎺ュ彛', 'USB 3.0' ],
+						[ '鎸傝浇鐘舵€?, pObj.up ? '宸叉寕杞? : '鏈帴鍏? ],
+						[ '璁惧鍒嗗尯', pObj.device || '--' ],
+						[ '鎸傝浇璺緞', pObj.mountpoint || '--' ]
 					]);
 				} else {
-					var pMuted = pObj.comboMuted === true || (pObj.kind === 'sfp' && !pObj.up && pObj.sub === '复用中');
-					var pInserted = pObj.kind === 'sfp' && !pObj.up && pObj.sub === '已插入';
-					appendSection(refs.detailBody, '物理接口详情', [
-						[ '接口名称', pObj.label ],
-						[ '接口规格', pObj.cap || '--' ],
-						[ '连接状态', pObj.up ? '已连接' : (pMuted ? '复用中' : (pInserted ? '已插入' : '未连接')) ],
-						[ '协商速率', pObj.up ? pObj.sub : '--' ],
-						[ '双工模式', pObj.duplex ? (pObj.duplex === 'full' ? '全双工' : String(pObj.duplex)) : '--' ],
-						[ '实时下行 / 上行', fmtSpeedBps(pObj.rx_bps) + ' / ' + fmtSpeedBps(pObj.tx_bps) ],
-						[ '累计下行 / 上行', fmtBytes(pObj.rx_bytes) + ' / ' + fmtBytes(pObj.tx_bytes) ]
+					var pMuted = pObj.comboMuted === true || (pObj.kind === 'sfp' && !pObj.up && pObj.sub === '澶嶇敤涓?);
+					var pInserted = pObj.kind === 'sfp' && !pObj.up && pObj.sub === '宸叉彃鍏?;
+					appendSection(refs.detailBody, '鐗╃悊鎺ュ彛璇︽儏', [
+						[ '鎺ュ彛鍚嶇О', pObj.label ],
+						[ '鎺ュ彛瑙勬牸', pObj.cap || '--' ],
+						[ '杩炴帴鐘舵€?, pObj.up ? '宸茶繛鎺? : (pMuted ? '澶嶇敤涓? : (pInserted ? '宸叉彃鍏? : '鏈繛鎺?)) ],
+						[ '鍗忓晢閫熺巼', pObj.up ? pObj.sub : '--' ],
+						[ '鍙屽伐妯″紡', pObj.duplex ? (pObj.duplex === 'full' ? '鍏ㄥ弻宸? : String(pObj.duplex)) : '--' ],
+						[ '瀹炴椂涓嬭 / 涓婅', fmtSpeedBps(pObj.rx_bps) + ' / ' + fmtSpeedBps(pObj.tx_bps) ],
+						[ '绱涓嬭 / 涓婅', fmtBytes(pObj.rx_bytes) + ' / ' + fmtBytes(pObj.tx_bytes) ]
 					]);
 				}
 			} else if (key.indexOf('app') === 0) {
 				var aidx = Number(key.slice(3));
 				var appObj = state.appsList[aidx];
-				title = appObj ? appObj.name : '活跃应用';
+				title = appObj ? appObj.name : '娲昏穬搴旂敤';
 				ico = 'stats';
 				if (appObj) {
-					appendSection(refs.detailBody, '实时应用活动', [
-						[ '应用名称', appObj.name ],
-						[ '活跃终端', appObj.devs.length ? appObj.devs.join('、') : appObj.devLabel ],
-						[ '累计识别流量', fmtBytes(appObj.bytes) ],
-						[ '会话命中次数', String(appObj.hits) ]
+					appendSection(refs.detailBody, '瀹炴椂搴旂敤娲诲姩', [
+						[ '搴旂敤鍚嶇О', appObj.name ],
+						[ '娲昏穬缁堢', appObj.devs.length ? appObj.devs.join('銆?) : appObj.devLabel ],
+						[ '绱璇嗗埆娴侀噺', fmtBytes(appObj.bytes) ],
+						[ '浼氳瘽鍛戒腑娆℃暟', String(appObj.hits) ]
 					]);
 				} else {
-					refs.detailBody.appendChild(el('p', { text: '该应用当前暂无活跃数据。' }));
+					refs.detailBody.appendChild(el('p', { text: '璇ュ簲鐢ㄥ綋鍓嶆殏鏃犳椿璺冩暟鎹€? }));
 				}
 			}
 
@@ -2847,7 +2845,7 @@ return view.extend({
 			refs.detailDialog.scrollTop = 0;
 		}
 
-		/* ── Navigation & Command Finder (Cmd/Ctrl + K) ─────────────── */
+		/* 鈹€鈹€ Navigation & Command Finder (Cmd/Ctrl + K) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		function navigateToKey(key) {
 			setMobileMenu(false);
@@ -2902,7 +2900,7 @@ return view.extend({
 				seenUrls[dm.url] = true;
 				entries.push({
 					key: dm.path || ('menu-' + mi),
-					title: dm.group ? (dm.title + ' · ' + dm.group) : dm.title,
+					title: dm.group ? (dm.title + ' 路 ' + dm.group) : dm.title,
 					icon: ICON_SPEC[dm.icon] ? dm.icon : 'grid',
 					url: dm.url,
 					searchText: String(dm.searchText || dm.title).toLowerCase(),
@@ -2923,7 +2921,7 @@ return view.extend({
 				var ap = state.appsList[a];
 				entries.push({
 					key: 'app' + a,
-					title: ap.name + ' · ' + ap.devLabel,
+					title: ap.name + ' 路 ' + ap.devLabel,
 					icon: 'stats',
 					searchText: (ap.name + ' ' + ap.devs.join(' ')).toLowerCase(),
 					isNav: false
@@ -2943,7 +2941,7 @@ return view.extend({
 			clearNode(refs.hits);
 
 			if (!matched.length) {
-				refs.hits.appendChild(el('p', { text: '没有找到匹配项' }));
+				refs.hits.appendChild(el('p', { text: '娌℃湁鎵惧埌鍖归厤椤? }));
 				return;
 			}
 			for (var i = 0; i < matched.length; i++) {
@@ -2982,7 +2980,7 @@ return view.extend({
 			refs.queryInput.focus();
 		}
 
-		/* ── Mobile Drawer, Range Menu, Theme & Fullscreen ──────────── */
+		/* 鈹€鈹€ Mobile Drawer, Range Menu, Theme & Fullscreen 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		function setMobileMenu(on) {
 			if (embeddedShell)
@@ -3010,7 +3008,7 @@ return view.extend({
 			btn.appendChild(makeIcon(iconName));
 		}
 
-		/* ── Wire Event Listeners ───────────────────────────────────── */
+		/* 鈹€鈹€ Wire Event Listeners 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		refs.menuBtn.addEventListener('click', function() { setMobileMenu(true); });
 		refs.veil.addEventListener('click', function() { setMobileMenu(false); });
@@ -3112,7 +3110,7 @@ return view.extend({
 
 		function onFullscreenChange() {
 			var full = !!document.fullscreenElement;
-			setBtnIcon(refs.fullBtn, full ? 'minimize' : 'maximize', full ? '退出全屏' : '全屏');
+			setBtnIcon(refs.fullBtn, full ? 'minimize' : 'maximize', full ? '閫€鍑哄叏灞? : '鍏ㄥ睆');
 		}
 
 		function onKeyDown(ev) {
@@ -3175,7 +3173,7 @@ return view.extend({
 					applyHomeData(res);
 			}).catch(function(err) {
 				if (!state.disposed)
-					applyHomeData({ ok: false, error: (err && err.message) ? String(err.message) : 'RPC 通信异常' });
+					applyHomeData({ ok: false, error: (err && err.message) ? String(err.message) : 'RPC 閫氫俊寮傚父' });
 			});
 		}
 
@@ -3231,7 +3229,7 @@ return view.extend({
 			document.addEventListener('fullscreenchange', onFullscreenChange);
 		}
 
-		/* ── Hydrate Initial Data & Start Live Pollers ──────────────── */
+		/* 鈹€鈹€ Hydrate Initial Data & Start Live Pollers 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
 
 		renderTrafficChart();
 		renderPorts({});

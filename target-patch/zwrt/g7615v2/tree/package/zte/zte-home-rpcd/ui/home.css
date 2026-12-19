@@ -2,3 +2,6 @@
 .zwrt-home .ports.has-sfp{grid-template-columns:repeat(8,minmax(0,1fr))}
 .zwrt-home .port.sfp-up b{color:#0ea572}
 @media (max-width: 650px){.zwrt-home .ports.has-sfp{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ZWRT-CI embedded-theme offset: theme sidebar is 224px, content starts at 179px */
+@media (min-width:1161px){body.zwrt-home-active.zwrt-home-embedded #view{padding-left:45px!important}}
