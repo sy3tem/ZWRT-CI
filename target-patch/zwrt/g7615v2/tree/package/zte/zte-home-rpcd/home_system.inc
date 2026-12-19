@@ -22,6 +22,8 @@ static void rpc_read_compatible(char *compat, size_t compat_sz,
 		rpc_copy_str(model, model_sz, "G100S-17N3");
 	else if (rpc_contains_ci(compat, "g100p-17n3"))
 		rpc_copy_str(model, model_sz, "G100P-17N3");
+	else if (rpc_contains_ci(compat, "g7615v2"))
+		rpc_copy_str(model, model_sz, "ZXHN G7615V2");
 	else if (rpc_contains_ci(compat, "f7715tv3"))
 		rpc_copy_str(model, model_sz, "F7715TV3");
 	else

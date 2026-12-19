@@ -455,7 +455,7 @@ static int rpc_zte_pon_home(struct ubus_context *ctx, struct ubus_object *obj,
 
 	/* 10. Physical 6-port matrix + USB storage mount */
 	arr = blobmsg_open_array(&g_rbuf, "ports");
-	if (has_shm) {
+	if (has_shm && snap.port_count > 0) {
 		const uint16_t links = snap.npu_zx201_flags;
 
 		for (uint8_t k = 0; k < snap.port_count && k < ZTE_PON_SHM_MAX_PORTS; k++) {
