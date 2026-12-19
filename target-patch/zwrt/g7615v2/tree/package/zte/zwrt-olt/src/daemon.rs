@@ -1891,6 +1891,10 @@ impl OltEngine {
             ploam::US_SERIAL_NUMBER_ONU => {
                 let mut sn = [0u8; 8];
                 sn.copy_from_slice(&data[0..8]);
+                eprintln!(
+                    "zwrt-olt: GPON PLOAMu SN onu_id={onu_id:#04x} raw={:02x?}",
+                    sn
+                );
                 let is_ranging_resp = onu_id != ploam::GPON_ONU_BROADCAST
                     && self
                         .onus

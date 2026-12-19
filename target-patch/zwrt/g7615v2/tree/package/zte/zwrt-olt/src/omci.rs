@@ -1168,6 +1168,12 @@ impl OmciMaster {
                         &[4, 14, 8, 1],
                         attribute_data,
                     ) {
+                        eprintln!(
+                            "zwrt-olt: ONU-G attr{} len={} data={:02x?}",
+                            attr_num,
+                            value.len(),
+                            value
+                        );
                         if attr_num == 4 && !value.is_empty() {
                             onu_traffic_management_option = Some(value[0]);
                         }
