@@ -3,16 +3,15 @@
 
 `wireguard-tools` installs /lib/netifd/proto/wireguard.sh, but the LuCI JS
 (`protocol/wireguard.js`) lives in luci-proto-wireguard.  Mixing the two
-causes a protocol/wireguard.js 404 in network.js.  Removing all three packages
-(plus any forced DEVICE_PACKAGES entries) avoids both the useless compile and
-the broken handler.
+causes a protocol/wireguard.js 404 in network.js.  Remove those two packages
+(plus any forced DEVICE_PACKAGES entries) to avoid the broken handler and
+the useless compile.  Keep kmod-wireguard: kmod-zte-fnoffload depends on it.
 """
 
 import re
 import sys
 
 DROP = {
-    "kmod-wireguard",
     "wireguard-tools",
     "luci-proto-wireguard",
 }
@@ -55,6 +54,6 @@ for raw in lines:
 with open('.config', 'w', encoding='utf-8', newline='\n') as fh:
     fh.writelines(out)
 
-print(f"post-defconfig: WireGuard removed (device list -{dropped_dev}, package lines -{dropped_pkg})")
+print(f"post-defconfig: WireGuard userspace removed (device list -{dropped_dev}, package lines -{dropped_pkg}); kmod-wireguard kept")
 if seen:
     print("post-defconfig: dropped packages: " + " ".join(sorted(set(seen))))
