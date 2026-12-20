@@ -1,0 +1,26 @@
+=== [1] ZTE ZX279133 Native PON Status (/dev/zte-pon) ===
+=== ZTE ZX279133 Native PON Status (ABI v2) ===
+Model / Factory SN : ZTE ZXHN G7615V2 (V2.0) / ZTEGFACTORY0
+PON Mode / State   : xgpon -> O5 (Operation) (init=1, tx_laser=1)
+Signal / SerDes    : LOS=0 OPSD=0 PLL=1 CDR=1 SYNC=1 (oem-xgpon)
+ONU-ID / EqD       : 8 (0x8) / 482500
+Active SN / LOID   : ZTEGREDACTED / REDACTED0000 (auth=authenticated)
+PLOAM / OMCI Cnts  : PLOAM rx=164 tx=7 | OMCI rx=421 tx=429 ugem_tx=1075003411 mic_ok=1
+IRQ / Recoveries   : irq=69 fifo_recov=0 o5_recov=0 deact=1 dis_sn=0
+Optical DDM (bus=0, chip=GN28L97): RX=-15.24 dBm TX=0.99 dBm Bias=11.23 mA Temp=28.42 C Vcc=3.320 V
+Optical calibration (bus=0, chip=GN28L97): applied (src=bob_GN28L96_gpon.bin)
+Datapath / Netdevs : service_ready=1 flows=5 | pon(up, mac=02:00:00:00:00:52, carrier=1, rx=605, tx=68)
+L2 Bridge Offload  : ppu_armed=0 active_bridges=0 fdb_hw=0/0 wan_port=6 pon_pkts(rx=605,tx=68)
+Daemon Status      : {"version":"2.0.0","protocol":"omci","interface":"/dev/zte-pon","pon_netdev":"pon","backend_state":"ready","channel_available":true,"omcc_version":180,"oam_profile":"ctc","epon_auth_mode":"auto","oam_discovery_complete":false,"oam_ctc_supported":false,"oam_ctc_version":"0x00","oam_churning_cnt":0,"loid_configured":true,"authentication_status":1,"authentication_meaning":"authenticated","enhanced_security":true,"enh_sec_enabled":true,"enhanced_security_mode":"auto","enh_sec_mode":"auto","enhanced_security_state":1,"enh_sec_state":1,"msk_active":false,"olt_vendor_id":"HWTC","olt_equipment_id":"","olt_version":"10","active_alloc_id":1032,"active_gem_id":1032,"mib_count":226,"tcont_count":1,"gem_port_count":5,"gem_iwtp_count":4,"vlan_rule_count":14,"vlan_ids":[8,30,100],"multicast_vlan_ids":[],"igmp_upstream_vlan_ids":[],"rx_messages":421,"tx_messages":429,"parse_errors":0,"last_transaction":{"tci":39979,"class_id":453,"entity_id":32769,"action":9,"result":0}}
+Daemon Datapath    : {"service_ready":true,"count":5,"candidates":[{"alloc_id":1032,"gem_id":1032,"vlan_id":4096,"uni_vid":65534,"ani_vid":65534,"vlan_act":0,"vlan_act_str":"pass","pbit_mask":1,"multicast":false,"aes_enable":false},{"alloc_id":1032,"gem_id":1288,"vlan_id":8,"uni_vid":8,"ani_vid":8,"vlan_act":0,"vlan_act_str":"pass","pbit_mask":255,"multicast":false,"aes_enable":false},{"alloc_id":1032,"gem_id":1544,"vlan_id":30,"uni_vid":30,"ani_vid":30,"vlan_act":0,"vlan_act_str":"pass","pbit_mask":255,"multicast":false,"aes_enable":false},{"alloc_id":1032,"gem_id":1800,"vlan_id":100,"uni_vid":100,"ani_vid":100,"vlan_act":0,"vlan_act_str":"pass","pbit_mask":255,"multicast":false,"aes_enable":false},{"alloc_id":0,"gem_id":65534,"vlan_id":4096,"uni_vid":65535,"ani_vid":65535,"vlan_act":0,"vlan_act_str":"pass","pbit_mask":255,"multicast":true,"aes_enable":false}]}
+
+=== [2] Runtime & Security Switches ===
+omci_tx_mode : 5
+omci_ik_mode : 1
+pon_sdt_wan  : n/a
+enh_sec_dis  : 0
+enh_sec_mode : auto
+wan_ports    : configured=pon active= has_pon=1 
+
+=== [3] PON & VLAN Netdev Counters ===
+pon        state=up       carrier=1 rx=605 tx=68

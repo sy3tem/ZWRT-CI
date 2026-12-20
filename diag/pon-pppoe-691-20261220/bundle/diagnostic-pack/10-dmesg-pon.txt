@@ -1,0 +1,32 @@
+[    2.845950] i2c_dev: i2c /dev entries driver
+[    3.347254] i2c-gpio i2c-pon: using lines 520 (SDA) and 519 (SCL)
+[    6.938825] RTL8221B-VB-CG 2.5Gbps PHY 14f01000.mdio:01: ZTE RTL822x SerDes armed: mode=2 force=1 75b5=0xe086 7580=0x9412 hold=-110
+[    7.278253] zx279133-eth 19000000.ethernet: NPU probe: begin
+[    7.278756] zx279133-eth 19000000.ethernet: NPU probe: MMIO and reserved-memory resources mapped
+[    7.328625] zx279133-eth 19000000.ethernet: NPU probe: shared NP resource manager ready
+[    7.329954] zx279133-eth 19000000.ethernet: NPU probe: WAN netdev registered
+[    7.368476] workqueue: work func zx279133_usb_init [npu] enqueued on deprecated workqueue. Use system_{percpu|dfl}_wq instead.
+[    7.404505] zx279133-uni-serdes 16100000.phy: Uni SerDes 10gbase-r profile ready, status 0xd086bb83/0x1000706
+[    7.500563] zx279133-uni-serdes 16100000.phy: Uni SerDes 10gbase-r profile ready, status 0xcc86bb83/0x11000506
+[   17.014911] zx279133-pon 19000000.ethernet:pon: ZTE PON initialized (mode=7, mac_mode=3, irq=41, seq=oem-xgpon, pll_stat=0xca68bb83, rx_stat=0x1305)
+[   17.015404] zx279133-pon 19000000.ethernet:pon: native /dev/zte-pon registered (ABI v2, irq=41)
+[   32.139017] zx279133-pon 19000000.ethernet:pon pon: ZTE PON: interface UP (mode=7)
+[   32.139394] 8021q: adding VLAN 0 to HW filter on device pon
+[19744.021767] zx279133-pon 19000000.ethernet:pon pon: ZTE PON: interface DOWN
+[19746.925887] zx279133-pon 19000000.ethernet:pon pon: ZTE PON: interface UP (mode=7)
+[19746.926127] 8021q: adding VLAN 0 to HW filter on device pon
+[19767.150582] zx279133-pon 19000000.ethernet:pon: ZTE PON: Assigned ONU-ID 225, state -> O4
+[19767.358693] zx279133-pon 19000000.ethernet:pon: ZTE PON: OMCI RX/TX ready (rx=idm_native, onu_id=225, 0x280000=0x0, 0x280054=0x1ff, 0x280058=0x0)
+[19767.358759] zx279133-pon 19000000.ethernet:pon: ZTE PON: Ranging EqD=482500 complete, state -> O5
+[19767.437105] zx279133-pon 19000000.ethernet:pon: ZTE PON: Downstream OMCI-MIC verified OK (path=idm, TID=0x9661, len=48)
+[19767.437326] zx279133-pon 19000000.ethernet:pon: ZTE PON: latched native mcode_intel IDM OMCI TX path
+[19767.494869] zx279133-pon 19000000.ethernet:pon: ZTE PON: OLT Deactivate_ONU-ID (onu_id=225, cnt=1, omci_rx=15, omci_tx=18, loid_auth=0xff)
+[19773.149661] zx279133-pon 19000000.ethernet:pon: ZTE PON: Assigned ONU-ID 8, state -> O4
+[19773.352525] zx279133-pon 19000000.ethernet:pon: ZTE PON: OMCI RX/TX ready (rx=idm_native, onu_id=8, 0x280000=0x0, 0x280054=0x1ff, 0x280058=0x0)
+[19773.352590] zx279133-pon 19000000.ethernet:pon: ZTE PON: Ranging EqD=482500 complete, state -> O5
+[19773.430388] zx279133-pon 19000000.ethernet:pon: ZTE PON: Downstream OMCI-MIC verified OK (path=idm, TID=0x967b, len=48)
+[19773.430646] zx279133-pon 19000000.ethernet:pon: ZTE PON: latched native mcode_intel IDM OMCI TX path
+[19773.916236] zx279133-pon 19000000.ethernet:pon: ZTE PON: PLOAM Assign_Alloc-ID alloc=1032 slot=1 flag=0x1
+[19773.916329] zx279133-pon 19000000.ethernet:pon: ZTE PON: PLOAM Assign_Alloc-ID alloc=1032 slot=1 flag=0x1
+[19773.916419] zx279133-pon 19000000.ethernet:pon: ZTE PON: PLOAM Assign_Alloc-ID alloc=1032 slot=1 flag=0x1
+[19774.137349] zx279133-pon 19000000.ethernet:pon: ZTE PON: Applied 5 flow(s), primary GEM=0x408 (mc_gem=0xfffe, tx_ctrl=0x8080408, vlan_rewrite=0)

@@ -1,0 +1,41 @@
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	list ipaddr '127.0.0.1/8'
+
+config globals 'globals'
+	option dhcp_default_duid '00030001d8312c31cc9b'
+	option ula_prefix 'fdae:ca0d:a878::/48'
+	option packet_steering '0'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	list ports 'lan1'
+	list ports 'lan2'
+	list ports 'lan3'
+	list ports 'lan4'
+	option macaddr '02:00:00:00:02:a3'
+	option vlan_filtering '0'
+
+config interface 'lan'
+	option device 'br-lan'
+	option proto 'static'
+	option ipaddr '192.0.2.1'
+	option ip6assign '60'
+	option netmask '255.255.255.0'
+	option auto '1'
+
+config device
+	option name 'pon'
+	option macaddr '02:00:00:00:00:52'
+
+config interface 'wan'
+	option device 'pon'
+	option proto 'pppoe'
+	option auto '1'
+	option username 'REDACTED0000'
+	option password '***REDACTED***'
+	option ipv6 'auto'
+

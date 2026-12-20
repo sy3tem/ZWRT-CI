@@ -1,0 +1,76 @@
+Sun Dec 13 14:52:32 2026 kern.info kernel: [    7.329954] zx279133-eth 19000000.ethernet: NPU probe: WAN netdev registered
+Sun Dec 13 14:52:32 2026 kern.info kernel: [    7.459285] zx279133-eth 19000000.ethernet: WAN netdev and LAN child devices registered
+Sun Dec 13 14:52:32 2026 kern.info kernel: [   17.015404] zx279133-pon 19000000.ethernet:pon: native /dev/zte-pon registered (ABI v2, irq=41)
+Sun Dec 13 14:52:33 2026 user.notice zte-pon-mac: base=02:00:00:00:01:9b pon=02:00:00:00:01:9b lan1=02:00:00:00:01:9c lan2=02:00:00:00:01:9d lan3=02:00:00:00:01:9e lan4=02:00:00:00:01:9f br_lan_la=02:00:00:00:02:a3
+Sun Dec 13 14:52:46 2026 daemon.notice zte-pond[4246]: [lifecycle] zte-pond v2.0.0 started (mode=xgpon, dev=/dev/zte-pon)
+Sun Dec 13 20:21:13 2026 daemon.info zte-pond[4246]: [lifecycle] Reloaded config (mode=xgpon, sn=ZTEGREDACTED, mac=02:00:00:00:00:52, auth_mode=auto, loid=set)
+Sun Dec 13 20:21:13 2026 daemon.info zte-pond[4246]: [lifecycle] Reloaded config (mode=xgpon, sn=ZTEGREDACTED, mac=02:00:00:00:00:52, auth_mode=auto, loid=set)
+Sun Dec 13 20:21:13 2026 user.notice zte-pon: Applied native PON settings (apply)
+Sun Dec 13 20:21:16 2026 daemon.info zte-pond[4246]: [lifecycle] Reloaded config (mode=xgpon, sn=ZTEGREDACTED, mac=02:00:00:00:00:52, auth_mode=auto, loid=set)
+Sun Dec 13 20:21:16 2026 daemon.info zte-pond[4246]: [lifecycle] Reloaded config (mode=xgpon, sn=ZTEGREDACTED, mac=02:00:00:00:00:52, auth_mode=auto, loid=set)
+Sun Dec 13 20:21:36 2026 daemon.notice zte-pond[4246]: [lifecycle] Entered O5 Operation (ONU-ID=225, EqD=482500)
+Sun Dec 13 20:21:36 2026 daemon.info zte-pond[4246]: [security] Step 1 challenge response ready (3 row(s), mode=itu16, olt=unknown)
+Sun Dec 13 20:21:36 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 0 flow(s) (tcont=0 ctp=0 iwtp=0 mc=0 map=0 bp=0 ready=0)
+Sun Dec 13 20:21:36 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 0 flow(s), service_ready=0
+Sun Dec 13 20:21:36 2026 daemon.warn zte-pond[4246]: [lifecycle] Left O5 -> state O3
+Sun Dec 13 20:21:42 2026 daemon.notice zte-pond[4246]: [lifecycle] Entered O5 Operation (ONU-ID=8, EqD=482500)
+Sun Dec 13 20:21:42 2026 daemon.info zte-pond[4246]: [security] Step 1 challenge response ready (3 row(s), mode=itu16, olt=unknown)
+Sun Dec 13 20:21:42 2026 daemon.info zte-pond[4246]: [omci] ANI-G Test(0x07) -> queued TestResult (TCI=0x96a0, ddm=live)
+Sun Dec 13 20:21:42 2026 daemon.notice zte-pond[4246]: [authentication] OLT set auth status=1 (authenticated) via ME 65530
+Sun Dec 13 20:21:42 2026 daemon.info zte-pond[4246]: [omci] MIB Reset completed (TCI=0x96a9)
+Sun Dec 13 20:21:43 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 0 flow(s) (tcont=0 ctp=0 iwtp=0 mc=0 map=0 bp=0 ready=0)
+Sun Dec 13 20:21:43 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 0 flow(s), service_ready=0
+Sun Dec 13 20:21:43 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 5 flow(s) (tcont=1 ctp=5 iwtp=4 mc=1 map=4 bp=10 ready=1)
+Sun Dec 13 20:21:43 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 5 flow(s), service_ready=1
+Sun Dec 13 20:21:43 2026 daemon.info zte-pond[4246]: [omci] ANI-G Test(0x07) -> queued TestResult (TCI=0x9ade, ddm=live)
+Sun Dec 13 20:22:26 2026 daemon.notice netifd: Interface 'wan' has link connectivity
+Sun Dec 13 20:22:26 2026 daemon.notice netifd: Interface 'wan' is enabled
+Sun Dec 13 20:22:26 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:22:26 2026 user.notice zte-pon: Bound WAN (pppoe, wan6=false) to pon
+Sun Dec 13 20:22:26 2026 daemon.info pppd[19466]: Plugin pppoe.so loaded.
+Sun Dec 13 20:22:26 2026 daemon.info pppd[19466]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:22:27 2026 daemon.info pppd[19466]: Using interface pppoe-wan
+Sun Dec 13 20:22:27 2026 daemon.notice pppd[19466]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:22:30 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:22:30 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:22:30 2026 daemon.info pppd[20479]: Plugin pppoe.so loaded.
+Sun Dec 13 20:22:30 2026 daemon.info pppd[20479]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:22:30 2026 daemon.info pppd[20479]: Using interface pppoe-wan
+Sun Dec 13 20:22:30 2026 daemon.notice pppd[20479]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:22:33 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:22:33 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:22:33 2026 daemon.info pppd[21090]: Plugin pppoe.so loaded.
+Sun Dec 13 20:22:33 2026 daemon.info pppd[21090]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:22:34 2026 daemon.info pppd[21090]: Using interface pppoe-wan
+Sun Dec 13 20:22:34 2026 daemon.notice pppd[21090]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:22:37 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:22:37 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:22:37 2026 daemon.info pppd[21945]: Plugin pppoe.so loaded.
+Sun Dec 13 20:22:37 2026 daemon.info pppd[21945]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:22:37 2026 daemon.info pppd[21945]: Using interface pppoe-wan
+Sun Dec 13 20:22:37 2026 daemon.notice pppd[21945]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:22:40 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:22:40 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:22:40 2026 daemon.info pppd[22903]: Plugin pppoe.so loaded.
+Sun Dec 13 20:22:40 2026 daemon.info pppd[22903]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:22:41 2026 daemon.info pppd[22903]: Using interface pppoe-wan
+Sun Dec 13 20:22:41 2026 daemon.notice pppd[22903]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:22:44 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:22:44 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:22:44 2026 daemon.info pppd[23405]: Plugin pppoe.so loaded.
+Sun Dec 13 20:22:44 2026 daemon.info pppd[23405]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:23:19 2026 daemon.err pppd[23405]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:23:19 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:23:19 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:23:19 2026 daemon.info pppd[27109]: Plugin pppoe.so loaded.
+Sun Dec 13 20:23:19 2026 daemon.info pppd[27109]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:23:54 2026 daemon.err pppd[27109]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:23:55 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:23:55 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:23:55 2026 daemon.info pppd[30124]: Plugin pppoe.so loaded.
+Sun Dec 13 20:23:55 2026 daemon.info pppd[30124]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:24:30 2026 daemon.err pppd[30124]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:24:30 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:24:30 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:24:30 2026 daemon.info pppd[32271]: Plugin pppoe.so loaded.
+Sun Dec 13 20:24:30 2026 daemon.info pppd[32271]: PPPoE plugin from pppd 2.5.2

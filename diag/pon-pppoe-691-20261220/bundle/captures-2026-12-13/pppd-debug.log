@@ -1,0 +1,512 @@
+Sun Dec 13 20:35:20 2026 kern.info kernel: [20590.693514] zx279133-pon 19000000.ethernet:pon pon: entered promiscuous mode
+Sun Dec 13 20:35:22 2026 authpriv.info dropbear[22197]: Exit (root) from <192.0.2.142:62069>: Exited normally
+Sun Dec 13 20:36:51 2026 kern.info kernel: [20682.199800] zx279133-pon 19000000.ethernet:pon: ZTE PON: Assigned ONU-ID 227, state -> O4
+Sun Dec 13 20:36:51 2026 daemon.notice zte-pond[4246]: [lifecycle] Entered O5 Operation (ONU-ID=227, EqD=482507)
+Sun Dec 13 20:36:51 2026 kern.info kernel: [20682.410408] zx279133-pon 19000000.ethernet:pon: ZTE PON: OMCI RX/TX ready (rx=idm_native, onu_id=227, 0x280000=0x0, 0x280054=0x1ff, 0x280058=0x0)
+Sun Dec 13 20:36:51 2026 kern.info kernel: [20682.410475] zx279133-pon 19000000.ethernet:pon: ZTE PON: Ranging EqD=482507 complete, state -> O5
+Sun Dec 13 20:36:51 2026 kern.info kernel: [20682.471539] zx279133-pon 19000000.ethernet:pon: ZTE PON: Downstream OMCI-MIC verified OK (path=idm, TID=0xb757, len=48)
+Sun Dec 13 20:36:51 2026 kern.info kernel: [20682.471788] zx279133-pon 19000000.ethernet:pon: ZTE PON: latched native mcode_intel IDM OMCI TX path
+Sun Dec 13 20:36:51 2026 daemon.info zte-pond[4246]: [security] Step 1 challenge response ready (3 row(s), mode=itu16, olt=HWTC)
+Sun Dec 13 20:36:51 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 0 flow(s) (tcont=0 ctp=0 iwtp=0 mc=0 map=0 bp=0 ready=0)
+Sun Dec 13 20:36:51 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 0 flow(s), service_ready=0
+Sun Dec 13 20:36:51 2026 daemon.warn zte-pond[4246]: [lifecycle] Left O5 -> state O3
+Sun Dec 13 20:36:51 2026 kern.warn kernel: [20682.512082] zx279133-pon 19000000.ethernet:pon: ZTE PON: OLT Deactivate_ONU-ID (onu_id=227, cnt=2, omci_rx=838, omci_tx=854, loid_auth=0xff)
+Sun Dec 13 20:36:57 2026 kern.info kernel: [20688.194524] zx279133-pon 19000000.ethernet:pon: ZTE PON: Assigned ONU-ID 8, state -> O4
+Sun Dec 13 20:36:57 2026 daemon.notice zte-pond[4246]: [lifecycle] Entered O5 Operation (ONU-ID=8, EqD=482507)
+Sun Dec 13 20:36:57 2026 kern.info kernel: [20688.399356] zx279133-pon 19000000.ethernet:pon: ZTE PON: OMCI RX/TX ready (rx=idm_native, onu_id=8, 0x280000=0x0, 0x280054=0x1ff, 0x280058=0x0)
+Sun Dec 13 20:36:57 2026 kern.info kernel: [20688.399414] zx279133-pon 19000000.ethernet:pon: ZTE PON: Ranging EqD=482507 complete, state -> O5
+Sun Dec 13 20:36:57 2026 kern.info kernel: [20688.462635] zx279133-pon 19000000.ethernet:pon: ZTE PON: Downstream OMCI-MIC verified OK (path=idm, TID=0xb8ad, len=48)
+Sun Dec 13 20:36:57 2026 kern.info kernel: [20688.466243] zx279133-pon 19000000.ethernet:pon: ZTE PON: latched native mcode_intel IDM OMCI TX path
+Sun Dec 13 20:36:57 2026 daemon.info zte-pond[4246]: [security] Step 1 challenge response ready (3 row(s), mode=itu16, olt=HWTC)
+Sun Dec 13 20:36:58 2026 daemon.info zte-pond[4246]: [omci] ANI-G Test(0x07) -> queued TestResult (TCI=0xb8d2, ddm=live)
+Sun Dec 13 20:36:58 2026 daemon.notice zte-pond[4246]: [authentication] OLT set auth status=1 (authenticated) via ME 65530
+Sun Dec 13 20:36:58 2026 daemon.info zte-pond[4246]: [omci] MIB Reset completed (TCI=0xb8db)
+Sun Dec 13 20:36:58 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 0 flow(s) (tcont=0 ctp=0 iwtp=0 mc=0 map=0 bp=0 ready=0)
+Sun Dec 13 20:36:58 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 0 flow(s), service_ready=0
+Sun Dec 13 20:36:58 2026 kern.info kernel: [20688.981182] zx279133-pon 19000000.ethernet:pon: ZTE PON: PLOAM Assign_Alloc-ID alloc=1032 slot=1 flag=0x1
+Sun Dec 13 20:36:58 2026 kern.info kernel: [20688.981296] zx279133-pon 19000000.ethernet:pon: ZTE PON: PLOAM Assign_Alloc-ID alloc=1032 slot=1 flag=0x1
+Sun Dec 13 20:36:58 2026 kern.info kernel: [20688.981386] zx279133-pon 19000000.ethernet:pon: ZTE PON: PLOAM Assign_Alloc-ID alloc=1032 slot=1 flag=0x1
+Sun Dec 13 20:36:58 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 5 flow(s) (tcont=1 ctp=5 iwtp=4 mc=1 map=4 bp=10 ready=1)
+Sun Dec 13 20:36:58 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 5 flow(s), service_ready=1
+Sun Dec 13 20:36:58 2026 daemon.notice netifd: Network device 'pon' link is up
+Sun Dec 13 20:36:58 2026 daemon.notice netifd: Interface 'wan' has link connectivity
+Sun Dec 13 20:36:58 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:36:58 2026 kern.info kernel: [20689.223258] zx279133-pon 19000000.ethernet:pon: ZTE PON: Applied 5 flow(s), primary GEM=0x408 (mc_gem=0xfffe, tx_ctrl=0x8080408, vlan_rewrite=0)
+Sun Dec 13 20:36:58 2026 daemon.info zte-pond[4246]: [omci] ANI-G Test(0x07) -> queued TestResult (TCI=0xbd10, ddm=live)
+Sun Dec 13 20:36:58 2026 daemon.info pppd[23371]: Plugin pppoe.so loaded.
+Sun Dec 13 20:36:58 2026 daemon.info pppd[23371]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:36:58 2026 daemon.notice pppd[23371]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]:  [service-name] [host-uniq 4b 5b 00 00]
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]:  [service-name] [host-uniq 4b 5b 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:36:58 2026 daemon.debug pppd[23371]:  [service-name] [host-uniq 4b 5b 00 00]
+Sun Dec 13 20:36:59 2026 daemon.debug pppd[23371]: Recv PPPOE Discovery V1T1 PADS session 0x466b length 12
+Sun Dec 13 20:36:59 2026 daemon.debug pppd[23371]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:36:59 2026 daemon.debug pppd[23371]:  [service-name] [host-uniq 4b 5b 00 00]
+Sun Dec 13 20:36:59 2026 daemon.info pppd[23371]: PPP session is 18027
+Sun Dec 13 20:36:59 2026 daemon.warn pppd[23371]: Connected to 02:00:00:00:00:59 via interface pon
+Sun Dec 13 20:36:59 2026 daemon.debug pppd[23371]: using channel 6
+Sun Dec 13 20:36:59 2026 daemon.info pppd[23371]: Using interface pppoe-wan
+Sun Dec 13 20:36:59 2026 daemon.notice pppd[23371]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:36:59 2026 daemon.debug pppd[23371]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x7b7757e5>]
+Sun Dec 13 20:36:59 2026 daemon.debug pppd[23371]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x7b7757e5>]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x7b7757e5>]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x7b7757e5>]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: rcvd [LCP ConfReq id=0x2 <mru 1492> <auth chap MD5> <magic 0x8d8c1e70>]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: sent [LCP ConfAck id=0x2 <mru 1492> <auth chap MD5> <magic 0x8d8c1e70>]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: sent [LCP EchoReq id=0x0 magic=0x7b7757e5]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: rcvd [CHAP Challenge id=0x1 <ec7650efbc5ed18fa93be133dbe55b78>, name = "Huawei"]
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23371]: syncppp not active
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: sent [CHAP Response id=0x1 <00000000000000000000000000000000>, name = "REDACTED0000"]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: rcvd [LCP EchoRep id=0x0 magic=0x8d8c1e70]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: rcvd [CHAP Failure id=0x1 "109026008|109020210|AAA authenticate terminal failed."]
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23371]: CHAP authentication failed: 109026008|109020210|AAA authenticate terminal failed.
+Sun Dec 13 20:37:02 2026 daemon.err pppd[23371]: CHAP authentication failed
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: sent [LCP TermReq id=0x2 "Failed to authenticate ourselves to peer"]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: rcvd [LCP TermReq id=0x3 "2\003\017"]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: sent [LCP TermAck id=0x3]
+Sun Dec 13 20:37:02 2026 daemon.notice pppd[23371]: Modem hangup
+Sun Dec 13 20:37:02 2026 daemon.notice pppd[23371]: Connection terminated.
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]: Send PPPOE Discovery V1T1 PADT session 0x466b length 8
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23371]:  [host-uniq 4b 5b 00 00]
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23371]: Sent PADT
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23371]: Exit.
+Sun Dec 13 20:37:02 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:37:02 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23482]: Plugin pppoe.so loaded.
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23482]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:37:02 2026 daemon.notice pppd[23482]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  [service-name] [host-uniq ba 5b 00 00]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  [service-name] [host-uniq ba 5b 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  [service-name] [host-uniq ba 5b 00 00]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]: Recv PPPOE Discovery V1T1 PADS session 0x3bd4 length 12
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]:  [service-name] [host-uniq ba 5b 00 00]
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23482]: PPP session is 15316
+Sun Dec 13 20:37:02 2026 daemon.warn pppd[23482]: Connected to 02:00:00:00:00:59 via interface pon
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]: using channel 7
+Sun Dec 13 20:37:02 2026 daemon.info pppd[23482]: Using interface pppoe-wan
+Sun Dec 13 20:37:02 2026 daemon.notice pppd[23482]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0xf9002090>]
+Sun Dec 13 20:37:02 2026 daemon.debug pppd[23482]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0xf9002090>]
+Sun Dec 13 20:37:05 2026 daemon.debug pppd[23482]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0xf9002090>]
+Sun Dec 13 20:37:05 2026 daemon.debug pppd[23482]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0xf9002090>]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: rcvd [LCP ConfReq id=0x2 <mru 1492> <auth chap MD5> <magic 0xfd64759d>]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: sent [LCP ConfAck id=0x2 <mru 1492> <auth chap MD5> <magic 0xfd64759d>]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: sent [LCP EchoReq id=0x0 magic=0xf9002090]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: rcvd [CHAP Challenge id=0x1 <023082b1d26e4ba39f77ce753523262f>, name = "Huawei"]
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23482]: syncppp not active
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: sent [CHAP Response id=0x1 <00000000000000000000000000000000>, name = "REDACTED0000"]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: rcvd [LCP EchoRep id=0x0 magic=0xfd64759d]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: rcvd [CHAP Failure id=0x1 "109026008|109020210|AAA authenticate terminal failed."]
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23482]: CHAP authentication failed: 109026008|109020210|AAA authenticate terminal failed.
+Sun Dec 13 20:37:06 2026 daemon.err pppd[23482]: CHAP authentication failed
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: sent [LCP TermReq id=0x2 "Failed to authenticate ourselves to peer"]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: rcvd [LCP TermReq id=0x3 "2\003\017"]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: sent [LCP TermAck id=0x3]
+Sun Dec 13 20:37:06 2026 daemon.notice pppd[23482]: Modem hangup
+Sun Dec 13 20:37:06 2026 daemon.notice pppd[23482]: Connection terminated.
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]: Send PPPOE Discovery V1T1 PADT session 0x3bd4 length 8
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23482]:  [host-uniq ba 5b 00 00]
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23482]: Sent PADT
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23482]: Exit.
+Sun Dec 13 20:37:06 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:37:06 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23974]: Plugin pppoe.so loaded.
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23974]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:37:06 2026 daemon.notice pppd[23974]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  [service-name] [host-uniq a6 5d 00 00]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  [service-name] [host-uniq a6 5d 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  [service-name] [host-uniq a6 5d 00 00]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]: Recv PPPOE Discovery V1T1 PADS session 0x73 length 12
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]:  [service-name] [host-uniq a6 5d 00 00]
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23974]: PPP session is 115
+Sun Dec 13 20:37:06 2026 daemon.warn pppd[23974]: Connected to 02:00:00:00:00:59 via interface pon
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]: using channel 8
+Sun Dec 13 20:37:06 2026 daemon.info pppd[23974]: Using interface pppoe-wan
+Sun Dec 13 20:37:06 2026 daemon.notice pppd[23974]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x89fb4731>]
+Sun Dec 13 20:37:06 2026 daemon.debug pppd[23974]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x89fb4731>]
+Sun Dec 13 20:37:09 2026 daemon.debug pppd[23974]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x89fb4731>]
+Sun Dec 13 20:37:09 2026 daemon.debug pppd[23974]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x89fb4731>]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: rcvd [LCP ConfReq id=0x2 <mru 1492> <auth chap MD5> <magic 0x9a0572cc>]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: sent [LCP ConfAck id=0x2 <mru 1492> <auth chap MD5> <magic 0x9a0572cc>]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: sent [LCP EchoReq id=0x0 magic=0x89fb4731]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: rcvd [CHAP Challenge id=0x1 <944e3b116ccf851de359c2c3b2d336ee>, name = "Huawei"]
+Sun Dec 13 20:37:10 2026 daemon.info pppd[23974]: syncppp not active
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: sent [CHAP Response id=0x1 <00000000000000000000000000000000>, name = "REDACTED0000"]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: rcvd [LCP EchoRep id=0x0 magic=0x9a0572cc]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: rcvd [CHAP Failure id=0x1 "109026008|109020210|AAA authenticate terminal failed."]
+Sun Dec 13 20:37:10 2026 daemon.info pppd[23974]: CHAP authentication failed: 109026008|109020210|AAA authenticate terminal failed.
+Sun Dec 13 20:37:10 2026 daemon.err pppd[23974]: CHAP authentication failed
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: sent [LCP TermReq id=0x2 "Failed to authenticate ourselves to peer"]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: rcvd [LCP TermReq id=0x3 "2\003\017"]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: sent [LCP TermAck id=0x3]
+Sun Dec 13 20:37:10 2026 daemon.notice pppd[23974]: Modem hangup
+Sun Dec 13 20:37:10 2026 daemon.notice pppd[23974]: Connection terminated.
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]: Send PPPOE Discovery V1T1 PADT session 0x73 length 8
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[23974]:  [host-uniq a6 5d 00 00]
+Sun Dec 13 20:37:10 2026 daemon.info pppd[23974]: Sent PADT
+Sun Dec 13 20:37:10 2026 daemon.info pppd[23974]: Exit.
+Sun Dec 13 20:37:10 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:37:10 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:37:10 2026 daemon.info pppd[24484]: Plugin pppoe.so loaded.
+Sun Dec 13 20:37:10 2026 daemon.info pppd[24484]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:37:10 2026 daemon.notice pppd[24484]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  [service-name] [host-uniq a4 5f 00 00]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  [service-name] [host-uniq a4 5f 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  [service-name] [host-uniq a4 5f 00 00]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]: Recv PPPOE Discovery V1T1 PADS session 0xd88e length 12
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]:  [service-name] [host-uniq a4 5f 00 00]
+Sun Dec 13 20:37:10 2026 daemon.info pppd[24484]: PPP session is 55438
+Sun Dec 13 20:37:10 2026 daemon.warn pppd[24484]: Connected to 02:00:00:00:00:59 via interface pon
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]: using channel 9
+Sun Dec 13 20:37:10 2026 daemon.info pppd[24484]: Using interface pppoe-wan
+Sun Dec 13 20:37:10 2026 daemon.notice pppd[24484]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x1d6daf81>]
+Sun Dec 13 20:37:10 2026 daemon.debug pppd[24484]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x1d6daf81>]
+Sun Dec 13 20:37:13 2026 daemon.debug pppd[24484]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x1d6daf81>]
+Sun Dec 13 20:37:13 2026 daemon.debug pppd[24484]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x1d6daf81>]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: rcvd [LCP ConfReq id=0x2 <mru 1492> <auth chap MD5> <magic 0x983778d3>]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: sent [LCP ConfAck id=0x2 <mru 1492> <auth chap MD5> <magic 0x983778d3>]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: sent [LCP EchoReq id=0x0 magic=0x1d6daf81]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: rcvd [CHAP Challenge id=0x1 <c50980cac979af2f1d0212257c3c511a>, name = "Huawei"]
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24484]: syncppp not active
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: sent [CHAP Response id=0x1 <00000000000000000000000000000000>, name = "REDACTED0000"]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: rcvd [LCP EchoRep id=0x0 magic=0x983778d3]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: rcvd [CHAP Failure id=0x1 "109026008|109020210|AAA authenticate terminal failed."]
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24484]: CHAP authentication failed: 109026008|109020210|AAA authenticate terminal failed.
+Sun Dec 13 20:37:14 2026 daemon.err pppd[24484]: CHAP authentication failed
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: sent [LCP TermReq id=0x2 "Failed to authenticate ourselves to peer"]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: rcvd [LCP TermReq id=0x3 "2\003\017"]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: sent [LCP TermAck id=0x3]
+Sun Dec 13 20:37:14 2026 daemon.notice pppd[24484]: Modem hangup
+Sun Dec 13 20:37:14 2026 daemon.notice pppd[24484]: Connection terminated.
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]: Send PPPOE Discovery V1T1 PADT session 0xd88e length 8
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24484]:  [host-uniq a4 5f 00 00]
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24484]: Sent PADT
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24484]: Exit.
+Sun Dec 13 20:37:14 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:37:14 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24975]: Plugin pppoe.so loaded.
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24975]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:37:14 2026 daemon.notice pppd[24975]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  [service-name] [host-uniq 8f 61 00 00]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  [service-name] [host-uniq 8f 61 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  [service-name] [host-uniq 8f 61 00 00]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]: Recv PPPOE Discovery V1T1 PADS session 0x855b length 12
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]:  [service-name] [host-uniq 8f 61 00 00]
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24975]: PPP session is 34139
+Sun Dec 13 20:37:14 2026 daemon.warn pppd[24975]: Connected to 02:00:00:00:00:59 via interface pon
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]: using channel 10
+Sun Dec 13 20:37:14 2026 daemon.info pppd[24975]: Using interface pppoe-wan
+Sun Dec 13 20:37:14 2026 daemon.notice pppd[24975]: Connect: pppoe-wan <--> pon
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x8df03546>]
+Sun Dec 13 20:37:14 2026 daemon.debug pppd[24975]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x8df03546>]
+Sun Dec 13 20:37:17 2026 daemon.debug pppd[24975]: sent [LCP ConfReq id=0x1 <mru 1492> <magic 0x8df03546>]
+Sun Dec 13 20:37:17 2026 daemon.debug pppd[24975]: rcvd [LCP ConfAck id=0x1 <mru 1492> <magic 0x8df03546>]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: rcvd [LCP ConfReq id=0x2 <mru 1492> <auth chap MD5> <magic 0xb0cd059e>]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: sent [LCP ConfAck id=0x2 <mru 1492> <auth chap MD5> <magic 0xb0cd059e>]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: sent [LCP EchoReq id=0x0 magic=0x8df03546]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: rcvd [CHAP Challenge id=0x1 <ad4ffb9af41fee4928aaf720d8f39b45>, name = "Huawei"]
+Sun Dec 13 20:37:18 2026 daemon.info pppd[24975]: syncppp not active
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: sent [CHAP Response id=0x1 <00000000000000000000000000000000>, name = "REDACTED0000"]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: rcvd [LCP EchoRep id=0x0 magic=0xb0cd059e]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: rcvd [CHAP Failure id=0x1 "109026008|109020210|AAA authenticate terminal failed."]
+Sun Dec 13 20:37:18 2026 daemon.info pppd[24975]: CHAP authentication failed: 109026008|109020210|AAA authenticate terminal failed.
+Sun Dec 13 20:37:18 2026 daemon.err pppd[24975]: CHAP authentication failed
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: sent [LCP TermReq id=0x2 "Failed to authenticate ourselves to peer"]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: rcvd [LCP TermReq id=0x3 "2\003\017"]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: sent [LCP TermAck id=0x3]
+Sun Dec 13 20:37:18 2026 daemon.notice pppd[24975]: Modem hangup
+Sun Dec 13 20:37:18 2026 daemon.notice pppd[24975]: Connection terminated.
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]: Send PPPOE Discovery V1T1 PADT session 0x855b length 8
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[24975]:  [host-uniq 8f 61 00 00]
+Sun Dec 13 20:37:18 2026 daemon.info pppd[24975]: Sent PADT
+Sun Dec 13 20:37:18 2026 daemon.info pppd[24975]: Exit.
+Sun Dec 13 20:37:18 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:37:18 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:37:18 2026 daemon.info pppd[25482]: Plugin pppoe.so loaded.
+Sun Dec 13 20:37:18 2026 daemon.info pppd[25482]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:37:18 2026 daemon.notice pppd[25482]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]:  [service-name] [host-uniq 8a 63 00 00]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]:  [service-name] [host-uniq 8a 63 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:18 2026 daemon.debug pppd[25482]:  [service-name] [host-uniq 8a 63 00 00]
+Sun Dec 13 20:37:23 2026 daemon.debug pppd[25482]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:23 2026 daemon.debug pppd[25482]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:23 2026 daemon.debug pppd[25482]:  [service-name] [host-uniq 8a 63 00 00]
+Sun Dec 13 20:37:33 2026 daemon.debug pppd[25482]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:33 2026 daemon.debug pppd[25482]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:33 2026 daemon.debug pppd[25482]:  [service-name] [host-uniq 8a 63 00 00]
+Sun Dec 13 20:37:53 2026 daemon.warn pppd[25482]: Timeout waiting for PADS packets
+Sun Dec 13 20:37:53 2026 daemon.err pppd[25482]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:37:53 2026 daemon.info pppd[25482]: Exit.
+Sun Dec 13 20:37:53 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:37:53 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:37:53 2026 daemon.info pppd[27824]: Plugin pppoe.so loaded.
+Sun Dec 13 20:37:53 2026 daemon.info pppd[27824]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:37:54 2026 daemon.notice pppd[27824]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]:  [service-name] [host-uniq b0 6c 00 00]
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]:  [service-name] [host-uniq b0 6c 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:54 2026 daemon.debug pppd[27824]:  [service-name] [host-uniq b0 6c 00 00]
+Sun Dec 13 20:37:59 2026 daemon.debug pppd[27824]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:37:59 2026 daemon.debug pppd[27824]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:37:59 2026 daemon.debug pppd[27824]:  [service-name] [host-uniq b0 6c 00 00]
+Sun Dec 13 20:38:09 2026 daemon.debug pppd[27824]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:38:09 2026 daemon.debug pppd[27824]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:38:09 2026 daemon.debug pppd[27824]:  [service-name] [host-uniq b0 6c 00 00]
+Sun Dec 13 20:38:29 2026 daemon.warn pppd[27824]: Timeout waiting for PADS packets
+Sun Dec 13 20:38:29 2026 daemon.err pppd[27824]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:38:29 2026 daemon.info pppd[27824]: Exit.
+Sun Dec 13 20:38:29 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:38:29 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:38:29 2026 daemon.info pppd[30610]: Plugin pppoe.so loaded.
+Sun Dec 13 20:38:29 2026 daemon.info pppd[30610]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:38:29 2026 daemon.notice pppd[30610]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]:  [service-name] [host-uniq 92 77 00 00]
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]:  [service-name] [host-uniq 92 77 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:38:29 2026 daemon.debug pppd[30610]:  [service-name] [host-uniq 92 77 00 00]
+Sun Dec 13 20:38:34 2026 daemon.debug pppd[30610]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:38:34 2026 daemon.debug pppd[30610]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:38:34 2026 daemon.debug pppd[30610]:  [service-name] [host-uniq 92 77 00 00]
+Sun Dec 13 20:38:40 2026 daemon.debug pppd[30610]: Recv PPPOE Discovery V1T1 PADT session 0x91e length 0
+Sun Dec 13 20:38:40 2026 daemon.debug pppd[30610]:  dst 02:00:00:00:03:d9  src 02:00:00:00:00:59
+Sun Dec 13 20:38:40 2026 daemon.debug pppd[30610]:
+Sun Dec 13 20:38:44 2026 daemon.debug pppd[30610]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:38:44 2026 daemon.debug pppd[30610]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:38:44 2026 daemon.debug pppd[30610]:  [service-name] [host-uniq 92 77 00 00]
+Sun Dec 13 20:39:04 2026 daemon.warn pppd[30610]: Timeout waiting for PADS packets
+Sun Dec 13 20:39:04 2026 daemon.err pppd[30610]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:39:04 2026 daemon.info pppd[30610]: Exit.
+Sun Dec 13 20:39:04 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:39:04 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:39:04 2026 daemon.info pppd[2381]: Plugin pppoe.so loaded.
+Sun Dec 13 20:39:04 2026 daemon.info pppd[2381]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:39:04 2026 daemon.notice pppd[2381]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]:  [service-name] [host-uniq 4d 09 00 00]
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]:  [service-name] [host-uniq 4d 09 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:39:04 2026 daemon.debug pppd[2381]:  [service-name] [host-uniq 4d 09 00 00]
+Sun Dec 13 20:39:09 2026 daemon.debug pppd[2381]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:39:09 2026 daemon.debug pppd[2381]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:39:09 2026 daemon.debug pppd[2381]:  [service-name] [host-uniq 4d 09 00 00]
+Sun Dec 13 20:39:19 2026 daemon.debug pppd[2381]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:39:19 2026 daemon.debug pppd[2381]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:39:19 2026 daemon.debug pppd[2381]:  [service-name] [host-uniq 4d 09 00 00]
+Sun Dec 13 20:39:39 2026 daemon.warn pppd[2381]: Timeout waiting for PADS packets
+Sun Dec 13 20:39:39 2026 daemon.err pppd[2381]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:39:39 2026 daemon.info pppd[2381]: Exit.
+Sun Dec 13 20:39:40 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:39:40 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:39:40 2026 daemon.info pppd[4248]: Plugin pppoe.so loaded.
+Sun Dec 13 20:39:40 2026 daemon.info pppd[4248]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:39:40 2026 daemon.notice pppd[4248]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]:  [service-name] [host-uniq 98 10 00 00]
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]:  [service-name] [host-uniq 98 10 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:39:40 2026 daemon.debug pppd[4248]:  [service-name] [host-uniq 98 10 00 00]
+Sun Dec 13 20:39:41 2026 daemon.warn odhcpd[3638]: No default route present, setting ra_lifetime to 0!
+Sun Dec 13 20:39:45 2026 daemon.debug pppd[4248]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:39:45 2026 daemon.debug pppd[4248]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:39:45 2026 daemon.debug pppd[4248]:  [service-name] [host-uniq 98 10 00 00]
+Sun Dec 13 20:39:55 2026 daemon.debug pppd[4248]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:39:55 2026 daemon.debug pppd[4248]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:39:55 2026 daemon.debug pppd[4248]:  [service-name] [host-uniq 98 10 00 00]
+Sun Dec 13 20:39:58 2026 daemon.debug pppd[4248]: Recv PPPOE Discovery V1T1 PADT session 0xf9b5 length 0
+Sun Dec 13 20:39:58 2026 daemon.debug pppd[4248]:  dst 02:00:00:00:00:53  src 02:00:00:00:00:59
+Sun Dec 13 20:39:58 2026 daemon.debug pppd[4248]:
+Sun Dec 13 20:40:15 2026 daemon.warn pppd[4248]: Timeout waiting for PADS packets
+Sun Dec 13 20:40:15 2026 daemon.err pppd[4248]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:40:15 2026 daemon.info pppd[4248]: Exit.
+Sun Dec 13 20:40:15 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:40:15 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:40:15 2026 daemon.info pppd[4714]: Plugin pppoe.so loaded.
+Sun Dec 13 20:40:15 2026 daemon.info pppd[4714]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:40:15 2026 daemon.notice pppd[4714]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]:  [service-name] [host-uniq 6a 12 00 00]
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]:  [service-name] [host-uniq 6a 12 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:15 2026 daemon.debug pppd[4714]:  [service-name] [host-uniq 6a 12 00 00]
+Sun Dec 13 20:40:20 2026 daemon.debug pppd[4714]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:20 2026 daemon.debug pppd[4714]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:20 2026 daemon.debug pppd[4714]:  [service-name] [host-uniq 6a 12 00 00]
+Sun Dec 13 20:40:27 2026 daemon.notice hostapd: Set MLD config: [ ]
+Sun Dec 13 20:40:27 2026 daemon.notice hostapd: Reload all interfaces
+Sun Dec 13 20:40:27 2026 daemon.notice wpa_supplicant[3363]: Set MLD config: [ ]
+Sun Dec 13 20:40:27 2026 daemon.notice hostapd: Reloaded settings for phy phy0
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: Interface 'itv' is enabled
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: 8021q 'pon.30' link is up
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: Interface 'itv' has link connectivity
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: Interface 'itv' is setting up now
+Sun Dec 13 20:40:27 2026 daemon.notice hostapd: Reloaded settings for phy phy1
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: 8021q 'pon.30' link is down
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: Interface 'itv' has link connectivity loss
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: 8021q 'pon.30' link is up
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: Interface 'itv' has link connectivity
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: Interface 'itv' is now down
+Sun Dec 13 20:40:27 2026 daemon.notice netifd: Interface 'itv' is setting up now
+Sun Dec 13 20:40:27 2026 daemon.info pppd[5590]: Plugin pppoe.so loaded.
+Sun Dec 13 20:40:27 2026 daemon.info pppd[5590]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:40:27 2026 daemon.notice pppd[5590]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]:  [service-name] [host-uniq d6 15 00 00]
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[4714]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[4714]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[4714]:  [service-name] [host-uniq d6 15 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]:  [service-name] [host-uniq d6 15 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:27 2026 daemon.debug pppd[5590]:  [service-name] [host-uniq d6 15 00 00]
+Sun Dec 13 20:40:28 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 5 flow(s) (tcont=1 ctp=5 iwtp=4 mc=1 map=4 bp=10 ready=1)
+Sun Dec 13 20:40:28 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 5 flow(s), service_ready=1
+Sun Dec 13 20:40:28 2026 kern.info kernel: [20898.809581] zx279133-pon 19000000.ethernet:pon: ZTE PON: Applied 5 flow(s), primary GEM=0x408 (mc_gem=0xfffe, tx_ctrl=0x8080408, vlan_rewrite=0)
+Sun Dec 13 20:40:30 2026 daemon.debug pppd[4714]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:30 2026 daemon.debug pppd[4714]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:30 2026 daemon.debug pppd[4714]:  [service-name] [host-uniq 6a 12 00 00]
+Sun Dec 13 20:40:32 2026 daemon.debug pppd[5590]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:32 2026 daemon.debug pppd[5590]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:32 2026 daemon.debug pppd[5590]:  [service-name] [host-uniq d6 15 00 00]
+Sun Dec 13 20:40:42 2026 daemon.debug pppd[5590]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:42 2026 daemon.debug pppd[5590]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:42 2026 daemon.debug pppd[5590]:  [service-name] [host-uniq d6 15 00 00]
+Sun Dec 13 20:40:50 2026 daemon.warn pppd[4714]: Timeout waiting for PADS packets
+Sun Dec 13 20:40:50 2026 daemon.err pppd[4714]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:40:50 2026 daemon.info pppd[4714]: Exit.
+Sun Dec 13 20:40:50 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:40:50 2026 daemon.notice netifd: Interface 'wan' is setting up now
+Sun Dec 13 20:40:51 2026 daemon.info pppd[7590]: Plugin pppoe.so loaded.
+Sun Dec 13 20:40:51 2026 daemon.info pppd[7590]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:40:51 2026 daemon.notice pppd[7590]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]:  [service-name] [host-uniq a6 1d 00 00]
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]:  [service-name] [host-uniq a6 1d 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:51 2026 daemon.debug pppd[7590]:  [service-name] [host-uniq a6 1d 00 00]
+Sun Dec 13 20:40:56 2026 daemon.debug pppd[7590]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:40:56 2026 daemon.debug pppd[7590]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:40:56 2026 daemon.debug pppd[7590]:  [service-name] [host-uniq a6 1d 00 00]
+Sun Dec 13 20:41:02 2026 daemon.warn pppd[5590]: Timeout waiting for PADS packets
+Sun Dec 13 20:41:02 2026 daemon.err pppd[5590]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:41:02 2026 daemon.info pppd[5590]: Exit.
+Sun Dec 13 20:41:02 2026 daemon.notice netifd: Interface 'itv' is now down
+Sun Dec 13 20:41:02 2026 daemon.notice netifd: Interface 'itv' is setting up now
+Sun Dec 13 20:41:02 2026 daemon.info pppd[8459]: Plugin pppoe.so loaded.
+Sun Dec 13 20:41:02 2026 daemon.info pppd[8459]: PPPoE plugin from pppd 2.5.2
+Sun Dec 13 20:41:02 2026 daemon.notice pppd[8459]: pppd 2.5.2 started by root, uid 0
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]: Send PPPOE Discovery V1T1 PADI session 0x0 length 12
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]:  dst ff:ff:ff:ff:ff:ff  src 02:00:00:00:00:52
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]:  [service-name] [host-uniq 0b 21 00 00]
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[7590]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]: Recv PPPOE Discovery V1T1 PADO session 0x0 length 36
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[7590]:  dst 02:00:00:00:00:52  src 02:00:00:00:00:59
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[7590]:  [service-name] [host-uniq 0b 21 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]:  [service-name] [host-uniq 0b 21 00 00] [AC-name HNHY-ZXJ-ME60-X16-B1]
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:41:03 2026 daemon.debug pppd[8459]:  [service-name] [host-uniq 0b 21 00 00]
+Sun Dec 13 20:41:06 2026 daemon.debug pppd[7590]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:41:06 2026 daemon.debug pppd[7590]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:41:06 2026 daemon.debug pppd[7590]:  [service-name] [host-uniq a6 1d 00 00]
+Sun Dec 13 20:41:08 2026 daemon.debug pppd[8459]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:41:08 2026 daemon.debug pppd[8459]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:41:08 2026 daemon.debug pppd[8459]:  [service-name] [host-uniq 0b 21 00 00]
+Sun Dec 13 20:41:18 2026 daemon.debug pppd[8459]: Send PPPOE Discovery V1T1 PADR session 0x0 length 12
+Sun Dec 13 20:41:18 2026 daemon.debug pppd[8459]:  dst 02:00:00:00:00:59  src 02:00:00:00:00:52
+Sun Dec 13 20:41:18 2026 daemon.debug pppd[8459]:  [service-name] [host-uniq 0b 21 00 00]
+Sun Dec 13 20:41:22 2026 daemon.info zte-pond[4246]: [lifecycle] Solved 0 flow(s) (tcont=0 ctp=0 iwtp=0 mc=0 map=0 bp=0 ready=0)
+Sun Dec 13 20:41:22 2026 daemon.notice netifd: Network device 'pon' link is down
+Sun Dec 13 20:41:22 2026 daemon.notice netifd: Interface 'wan' has link connectivity loss
+Sun Dec 13 20:41:22 2026 daemon.info zte-pond[4246]: [lifecycle] Applied 0 flow(s), service_ready=0
+Sun Dec 13 20:41:22 2026 daemon.warn zte-pond[4246]: [lifecycle] Left O5 -> state O1
+Sun Dec 13 20:41:22 2026 daemon.notice netifd: 8021q 'pon.30' link is down
+Sun Dec 13 20:41:22 2026 daemon.notice netifd: Interface 'itv' has link connectivity loss
+Sun Dec 13 20:41:22 2026 daemon.err pppd[7590]: select (waitForPADS): Interrupted system call
+Sun Dec 13 20:41:22 2026 daemon.warn pppd[7590]: Timeout waiting for PADS packets
+Sun Dec 13 20:41:22 2026 daemon.err pppd[8459]: select (waitForPADS): Interrupted system call
+Sun Dec 13 20:41:22 2026 daemon.warn pppd[8459]: Timeout waiting for PADS packets
+Sun Dec 13 20:41:22 2026 daemon.err pppd[8459]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:41:22 2026 daemon.err pppd[7590]: Unable to complete PPPoE Discovery phase 2
+Sun Dec 13 20:41:22 2026 daemon.info pppd[7590]: Exit.
+Sun Dec 13 20:41:22 2026 daemon.info pppd[8459]: Exit.
+Sun Dec 13 20:41:22 2026 daemon.notice netifd: Interface 'wan' is now down
+Sun Dec 13 20:41:22 2026 daemon.notice netifd: Interface 'itv' is now down
+Sun Dec 13 20:43:04 2026 authpriv.info dropbear[9268]: Child connection from 192.0.2.142:51327
+Sun Dec 13 20:43:04 2026 authpriv.notice dropbear[9268]: Password auth succeeded for 'root' from 192.0.2.142:51327
