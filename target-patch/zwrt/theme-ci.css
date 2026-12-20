@@ -21,3 +21,22 @@
 		padding: 0 6px;
 	}
 }
+
+/* ZWRT-CI theme override: luci-app-zte-pon's Parameters page uses LuCI
+ * form.Flag (cbi-checkbox) pill switches, but zte-pon.css pins every checkbox
+ * to 15px !important. That collapses the 36x20 switch into a bare dot.
+ * Restore the theme switch geometry inside the zte-pon config page. */
+.zpon-root .cbi-checkbox > input[type="checkbox"],
+.zpon-modal .cbi-checkbox > input[type="checkbox"] {
+	width: 36px !important;
+	height: 20px !important;
+	min-width: 36px !important;
+	min-height: 20px !important;
+}
+:root[data-density="compact"] .zpon-root .cbi-checkbox > input[type="checkbox"],
+:root[data-density="compact"] .zpon-modal .cbi-checkbox > input[type="checkbox"] {
+	width: 32px !important;
+	height: 18px !important;
+	min-width: 32px !important;
+	min-height: 18px !important;
+}
