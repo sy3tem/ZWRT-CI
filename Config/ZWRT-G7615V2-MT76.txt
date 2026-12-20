@@ -49,7 +49,6 @@ CONFIG_PACKAGE_tini=n
 CONFIG_PACKAGE_libnetwork=n
 CONFIG_PACKAGE_open-box=n
 
-#--- Heroicus 首页（UI 由 zte-home-rpcd 提供；主题由 CI 统一设为 ZWRT）--------
 
 #--- 诊断用：MDIO 读写（扫 2.5G PHY 地址）---
 CONFIG_PACKAGE_mdio-tools=y
@@ -60,15 +59,10 @@ CONFIG_PACKAGE_kmod-npu-tun=y
 CONFIG_PACKAGE_kmod-tun=n
 CONFIG_PACKAGE_sing-box=y
 
-#--- Latest upstream ZWRT mesh / EasyMesh -------------------------------
-CONFIG_PACKAGE_zte-meshd=y
-CONFIG_PACKAGE_luci-app-zte-mesh=y
+#--- Upstream zmesh (zmeshd / zmesh-agent / luci-app-zmesh) is pulled in by
+#    the zte_g7615v2 board's ZTE_WIFI_MESH_PACKAGES; no legacy zte-meshd entries.
 
 #--- Downstream mini-OLT / FTTR (ZX279201, inactive without hardware) ---
 CONFIG_PACKAGE_zte-miniolt=y
 CONFIG_PACKAGE_zte-fttrd=y
 CONFIG_PACKAGE_luci-app-zte-fttr=y
-#--- Heroicus ZWRT homepage (UI shipped by zte-home-rpcd) --------------------
-CONFIG_PACKAGE_zte-home-rpcd=y
-#--- Ported Heroicus zwrt-olt Rust engine (ZX279201 Mini-OLT) ----------------
-CONFIG_PACKAGE_zwrt-olt=y
