@@ -1,0 +1,10 @@
+{
+	"luci-app-zte-home": {
+		"description": "Read ZWRT homepage telemetry",
+		"read": {
+			"ubus": {
+				"zte.pon": [ "home" ]
+			}
+		}
+	}
+}
