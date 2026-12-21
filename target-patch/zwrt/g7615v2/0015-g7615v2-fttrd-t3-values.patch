@@ -1,13 +1,11 @@
 --- a/package/zte/zte-fttrd/src/zte_fttrd.h
 +++ b/package/zte/zte-fttrd/src/zte_fttrd.h
-@@ -28,8 +28,8 @@
+@@ -28,7 +28,7 @@
  #define FTTR_BURST_GAP		0x90U
  #define FTTR_QWIN_CYCLES	4U	/* quiet windows played per discovery, 250 us each */
  /* Type 3 preamble in bytes (Extended_Burst_Length): before and after ranging */
 -#define FTTR_T3_PRERANGED	0x28U
--#define FTTR_T3_RANGED		0x20U
 +#define FTTR_T3_PRERANGED	0x77U
-+#define FTTR_T3_RANGED		0x11U
+ #define FTTR_T3_RANGED		0x20U
  /* Bits added to the calculated EqD when the receiver oversamples twice: it moves
   * bursts that would sit on the edge between two samples.
-  */
