@@ -972,6 +972,8 @@ return view.extend({
 			appsPrevTs: 0,
 			lastAppsSig: '',
 			lastPortsSig: '',
+			portRatePrev: null,
+			pingRttMs: 0,
 			ota: null,
 			otaAutoChecked: false,
 			otaBusy: false,
@@ -1606,7 +1608,7 @@ return view.extend({
 					sub: ponSub,
 					cap: ponCap,
 					speed: ponRec.speed || (ponUp ? 10000 : 0),
-					duplex: ponRec.duplex || (ponUp ? 'full' : ''),
+					duplex: (ponRec.duplex && ponRec.duplex !== 'unknown') ? ponRec.duplex : (ponUp ? 'full' : ''),
 					rx_bps: ponRec.rx_bps,
 					tx_bps: ponRec.tx_bps,
 					rx_bytes: ponRec.rx_bytes,
@@ -1673,7 +1675,7 @@ return view.extend({
 					sub: fmtPortSpeed(sp, isUp),
 					cap: cap,
 					speed: sp,
-					duplex: rec.duplex || '',
+					duplex: (rec.duplex && rec.duplex !== 'unknown') ? rec.duplex : (isUp ? 'full' : ''),
 					rx_bps: rec.rx_bps,
 					tx_bps: rec.tx_bps,
 					rx_bytes: rec.rx_bytes,
@@ -1760,6 +1762,57 @@ return view.extend({
 
 		/* ── Apply Live Telemetry from zte.pon.home ─────────────────── */
 
+		function maybeProbePing() {
+			if (state.pingProbeBusy) return;
+			var now = Date.now();
+			if (state.pingProbeLast && now - state.pingProbeLast < 8000) return;
+			state.pingProbeBusy = true;
+			state.pingProbeLast = now;
+			var url = 'https://www.baidu.com/favicon.ico?zwrt_rtt=' + now;
+			var t0 = 0;
+			var timer = setTimeout(function() { state.pingProbeBusy = false; }, 5000);
+			/* Warm the TLS connection first; a reused connection makes the
+			 * second fetch's elapsed time a small, network-RTT-like probe. */
+			fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(function() {}).then(function() {
+				t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+				return fetch(url + '&w=1', { mode: 'no-cors', cache: 'no-store' });
+			}).then(function() {
+				var dt = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+				if (dt > 0 && dt < 3000) {
+					state.pingRttMs = Math.round(dt * 10) / 10;
+					var hw = state.home && state.home.wan ? state.home.wan : null;
+					if (!hw || hw.rtt_ms == null)
+						refs.rttVal.textContent = state.pingRttMs.toFixed(1);
+				}
+			}).catch(function() {}).then(function() {
+				clearTimeout(timer);
+				state.pingProbeBusy = false;
+			});
+		}
+
+		/* fallback: compute port bps from byte deltas when the 0-bps fallback is in use */
+		function samplePortRates(d) {
+			var ports = Array.isArray(d.ports) ? d.ports : [];
+			var nowTs = (d.ts_ms != null && isFinite(Number(d.ts_ms))) ? Number(d.ts_ms) : Date.now();
+			var prev = state.portRatePrev || {};
+			var next = {};
+			for (var i = 0; i < ports.length; i++) {
+				var pp = ports[i];
+				if (!pp || !pp.name) continue;
+				var key = String(pp.name);
+				var rxb = Number(pp.rx_bytes) || 0;
+				var txb = Number(pp.tx_bytes) || 0;
+				var old = prev[key];
+				var dt = old ? (nowTs - old.ts) / 1000 : 0;
+				if (old && dt >= 0.4 && dt <= 60 && rxb >= old.rx && txb >= old.tx && !(Number(pp.rx_bps) > 0)) {
+					pp.rx_bps = Math.round((rxb - old.rx) * 8 / dt);
+					pp.tx_bps = Math.round((txb - old.tx) * 8 / dt);
+				}
+				next[key] = { rx: rxb, tx: txb, ts: nowTs };
+			}
+			state.portRatePrev = next;
+		}
+
 		function applyHomeData(d) {
 			if (!d || typeof d !== 'object' || d.ok !== true) {
 				state.homeOk = false;
@@ -1773,6 +1826,7 @@ return view.extend({
 			state.homeOk = true;
 			state.homeErr = '';
 			state.lastPollTs = Date.now();
+			samplePortRates(d);
 			applyAppsData(d.apps);
 			if (!state.otaFlashing)
 				applyOtaStatus(d.update_summary || { available: false });
@@ -1855,9 +1909,12 @@ return view.extend({
 			refs.dlTotal.title = refs.dlTotal.textContent;
 			refs.ulTotal.textContent = '累计 ' + fmtBytes(wan.tx_bytes);
 			refs.ulTotal.title = refs.ulTotal.textContent;
-			refs.rttVal.textContent = (wan.rtt_ms != null && isFinite(Number(wan.rtt_ms)) && Number(wan.rtt_ms) > 0)
-				? Number(wan.rtt_ms).toFixed(1)
-				: '--';
+			var rttShow = (wan.rtt_ms != null && isFinite(Number(wan.rtt_ms)) && Number(wan.rtt_ms) > 0)
+				? Number(wan.rtt_ms)
+				: (state.pingRttMs > 0 ? state.pingRttMs : null);
+			refs.rttVal.textContent = rttShow != null ? rttShow.toFixed(1) : '--';
+			if (rttShow == null)
+				maybeProbePing();
 
 			if (state.trafficRing.length === 0) {
 				state.trafficRing.push({ dl: rxMbps, ul: txMbps, ts: sampleTsMs != null ? sampleTsMs : Date.now() });
