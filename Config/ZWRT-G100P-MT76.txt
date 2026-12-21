@@ -1,10 +1,5 @@
-# ZWRT - ZTE ZXHN G7615V2 (ZX279133 + MT7916) - 开源 mt76 变体
-#
-# 与 ZWRT-G7615V2-WIFI（vendor mtwifi）互斥，二选一：
-#   开源路线：kmod-mt7915e + kmod-mt7916-firmware + 主线 mac80211/cfg80211
-#
-# 注意：backports-6.18.55 与 Linux 7.3 目前有独立编译兼容问题
-# （net/wireless/core.c: wireless_nlevent_flush() 签名变化），上游尚未修；
+# ZWRT - ZTE ZXEN G100P-17N3 (ZX279133 + MT7993) - 256 MiB NAND / FTTR
+# Upstream G100S/G100P-17N3 board support adapted to 256M HYF layout (compat 1.0)
 # 这版可能编不过。编过的话由 mt7915e 绑定（lspci 应看到 14c3:7906/790a）。
 
 #--- target ---
@@ -12,7 +7,7 @@ CONFIG_TARGET_zte=y
 CONFIG_TARGET_zte_zx279133=y
 CONFIG_TARGET_MULTI_PROFILE=n
 CONFIG_TARGET_PER_DEVICE_ROOTFS=n
-CONFIG_TARGET_zte_zx279133_DEVICE_zte_g100p-17n3=y
+CONFIG_TARGET_zte_zx279133_DEVICE_zte_g100p-17n3-256m=y
 CONFIG_TARGET_ROOTFS_INITRAMFS=y
 
 #--- 无线：主线 mt76 ---------------------------------------------------------

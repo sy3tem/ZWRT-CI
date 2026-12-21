@@ -1,0 +1,88 @@
+--- a/target/linux/zte/base-files/lib/upgrade/platform.sh
++++ b/target/linux/zte/base-files/lib/upgrade/platform.sh
+@@ -1148,10 +1148,22 @@
+ 	ZTE_G100_KMTD=""
+ 	ZTE_G100_UMTD=""
+ 
+-	zte_g100_check_part kernel 0x1000000 0x1c00000 || return 1
+-	ZTE_G100_KMTD="$ZTE_G100_IDX"
+-	zte_g100_check_part ubi 0x1d000000 0x2c00000 || return 1
+-	ZTE_G100_UMTD="$ZTE_G100_IDX"
++	case "$(zte_board_name)" in
++	zte,g100p-17n3-256m)
++		ZTE_G100_BOARD_DIR="sysupgrade-zte_g100p-17n3-256m"
++		zte_g100_check_part kernel 0x1000000 0x1700000 || return 1
++		ZTE_G100_KMTD="$ZTE_G100_IDX"
++		zte_g100_check_part ubi 0xd500000 0x2700000 || return 1
++		ZTE_G100_UMTD="$ZTE_G100_IDX"
++		;;
++	*)
++		ZTE_G100_BOARD_DIR="sysupgrade-zte_g100s-17n3"
++		zte_g100_check_part kernel 0x1000000 0x1c00000 || return 1
++		ZTE_G100_KMTD="$ZTE_G100_IDX"
++		zte_g100_check_part ubi 0x1d000000 0x2c00000 || return 1
++		ZTE_G100_UMTD="$ZTE_G100_IDX"
++		;;
++	esac
+ }
+ 
+ # Static checks of the image; nothing is written. Bare FIT/UBI/UBIFS images
+@@ -1180,7 +1192,7 @@
+ 		return 1
+ 	fi
+ 
+-	nand_do_platform_check "zte,g100s-17n3" "$img" || return 1
++	nand_do_platform_check "$(zte_board_name)" "$img" || return 1
+ 
+ 	ktype="$(identify_tar "$img" "$cmd" "$ZTE_G100_BOARD_DIR/kernel")"
+ 	if [ "$ktype" != "fit" ]; then
+@@ -1498,7 +1510,7 @@
+ platform_check_image() {
+ 	local k1 k ubi rfs rdata
+ 	case "$(zte_board_name)" in
+-		zte,g100s-17n3)
++		zte,g100s-17n3|zte,g100p-17n3-256m)
+ 			# 74: broken, not even -F may flash it (would brick).
+ 			zte_g100_check_image "$1" || return 74
+ 			;;
+@@ -1570,7 +1582,7 @@
+ platform_do_upgrade() {
+ 	local k1 k ubi rfs rdata
+ 	case "$(zte_board_name)" in
+-		zte,g100s-17n3)
++		zte,g100s-17n3|zte,g100p-17n3-256m)
+ 			# Returns only if the flash was not touched; reboots itself
+ 			# on success and never reboots a half-written flash.
+ 			zte_g100_do_upgrade "$1"
+--- a/target/linux/zte/zx279133/base-files/etc/board.d/02_network
++++ b/target/linux/zte/zx279133/base-files/etc/board.d/02_network
+@@ -220,6 +220,9 @@
+ zte,g100s-17n3)
+ 	ucidef_set_compat_version "2.0"
+ 	;;
++zte,g100p-17n3-256m)
++	ucidef_set_compat_version "1.0"
++	;;
+ esac
+ 
+ board_config_flush
+--- a/target/linux/zte/zx279133/base-files/lib/preinit/05_zte_ubi_overlay_prepare
++++ b/target/linux/zte/zx279133/base-files/lib/preinit/05_zte_ubi_overlay_prepare
+@@ -154,7 +154,7 @@
+ 	# without a separate initrd), skip when the kernel did not attach ubi0,
+ 	# and never fall through to the destructive dedicated-overlay path.
+ 	case "$board" in
+-	zte,g100s-17n3)
++	zte,g100s-17n3|zte,g100p-17n3-256m)
+ 		grep -qE '^rootfs / rootfs |^tmpfs / tmpfs ' /proc/mounts 2>/dev/null && return 0
+ 		if [ ! -d /sys/class/ubi/ubi0 ]; then
+ 			echo "zx279133-preinit: $board: ubi0 not attached; leaving flash untouched" > /dev/kmsg
+@@ -207,7 +207,7 @@
+ 	fi
+ 
+ 	case "$board" in
+-	zte,g100s-17n3)
++	zte,g100s-17n3|zte,g100p-17n3-256m)
+ 		echo "zx279133-preinit: $board: no rootfs volume on ubi0; refusing destructive recovery" > /dev/kmsg
+ 		zte_ubi_ensure_nodes
+ 		return 0
