@@ -142,7 +142,13 @@ esac
 # 清掉 metadata，强制 defconfig 重新生成。
 if [ -d ./tmp ]; then
 	rm -f ./tmp/.targetinfo ./tmp/.config-target.in 2>/dev/null || true
-	echo "[1] 清掉 tmp/.targetinfo（设备元数据会重新生成）"
+	# Clearing only the merged files is not enough: scan.mk caches each target's
+	# per-profile output under tmp/info.  If the injected device .mk was already
+	# on disk before we changed it (cp -a preserves mtime), that cached scan is
+	# reused and the new profile never reaches Kconfig.  Drop the scan caches so
+	# make defconfig rebuilds them from the current tree.
+	rm -rf ./tmp/info 2>/dev/null || true
+	echo "[1] 清掉 tmp/.targetinfo + tmp/info（设备元数据会重新生成）"
 fi
 
 # ---- 2) 兜底 + 校验：首启默认主题 = luci-theme-zwrt ----
