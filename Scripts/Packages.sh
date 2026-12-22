@@ -16,6 +16,16 @@ if [ "${WRT_THEME:-}" = "maofan" ]; then
 	rm -rf "$MAOFAN_SRC"
 	if git clone -q --depth=1 https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_SRC"; then
 		cp -r "$MAOFAN_SRC/packages/." "$PKG_PATH/"
+		# ZWRT-CI: ZTE PON optical/npu telemetry adapter for MaoFan
+		MAOFAN_PATCH="$GITHUB_WORKSPACE/target-patch/zwrt/maofan/zte-telemetry.patch"
+		if [ -f "$MAOFAN_PATCH" ]; then
+			if ( cd "$PKG_PATH" && patch -p1 --forward < "$MAOFAN_PATCH" ); then
+				echo "maofan ZTE PON/NPU telemetry patch applied"
+			else
+				echo "::error::maofan ZTE telemetry patch failed"
+				exit 1
+			fi
+		fi
 		echo "maofan packages injected: luci-theme-maofan luci-app-maofan maofan-data maofan-stun"
 	else
 		echo "::error::luci-theme-maofan clone failed"

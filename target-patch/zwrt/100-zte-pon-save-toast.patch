@@ -1,0 +1,63 @@
+--- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
++++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
+@@ -280,7 +280,17 @@
+ function notify(type, message) {
+ 	var t = type || 'info';
+ 	var textNode = E('p', {}, [ String(message == null ? '' : message) ]);
+-	if (t === 'info' || t === 'notice' || t === 'success')
++	if (t === 'success') {
++		/* ZWRT-CI: save/apply success must stay visible.  The old 3.5s
++		 * notification was inserted at the top of the view and vanished
++		 * while the user was still scrolled down at the Save button. */
++		var old = document.querySelectorAll('.alert-message.zpon-toast');
++		for (var i = 0; i < old.length; i++)
++			old[i].parentNode.removeChild(old[i]);
++		var msg = ui.addNotification(null, textNode, 'notice', 'zpon-toast');
++		msg.setAttribute('role', 'status');
++		msg.setAttribute('aria-live', 'polite');
++	} else if (t === 'info' || t === 'notice')
+ 		ui.addTimeLimitedNotification(null, textNode, 3500, 'notice');
+ 	else
+ 		ui.addNotification(null, textNode, t);
+--- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js
++++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js
+@@ -744,7 +744,7 @@
+ 		}).then(function() {
+ 			return api.execMgr('apply');
+ 		}).then(function() {
+-			api.notify('info', _('PON parameters saved and applied live.'));
++			api.notify('success', _('PON parameters saved and applied live.'));
+ 		}).catch(function(err) {
+ 			api.notify('error', _('Failed to apply PON parameters: %s').format(err && err.message ? err.message : String(err)));
+ 		});
+--- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
++++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
+@@ -1030,3 +1030,28 @@
+ 	margin-left: auto;
+ 	float: none !important;
+ }
++
++/* ZWRT-CI: pinned save-success toast.  api.notify('success', ...) uses LuCI's
++ * normal notice element with this extra class; it now stays at the viewport
++ * top (not scrolled out of view above #maincontent) until the user closes it. */
++#maincontent > .alert-message.zpon-toast {
++	position: fixed !important;
++	top: 14px;
++	left: 50%;
++	width: min(760px, calc(100vw - 24px));
++	transform: translateX(-50%);
++	z-index: 10000;
++	margin: 0 !important;
++	border-left: 5px solid var(--zpon-ok, #059669) !important;
++	box-shadow: 0 10px 32px rgba(15, 23, 42, .24) !important;
++}
++#maincontent > .alert-message.zpon-toast p {
++	font-weight: 600;
++}
++@media (max-width: 600px) {
++	#maincontent > .alert-message.zpon-toast {
++		top: 8px;
++		width: calc(100vw - 12px);
++		padding: 10px !important;
++	}
++}

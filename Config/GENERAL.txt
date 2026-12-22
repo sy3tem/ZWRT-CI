@@ -174,14 +174,15 @@ CONFIG_PACKAGE_coreutils-stat=y
 CONFIG_PACKAGE_jq=y
 CONFIG_PACKAGE_wget-ssl=y
 
-#--- IPTV: ZTE 自家套件（二层桥 / fw4 组播代理 / MSD Hub）---
-# 依赖 zte-iptv-msd / zte-iptv-omcproxy（自动带入）。
-CONFIG_PACKAGE_luci-app-zte-iptv=y
+#--- IPTV: rtp2httpd（旧 ImmortalWrt-CI 那套完整方案，不使用 zte-iptv）---
+CONFIG_PACKAGE_rtp2httpd=y
+CONFIG_PACKAGE_luci-app-rtp2httpd=y
+CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y
 
 #--- 安全网关 / ACL 控制面板（package/fxfall/luci-app-prism）---
 CONFIG_PACKAGE_luci-app-prism=y
 
-#--- tcpdump (full) for IPTV / IGMP troubleshooting ---
+#--- tcpdump (full) for network troubleshooting ---
 # Must be built in-tree: a later apk install mismatches the shipped libpcap ABI.
 CONFIG_PACKAGE_tcpdump=y
 

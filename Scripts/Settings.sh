@@ -124,3 +124,8 @@ zwrt-*)
 	exit 1
 	;;
 esac
+
+# ==============================================================================
+# ITV (IPTV) multicast: old ImmortalWrt-CI working rtp2httpd stack
+# ==============================================================================
+bash "$GITHUB_WORKSPACE/Scripts/Inject-ITV.sh" || { echo "::error::Inject-ITV.sh failed"; exit 1; }

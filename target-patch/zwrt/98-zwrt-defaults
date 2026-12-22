@@ -8,4 +8,10 @@ if uci -q get prism.config >/dev/null 2>&1; then
 	uci set prism.config.ui_type='yacd'
 	uci commit prism
 fi
+# Default TCP congestion control = BBR.  fw4 reads firewall.@defaults[0].tcpcca
+# on start/reload (upstream firewall4 patch 006-fw4-support-tcp-congestion-control).
+if uci -q get firewall.@defaults[0] >/dev/null 2>&1; then
+	uci -q set firewall.@defaults[0].tcpcca='bbr'
+	uci -q commit firewall
+fi
 exit 0
