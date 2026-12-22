@@ -1,22 +1,35 @@
 --- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
 +++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
-@@ -280,7 +280,21 @@
+@@ -277,10 +277,34 @@
+ 	});
+ }
+ 
++var saveToastSeq = 0;
++
  function notify(type, message) {
  	var t = type || 'info';
  	var textNode = E('p', {}, [ String(message == null ? '' : message) ]);
 -	if (t === 'info' || t === 'notice' || t === 'success')
 +	if (t === 'success') {
-+		/* ZWRT-CI: a save/apply success needs to be impossible to miss.
-+		 * The old 3.5s top-of-page notice was scrolled out of view while the
-+		 * user remained at the Save button.  Use a centered modal dialog. */
-+		var close = E('button', {
-+			'type': 'button',
-+			'class': 'btn cbi-button cbi-button-action',
-+			'click': function() { ui.hideModal(); }
-+		}, [ _('Close') ]);
-+		ui.showModal(String(message == null ? '' : message), [
-+			E('div', { 'class': 'button-row', 'style': 'justify-content:flex-end' }, [ close ])
++		/* ZWRT-CI: centered, bottom-anchored save confirmation that dismisses
++		 * itself after 3 s.  Unlike the old 3.5 s top-of-page notice it stays
++		 * visible while the user is at the Save button, and unlike a blocking
++		 * dialog it never needs a click to get out of the way. */
++		saveToastSeq += 1;
++		var seq = saveToastSeq;
++		var dlg = ui.showModal(null, [
++			E('div', { 'class': 'zpon-save-toast' }, [
++				E('span', { 'class': 'zpon-save-check', 'aria-hidden': 'true' }, [ '✓' ]),
++				E('p', { 'class': 'zpon-save-msg' }, [ String(message == null ? '' : message) ])
++			]),
++			E('div', { 'class': 'zpon-save-progress', 'aria-hidden': 'true' })
 +		], 'zpon-save-modal');
++		dlg.setAttribute('role', 'alertdialog');
++		dlg.addEventListener('click', function() { ui.hideModal(); });
++		window.setTimeout(function() {
++			if (seq === saveToastSeq && dlg.classList.contains('zpon-save-modal'))
++				ui.hideModal();
++		}, 3000);
 +		return;
 +	}
 +	if (t === 'info' || t === 'notice')
@@ -34,3 +47,59 @@
  		}).catch(function(err) {
  			api.notify('error', _('Failed to apply PON parameters: %s').format(err && err.message ? err.message : String(err)));
  		});
+--- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
++++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
+@@ -1030,3 +1030,53 @@
+ 	margin-left: auto;
+ 	float: none !important;
+ }
++
++/* ZWRT-CI: centered, auto-dismissing PON save confirmation.  The JS shows
++ * .modal.zpon-save-modal for 3 s; the bar below mirrors that countdown. */
++.modal.zpon-save-modal {
++	max-width: min(430px, calc(100vw - 28px));
++	padding: 24px 26px 18px !important;
++	border: 1px solid rgba(5, 150, 105, .28) !important;
++	border-radius: 18px !important;
++	box-shadow: 0 24px 72px rgba(15, 23, 42, .28) !important;
++	cursor: pointer;
++}
++.zpon-save-modal .zpon-save-toast {
++	display: flex;
++	align-items: center;
++	gap: 14px;
++}
++.zpon-save-modal .zpon-save-check {
++	display: inline-flex;
++	align-items: center;
++	justify-content: center;
++	flex: 0 0 42px;
++	width: 42px;
++	height: 42px;
++	border-radius: 14px;
++	background: #059669;
++	color: #fff;
++	font-size: 25px;
++	font-weight: 700;
++	line-height: 1;
++	box-shadow: 0 6px 16px rgba(5, 150, 105, .28);
++}
++.zpon-save-modal .zpon-save-msg {
++	margin: 0;
++	font-size: 16px;
++	font-weight: 650;
++	line-height: 1.45;
++	text-align: left;
++}
++.zpon-save-modal .zpon-save-progress {
++	height: 4px;
++	margin-top: 18px;
++	border-radius: 999px;
++	background: #059669;
++	transform-origin: left center;
++	animation: zpon-save-countdown 3s linear forwards;
++}
++@keyframes zpon-save-countdown {
++	from { transform: scaleX(1); }
++	to { transform: scaleX(0); }
++}
