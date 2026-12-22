@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Trim unused LuCI themes (and Vantage-only apps when ZWRT theme is used).
+"""Trim unused LuCI themes (and Vantage-only apps when ZWRT/MaoFan theme is used).
 
 Run with CWD = OpenWrt tree root (reads/writes ./.config).
 
 Selected theme is detected from .config / DEVICE_PACKAGES:
-  * luci-theme-zwrt selected -> keep ZWRT only; also drop Vantage apps/plugins
+  * luci-theme-maofan selected -> keep MaoFan only; also drop Vantage apps/plugins
     and their translations, which belong to the old Vantage dashboard.
+  * luci-theme-zwrt selected -> keep ZWRT only; also drop Vantage apps/plugins.
   * luci-theme-vantage selected -> keep Vantage only.
 If no known theme is selected, leave .config untouched so a build can never end
 up without a theme.
@@ -16,6 +17,7 @@ import sys
 
 VANTAGE_THEME = "luci-theme-vantage"
 ZWRT_THEME = "luci-theme-zwrt"
+MAOFAN_THEME = "luci-theme-maofan"
 VANTAGE_EXTRA = {
     "luci-app-vantage",
     "luci-app-vantage-traffic",
@@ -30,6 +32,8 @@ def has_pkg(text, name):
 
 
 def selected_theme(text, lines):
+    if has_pkg(text, MAOFAN_THEME):
+        return "maofan"
     if has_pkg(text, ZWRT_THEME):
         return "zwrt"
     if has_pkg(text, VANTAGE_THEME):
@@ -37,6 +41,8 @@ def selected_theme(text, lines):
     for line in lines:
         if not line.startswith("CONFIG_TARGET_DEVICE_PACKAGES_"):
             continue
+        if MAOFAN_THEME in line:
+            return "maofan"
         if ZWRT_THEME in line:
             return "zwrt"
         if VANTAGE_THEME in line:
@@ -50,10 +56,10 @@ lines = text.splitlines(keepends=True)
 
 keep = selected_theme(text, lines)
 if keep is None:
-    print("post-defconfig: neither luci-theme-zwrt nor luci-theme-vantage selected, theme trim skipped")
+    print("post-defconfig: none of luci-theme-maofan/zwrt/vantage selected, theme trim skipped")
     sys.exit(0)
 
-keep_theme = ZWRT_THEME if keep == "zwrt" else VANTAGE_THEME
+keep_theme = {"zwrt": ZWRT_THEME, "maofan": MAOFAN_THEME, "vantage": VANTAGE_THEME}[keep]
 
 # Device package tokens must keep the selected theme; drop other theme packages.
 def drop_pkg(name):
@@ -61,7 +67,7 @@ def drop_pkg(name):
         return False
     if THEME_RE.match(name):
         return True
-    if keep == "zwrt":
+    if keep in ("zwrt", "maofan"):
         if name in VANTAGE_EXTRA:
             return True
         if VANTAGE_I18N_RE.match(name):

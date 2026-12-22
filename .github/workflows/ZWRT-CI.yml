@@ -5,7 +5,7 @@
 # Source  : fxfall/ZWRT @ next
 # Config  : Config/GENERAL.txt + Config/ZWRT-<设备>.txt
 # Patch   : target-patch/zwrt/* —— 由 Scripts/Inject-ZTE.sh 注入源码树
-# Theme   : luci-theme-zwrt（全系统一）
+# Theme   : luci-theme-maofan（全系统一）
 #
 name: ZWRT-CI
 
@@ -41,7 +41,7 @@ jobs:
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       WRT_CONFIG: ${{matrix.CONFIG}}
-      WRT_THEME: zwrt
+      WRT_THEME: maofan
       WRT_NAME: ImmortalWrt
       WRT_SSID: ImmortalWrt
       WRT_WORD: '12345678'

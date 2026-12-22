@@ -482,14 +482,14 @@ jobs:
                 rc=1
               fi
             done
-            for PKG in luci-app-zte-pon luci-app-zte-sqm luci-theme-zwrt; do
+            for PKG in luci-app-zte-pon luci-app-zte-sqm luci-theme-maofan maofan-data luci-app-maofan; do
               if grep -qE "^$PKG " "$MAN"; then
                 echo "  ok    $PKG"
               else
                 echo "::warning file=$MAN::$PKG missing from the image"
               fi
             done
-            # 全系统一 ZWRT 主题：旧的 Vantage 主题/仪表盘/流量统计不应再进镜像
+            # 全系统一 MaoFan 主题：旧的 Vantage 主题/仪表盘/流量统计不应再进镜像
             for PKG in luci-theme-vantage luci-app-vantage luci-app-vantage-traffic; do
               if grep -qE "^$PKG " "$MAN"; then
                 echo "::error file=$MAN::obsolete Vantage package in image: $PKG"

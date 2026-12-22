@@ -9,33 +9,27 @@ TREE_ROOT="$GITHUB_WORKSPACE/wrt"
 
 echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 
-# ---- luci-theme-zwrt（全系统一主题）----------------------------------------
-# 自包含主题包，不依赖 luci.mk；所有 ZWRT 机型由 workflow 的 WRT_THEME=zwrt 选中。
-if [ ! -d "$PKG_PATH/luci-theme-zwrt" ]; then
-	git clone -q --depth=1 https://github.com/AA9skillz-BN/luci-theme-zwrt.git "$TREE_ROOT/.zwrt-theme-src" || \
-		echo "::warning::luci-theme-zwrt clone failed"
-	if [ -d "$TREE_ROOT/.zwrt-theme-src/luci-theme-zwrt" ]; then
-		cp -r "$TREE_ROOT/.zwrt-theme-src/luci-theme-zwrt" "$PKG_PATH/"
-		echo "luci-theme-zwrt injected (d91d0e2276)"
-	elif [ -d "$TREE_ROOT/.zwrt-theme-src" ]; then
-		cp -r "$TREE_ROOT/.zwrt-theme-src" "$PKG_PATH/luci-theme-zwrt"
-		rm -rf "$PKG_PATH/luci-theme-zwrt/.git"
-		echo "luci-theme-zwrt injected (root package layout)"
+# ---- luci-theme-maofan（全系统一主题）----------------------------------------
+# huladabang/luci-theme-maofan 的四个包：theme + dashboard + data + static stun.
+if [ "${WRT_THEME:-}" = "maofan" ]; then
+	MAOFAN_SRC="$TREE_ROOT/.maofan-theme-src"
+	rm -rf "$MAOFAN_SRC"
+	if git clone -q --depth=1 https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_SRC"; then
+		cp -r "$MAOFAN_SRC/packages/." "$PKG_PATH/"
+		echo "maofan packages injected: luci-theme-maofan luci-app-maofan maofan-data maofan-stun"
+	else
+		echo "::error::luci-theme-maofan clone failed"
+		exit 1
 	fi
-	rm -rf "$TREE_ROOT/.zwrt-theme-src"
-fi
+	rm -rf "$MAOFAN_SRC"
 
-# ---- ZWRT-CI theme CSS overrides (responsive/readable progress bars) ------
-if [ -f "$GITHUB_WORKSPACE/target-patch/zwrt/theme-ci.css" ]; then
-	THEME_CSS="$PKG_PATH/luci-theme-zwrt/htdocs/luci-static/zwrt/css/responsive.css"
-	if [ -f "$THEME_CSS" ] && ! grep -q 'ZWRT-CI theme override' "$THEME_CSS"; then
-		printf '\n/* ZWRT-CI theme override */\n' >> "$THEME_CSS"
-		cat "$GITHUB_WORKSPACE/target-patch/zwrt/theme-ci.css" >> "$THEME_CSS"
-		if (cd "$PKG_PATH/luci-theme-zwrt" && python3 scripts/build_bundle.py); then
-			echo "theme CSS override applied and bundle rebuilt"
-		else
-			echo "::warning::luci-theme-zwrt bundle rebuild failed after CSS override"
-		fi
+	# luci-app-zte-pon sets every checkbox to 15px !important; maofan's own
+	# 38x22 toggle geometry needs to win on the ZTE PON pages.
+	MAOFAN_CSS="$PKG_PATH/luci-theme-maofan/htdocs/luci-static/maofan/cascade.css"
+	if [ -f "$MAOFAN_CSS" ] && [ -f "$GITHUB_WORKSPACE/target-patch/zwrt/maofan-ci.css" ] && ! grep -q 'ZWRT-CI maofan override' "$MAOFAN_CSS"; then
+		printf '\n/* ZWRT-CI maofan override */\n' >> "$MAOFAN_CSS"
+		cat "$GITHUB_WORKSPACE/target-patch/zwrt/maofan-ci.css" >> "$MAOFAN_CSS"
+		echo "maofan ZTE-PON switch CSS override applied"
 	fi
 fi
 

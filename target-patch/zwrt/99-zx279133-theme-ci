@@ -1,19 +1,20 @@
 #!/bin/sh
-# ZWRT-CI: default theme = luci-theme-zwrt.
+# ZWRT-CI: default theme = luci-theme-maofan.
 #
 # 上游 99-zx279133-theme 把全新安装指向 Design；本文件排在它后面，
-# 只在仍是板级默认（空/Design/Bootstrap/Vantage）时切到 ZWRT，
+# 只在仍是板级默认（空/Design/Bootstrap/Vantage/旧 ZWRT）时切到 MaoFan，
 # 用户自己选过其它主题则尊重。
 marker="$(uci -q get luci.main.ci_theme)"
-[ "$marker" = "zwrt-v1" ] && exit 0
+[ "$marker" = "maofan-v1" ] && exit 0
 
-[ -d /www/luci-static/zwrt ] || exit 0
+[ -d /www/luci-static/maofan ] || exit 0
 
 current="$(uci -q get luci.main.mediaurlbase)"
 case "$current" in
-	""|/luci-static/bootstrap|/luci-static/design|/luci-static/vantage)
-		uci -q set luci.main.mediaurlbase='/luci-static/zwrt'
-		uci -q set luci.main.ci_theme='zwrt-v1'
+	""|/luci-static/bootstrap|/luci-static/design|/luci-static/vantage|/luci-static/zwrt)
+		uci -q set luci.themes.Maofan='/luci-static/maofan'
+		uci -q set luci.main.mediaurlbase='/luci-static/maofan'
+		uci -q set luci.main.ci_theme='maofan-v1'
 		;;
 	*)
 		uci -q set luci.main.ci_theme='user'

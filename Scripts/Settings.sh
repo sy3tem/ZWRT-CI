@@ -6,7 +6,7 @@
 # Receives WRT_CONFIG / WRT_TARGET via env.
 
 # ---- default theme + IP + hostname + timezone ----
-# 本仓库只维护 ZTE(ZWRT) 设备，workflow 统一 WRT_THEME=zwrt。
+# 本仓库只维护 ZTE(ZWRT) 设备，workflow 统一 WRT_THEME=maofan。
 sed -i "/attendedsysupgrade/d" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
 sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
 sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $(find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" 2>/dev/null) 2>/dev/null
@@ -40,6 +40,12 @@ echo "default root password set to 'password'!"
 echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
+if [ "${WRT_THEME:-}" = "maofan" ]; then
+	# MaoFan complete bundle: dashboard + data helpers + static STUN probe.
+	echo "CONFIG_PACKAGE_luci-app-maofan=y" >> ./.config
+	echo "CONFIG_PACKAGE_maofan-data=y" >> ./.config
+	echo "CONFIG_PACKAGE_maofan-stun=y" >> ./.config
+fi
 
 # ---- apk feed = official (snapshots) ----
 # dependency chain: IMAGEOPT -> VERSIONOPT -> VERSION_REPO (all three required,

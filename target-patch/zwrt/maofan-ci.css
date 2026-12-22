@@ -1,0 +1,11 @@
+/* ZWRT-CI maofan override: luci-app-zte-pon's Parameters page uses LuCI
+ * form.Flag (cbi-checkbox) pill switches, but zte-pon.css pins every checkbox
+ * to 15px !important. That collapses MaoFan's 38x22 switch. Restore the theme
+ * switch geometry inside the zte-pon config page. */
+.zpon-root .cbi-checkbox > input[type="checkbox"],
+.zpon-modal .cbi-checkbox > input[type="checkbox"] {
+	width: 38px !important;
+	height: 22px !important;
+	min-width: 38px !important;
+	min-height: 22px !important;
+}
