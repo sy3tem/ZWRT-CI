@@ -292,10 +292,15 @@ for f in "./target/linux/zte/image/pon-onus.mk" \
 	[ -f "$f" ] || echo "::warning::没找到 $f —— ZWRT 目录结构和上游对不上了"
 done
 
-case "$CFG_LC" in
-*g7615v2*)  DEV_PROFILE="Device/zte_g7615v2" ;;
-*)          DEV_PROFILE="" ;;
-esac
+# Read the actual device profile from the chosen Config instead of maintaining a
+# hand-written name map.  This covers zte_g7615v2 / zte_g7615av5 / zte_g100s-17n3
+# and the G100P 256M profile zte_g100p-17n3-256m from the same source of truth.
+DEV_NAME="$(sed -n 's/^CONFIG_TARGET_zte_zx279133_DEVICE_\([A-Za-z0-9_-]*\)=y$/\1/p' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null | head -n1)"
+if [ -n "$DEV_NAME" ]; then
+	DEV_PROFILE="Device/$DEV_NAME"
+else
+	DEV_PROFILE=""
+fi
 if [ -z "$DEV_PROFILE" ]; then
 	echo "::warning::不认识 $WRT_CONFIG 对应哪个 Device/<profile>，跳过 profile 自检"
 elif grep -rq "$DEV_PROFILE" ./target/linux/zte/image/ 2>/dev/null; then
