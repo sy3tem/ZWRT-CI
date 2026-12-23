@@ -127,21 +127,37 @@
  
  		// Connections KPI card (clickable to open live connections monitor)
  		var connCard = el('section', 'mf-card mf-kpi mf-kpi-clickable');
-@@ -2025,8 +2027,7 @@
+@@ -2024,9 +2026,20 @@
+ 		var natFoot = add(el('div', 'mf-nat-foot'), [natNote, natExtLink]);
  		add(natCard, [natHead, natValWrap, natFoot]);
  
++		// 光路状态: top KPI small card (first in the top row).
++		var ponValEl = el('div', 'mf-pon-val');
++		var ponCard = add(el('section', 'mf-card mf-kpi mf-kpi-pon'), [
++			add(el('div', 'mf-kpi-head'), [
++				icon('globe', 'mf-kpi-ico'),
++				el('span', 'mf-kpi-title', '光路状态')
++			]),
++			add(el('div', 'mf-kpi-val'), [ponValEl])
++		]);
++		ponCard.style.display = 'none';
++
  		var metrics = add(el('div', 'mf-metrics'), [
 -			downCard.card,
 -			upCard.card,
++			ponCard,
 +			ratesCard,
  			connCard,
  			natCard
  		]);
-@@ -2122,13 +2123,13 @@
- 		var ponRowEl = add(el('div', 'mf-row mf-row-pon'), [el('span', 'mf-row-label', '光路状态'), ponValEl]);
- 		ponRowEl.style.display = 'none';
+@@ -2118,17 +2131,13 @@
+ 			row: add(el('div', 'mf-row mf-row-ipv6'), [el('span', 'mf-row-label', 'IPv6'), ipv6ValEl]),
+ 			valEl: ipv6ValEl
+ 		};
+-		var ponValEl = el('div', 'mf-pon-val');
+-		var ponRowEl = add(el('div', 'mf-row mf-row-pon'), [el('span', 'mf-row-label', '光路状态'), ponValEl]);
+-		ponRowEl.style.display = 'none';
  		var internetRows = add(el('div', 'mf-internet-rows'), [
-+			ponRowEl,
  			wanIpRow.row,
  			pubIpRow.row,
  			gwRow.row,
@@ -153,16 +169,46 @@
  		]);
  
  		add(internetCard, [
+@@ -2446,7 +2455,7 @@
+ 			gwLatPill: gwLatPill,
+ 			dnsEl: dnsRow.valEl,
+ 			ipv6El: ipv6Row.valEl,
+-			ponRowEl: ponRowEl,
++			ponRowEl: ponCard,
+ 			ponValEl: ponValEl,
+ 			devicesCard: devicesCard,
+ 			tabOnlineBtn: tabOnlineBtn,
 --- a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css
 +++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css
-@@ -5014,3 +5014,38 @@
+@@ -5014,3 +5014,59 @@
  		justify-content: flex-end;
  	}
  }
 +
 +/* ZWRT-CI: merged upload/download speed card (the old two .mf-kpi cards). */
++.mf-metrics {
++	grid-template-columns: repeat(5, minmax(0, 1fr));
++}
 +.mf-metrics > .mf-kpi-rates {
 +	grid-column: span 2;
++}
++.mf-kpi-pon .mf-kpi-val {
++	align-items: center;
++	justify-content: flex-start;
++	min-height: 30px;
++	margin-bottom: 2px;
++}
++.mf-kpi-pon .mf-pon-val {
++	justify-content: flex-start;
++	width: 100%;
++}
++@media (max-width: 1180px) {
++	.mf-metrics {
++		grid-template-columns: repeat(2, minmax(0, 1fr));
++	}
++	.mf-metrics > .mf-kpi-pon {
++		grid-column: span 2;
++	}
 +}
 +.mf-kpi-rates {
 +	padding: 16px 18px;
