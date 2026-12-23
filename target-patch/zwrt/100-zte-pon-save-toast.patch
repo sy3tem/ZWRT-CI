@@ -1,6 +1,6 @@
 --- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
 +++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
-@@ -277,13 +277,33 @@
+@@ -277,13 +277,32 @@
  	});
  }
  
@@ -8,33 +8,33 @@
 +
  function notify(type, message) {
  	var t = type || 'info';
- 	var textNode = E('p', {}, [ String(message == null ? '' : message) ]);
+-	var textNode = E('p', {}, [ String(message == null ? '' : message) ]);
 -	if (t === 'info' || t === 'notice' || t === 'success')
 -		ui.addTimeLimitedNotification(null, textNode, 3500, 'notice');
 -	else
 -		ui.addNotification(null, textNode, t);
++	var text = String(message == null ? '' : message);
 +	if (t === 'info' || t === 'notice' || t === 'success') {
-+		/* ZWRT-CI: all PON action confirmations (save, calibrate, sync, ...)
-+		 * use a centered toast that dismisses itself after 3 seconds.  It is
-+		 * visible at any scroll position and never blocks the page. */
++		/* ZWRT-CI: fixed, truly viewport-centered toast (not LuCI's top modal).
++		 * Auto-dismisses after 3 s; all PON action confirmations use it. */
 +		saveToastSeq += 1;
 +		var seq = saveToastSeq;
-+		var dlg = ui.showModal(null, [
-+			E('div', { 'class': 'zpon-save-toast' }, [
-+				E('span', { 'class': 'zpon-save-check', 'aria-hidden': 'true' }, [ '✓' ]),
-+				E('p', { 'class': 'zpon-save-msg' }, [ String(message == null ? '' : message) ])
-+			]),
-+			E('div', { 'class': 'zpon-save-progress', 'aria-hidden': 'true' })
-+		], 'zpon-save-modal');
-+		dlg.setAttribute('role', 'alertdialog');
-+		dlg.addEventListener('click', function() { ui.hideModal(); });
++		var old = document.getElementById('zpon-save-toast');
++		if (old) old.remove();
++		var toast = E('div', { 'id': 'zpon-save-toast', 'class': 'zpon-save-toast', 'role': 'status', 'aria-live': 'polite' }, [
++			E('span', { 'class': 'zpon-save-check', 'aria-hidden': 'true' }, [ '✓' ]),
++			E('span', { 'class': 'zpon-save-msg' }, [ text ]),
++			E('span', { 'class': 'zpon-save-progress', 'aria-hidden': 'true' })
++		]);
++		document.body.appendChild(toast);
++		var dismiss = function() { if (toast.isConnected) toast.remove(); };
++		toast.addEventListener('click', dismiss);
 +		window.setTimeout(function() {
-+			if (seq === saveToastSeq && dlg.classList.contains('zpon-save-modal'))
-+				ui.hideModal();
++			if (seq === saveToastSeq) dismiss();
 +		}, 3000);
 +		return;
 +	}
-+	ui.addNotification(null, textNode, t);
++	ui.addNotification(null, E('p', {}, [ text ]), t);
  }
  
  function flagOn(v) {
@@ -51,57 +51,72 @@
  		});
 --- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
 +++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
-@@ -1030,3 +1030,53 @@
+@@ -1030,3 +1030,68 @@
  	margin-left: auto;
  	float: none !important;
  }
 +
-+/* ZWRT-CI: centered, auto-dismissing PON confirmation toast.  The JS shows
-+ * .modal.zpon-save-modal for 3 s; the bar below mirrors that countdown. */
-+.modal.zpon-save-modal {
-+	max-width: min(430px, calc(100vw - 28px));
-+	padding: 24px 26px 18px !important;
-+	border: 1px solid rgba(5, 150, 105, .28) !important;
-+	border-radius: 18px !important;
-+	box-shadow: 0 24px 72px rgba(15, 23, 42, .28) !important;
-+	cursor: pointer;
++/* ZWRT-CI: genuinely viewport-centered PON confirmation toast. */
++@keyframes zpon-save-toast-in {
++	from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.96); }
++	to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 +}
-+.zpon-save-modal .zpon-save-toast {
++@keyframes zpon-save-toast-countdown {
++	from { transform: scaleX(1); }
++	to { transform: scaleX(0); }
++}
++.zpon-save-toast {
++	position: fixed !important;
++	left: 50% !important;
++	top: 50% !important;
++	transform: translate(-50%, -50%) !important;
++	z-index: 20000 !important;
 +	display: flex;
 +	align-items: center;
 +	gap: 14px;
++	box-sizing: border-box;
++	width: max-content;
++	max-width: min(460px, calc(100vw - 32px));
++	padding: 20px 24px 22px;
++	border: 1px solid rgba(5, 150, 105, .28);
++	border-radius: 16px;
++	background: #fff;
++	color: #0f172a;
++	box-shadow: 0 24px 60px rgba(15, 23, 42, .22), 0 4px 16px rgba(15, 23, 42, .10);
++	font-family: inherit;
++	line-height: 1.45;
++	overflow: hidden;
++	cursor: pointer;
++	animation: zpon-save-toast-in .18s ease-out;
 +}
-+.zpon-save-modal .zpon-save-check {
++.zpon-save-toast .zpon-save-check {
 +	display: inline-flex;
 +	align-items: center;
 +	justify-content: center;
-+	flex: 0 0 42px;
-+	width: 42px;
-+	height: 42px;
-+	border-radius: 14px;
++	flex: 0 0 38px;
++	width: 38px;
++	height: 38px;
++	border-radius: 50%;
 +	background: #059669;
 +	color: #fff;
-+	font-size: 25px;
++	font-size: 24px;
 +	font-weight: 700;
 +	line-height: 1;
-+	box-shadow: 0 6px 16px rgba(5, 150, 105, .28);
++	box-shadow: 0 6px 14px rgba(5, 150, 105, .26);
 +}
-+.zpon-save-modal .zpon-save-msg {
-+	margin: 0;
-+	font-size: 16px;
-+	font-weight: 650;
-+	line-height: 1.45;
++.zpon-save-toast .zpon-save-msg {
++	font-size: 15px;
++	font-weight: 600;
 +	text-align: left;
 +}
-+.zpon-save-modal .zpon-save-progress {
-+	height: 4px;
-+	margin-top: 18px;
-+	border-radius: 999px;
++.zpon-save-toast .zpon-save-progress {
++	position: absolute;
++	left: 0;
++	right: 0;
++	bottom: 0;
++	height: 3px;
 +	background: #059669;
 +	transform-origin: left center;
-+	animation: zpon-save-countdown 3s linear forwards;
-+}
-+@keyframes zpon-save-countdown {
-+	from { transform: scaleX(1); }
-+	to { transform: scaleX(0); }
++	animation: zpon-save-toast-countdown 3s linear forwards;
++	opacity: .9;
 +}
