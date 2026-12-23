@@ -92,7 +92,7 @@ Subject: [PATCH] mtd: spi-nand: scope read-only HYF2GQ4UTACAE to the 256 MiB G10
 +};
 --- a/drivers/mtd/nand/spi/core.c
 +++ b/drivers/mtd/nand/spi/core.c
-@@ -1147,6 +1147,24 @@
+@@ -1147,6 +1147,26 @@
  	if (ret)
  		return true;
  
@@ -104,6 +104,8 @@ Subject: [PATCH] mtd: spi-nand: scope read-only HYF2GQ4UTACAE to the 256 MiB G10
 +		unsigned int i;
 +
 +		req.ooblen = 1;
++		/* HYF2GQ4UTACAE has SPINAND_NO_RAW_ACCESS: read BBM via ECC OOB. */
++		req.mode = MTD_OPS_PLACE_OOB;
 +		for (i = 0; i < ARRAY_SIZE(pages); i++) {
 +			req.pos.page = pages[i];
 +			marker[0] = 0;
