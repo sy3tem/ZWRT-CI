@@ -201,3 +201,9 @@ CONFIG_PACKAGE_ucode-mod-math=y
 # 显式保留，避免 DNS 能力（DNS-over-TLS / nftset / ipset 查询）静默退化。
 # kconfig 会自动处理 dnsmasq <-> dnsmasq-full 的互斥。
 CONFIG_PACKAGE_dnsmasq-full=y
+
+#--- ZMesh / Mesh Network (restore Mesh menu; upstream board only pulls prplmesh) ---
+CONFIG_PACKAGE_luci-app-zmesh=y
+CONFIG_PACKAGE_zmeshd=y
+CONFIG_PACKAGE_zmeshd-ir=y
+CONFIG_PACKAGE_zmesh-ctl=y

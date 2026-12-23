@@ -1,6 +1,6 @@
 --- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
 +++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
-@@ -277,13 +277,32 @@
+@@ -277,13 +277,31 @@
  	});
  }
  
@@ -23,8 +23,7 @@
 +		if (old) old.remove();
 +		var toast = E('div', { 'id': 'zpon-save-toast', 'class': 'zpon-save-toast', 'role': 'status', 'aria-live': 'polite' }, [
 +			E('span', { 'class': 'zpon-save-check', 'aria-hidden': 'true' }, [ '✓' ]),
-+			E('span', { 'class': 'zpon-save-msg' }, [ text ]),
-+			E('span', { 'class': 'zpon-save-progress', 'aria-hidden': 'true' })
++			E('span', { 'class': 'zpon-save-msg' }, [ text ])
 +		]);
 +		document.body.appendChild(toast);
 +		var dismiss = function() { if (toast.isConnected) toast.remove(); };
@@ -51,7 +50,7 @@
  		});
 --- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
 +++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
-@@ -1030,3 +1030,68 @@
+@@ -1030,3 +1030,53 @@
  	margin-left: auto;
  	float: none !important;
  }
@@ -60,10 +59,6 @@
 +@keyframes zpon-save-toast-in {
 +	from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.96); }
 +	to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-+}
-+@keyframes zpon-save-toast-countdown {
-+	from { transform: scaleX(1); }
-+	to { transform: scaleX(0); }
 +}
 +.zpon-save-toast {
 +	position: fixed !important;
@@ -108,15 +103,4 @@
 +	font-size: 15px;
 +	font-weight: 600;
 +	text-align: left;
-+}
-+.zpon-save-toast .zpon-save-progress {
-+	position: absolute;
-+	left: 0;
-+	right: 0;
-+	bottom: 0;
-+	height: 3px;
-+	background: #059669;
-+	transform-origin: left center;
-+	animation: zpon-save-toast-countdown 3s linear forwards;
-+	opacity: .9;
 +}

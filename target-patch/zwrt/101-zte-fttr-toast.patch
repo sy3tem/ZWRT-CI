@@ -1,0 +1,140 @@
+--- a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js
++++ b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js
+@@ -3,6 +3,25 @@
+ 'require dom';
+ 'require ui';
+ 'require zte-fttr.api as api';
++
++/* ZWRT-CI: PON-style centered success toast (no progress bar). */
++var zwrtToastSeq = 0;
++function zwrtNotify(message) {
++	var text = Array.isArray(message) ? message.join('') : String(message == null ? '' : message);
++	zwrtToastSeq += 1;
++	var seq = zwrtToastSeq;
++	var old = document.getElementById('zpon-save-toast');
++	if (old) old.remove();
++	var toast = E('div', { 'id': 'zpon-save-toast', 'class': 'zpon-save-toast', 'role': 'status', 'aria-live': 'polite' }, [
++		E('span', { 'class': 'zpon-save-check', 'aria-hidden': 'true' }, [ '✓' ]),
++		E('span', { 'class': 'zpon-save-msg' }, [ text ])
++	]);
++	document.body.appendChild(toast);
++	toast.addEventListener('click', function() { if (toast.isConnected) toast.remove(); });
++	window.setTimeout(function() {
++		if (seq === zwrtToastSeq && toast.isConnected) toast.remove();
++	}, 3000);
++}
+ 
+ return view.extend({
+ 	load: function() {
+@@ -257,7 +276,7 @@
+ 							if (res && res.ok === false)
+ 								ui.addTimeLimitedNotification(null, E('p', {}, res.error || '重新认证失败'), 4500, 'danger');
+ 							else
+-								ui.addTimeLimitedNotification(null, E('p', {}, '已重新发起 LOID 认证'), 3000, 'notice');
++								zwrtNotify('已重新发起 LOID 认证');
+ 							self.reloadView(container);
+ 						});
+ 					}
+@@ -268,7 +287,7 @@
+ 						api.confirmModal('移除白名单记录', '确认移除从光猫 [' + (o.display_name || o.alias || o.sn) + '] 的登记与白名单记录？', '确认移除', function() {
+ 							return api.deleteOnu({ sn: o.sn }).then(function(res) {
+ 								if (!res || res.ok !== false) {
+-									ui.addTimeLimitedNotification(null, E('p', {}, '已移除白名单记录'), 3000, 'notice');
++									zwrtNotify('已移除白名单记录');
+ 									self.reloadView(container);
+ 								}
+ 								return res;
+@@ -330,8 +349,8 @@
+ 									if (res && res.ok === false)
+ 										ui.addTimeLimitedNotification(null, E('p', {}, [res.error || '配置保存失败']), 4500, 'danger');
+ 									else {
+-										ui.addTimeLimitedNotification(null, E('p', {}, [(res && res.restarted) ?
+-											'设置已更改，FTTR 服务正在重启，从光猫会重新注册' : 'FTTR 全局业务配置已保存']), 3000, 'notice');
++										zwrtNotify([(res && res.restarted) ?
++											'设置已更改，FTTR 服务正在重启，从光猫会重新注册' : 'FTTR 全局业务配置已保存']);
+ 										/* zte-fttrd reloads in the background; show the path it ends up with */
+ 										window.setTimeout(function() { self.reloadView(container); }, 3000);
+ 									}
+@@ -391,7 +410,7 @@
+ 									if (res && res.ok === false)
+ 										ui.addTimeLimitedNotification(null, E('p', {}, res.error || 'LOID 认证设置保存失败'), 4500, 'danger');
+ 									else {
+-										ui.addTimeLimitedNotification(null, E('p', {}, 'LOID 认证设置已生效'), 3000, 'notice');
++										zwrtNotify('LOID 认证设置已生效');
+ 										self.reloadView(container);
+ 									}
+ 								}).catch(function(err) {
+@@ -445,7 +464,7 @@
+ 									if (res && res.ok === false)
+ 										ui.addTimeLimitedNotification(null, E('p', {}, [ res.error || '管理 VLAN 设置保存失败' ]), 4500, 'danger');
+ 									else {
+-										ui.addTimeLimitedNotification(null, E('p', {}, '管理 VLAN 设置已保存'), 3000, 'notice');
++										zwrtNotify('管理 VLAN 设置已保存');
+ 										self.reloadView(container);
+ 									}
+ 								}).catch(function(err) {
+@@ -493,7 +512,7 @@
+ 								} else {
+ 									newSn.value = '';
+ 									newAlias.value = '';
+-									ui.addTimeLimitedNotification(null, E('p', {}, ['已添加白名单节点']), 3000, 'notice');
++									zwrtNotify(['已添加白名单节点']);
+ 									self.reloadView(container);
+ 								}
+ 							}).catch(function(err) {
+--- a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css
++++ b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css
+@@ -147,3 +147,53 @@
+ 	margin: 0 !important;
+ 	accent-color: var(--zfttr-accent);
+ }
++
++/* ZWRT-CI: genuinely viewport-centered PON confirmation toast. */
++@keyframes zpon-save-toast-in {
++	from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.96); }
++	to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
++}
++.zpon-save-toast {
++	position: fixed !important;
++	left: 50% !important;
++	top: 50% !important;
++	transform: translate(-50%, -50%) !important;
++	z-index: 20000 !important;
++	display: flex;
++	align-items: center;
++	gap: 14px;
++	box-sizing: border-box;
++	width: max-content;
++	max-width: min(460px, calc(100vw - 32px));
++	padding: 20px 24px 22px;
++	border: 1px solid rgba(5, 150, 105, .28);
++	border-radius: 16px;
++	background: #fff;
++	color: #0f172a;
++	box-shadow: 0 24px 60px rgba(15, 23, 42, .22), 0 4px 16px rgba(15, 23, 42, .10);
++	font-family: inherit;
++	line-height: 1.45;
++	overflow: hidden;
++	cursor: pointer;
++	animation: zpon-save-toast-in .18s ease-out;
++}
++.zpon-save-toast .zpon-save-check {
++	display: inline-flex;
++	align-items: center;
++	justify-content: center;
++	flex: 0 0 38px;
++	width: 38px;
++	height: 38px;
++	border-radius: 50%;
++	background: #059669;
++	color: #fff;
++	font-size: 24px;
++	font-weight: 700;
++	line-height: 1;
++	box-shadow: 0 6px 14px rgba(5, 150, 105, .26);
++}
++.zpon-save-toast .zpon-save-msg {
++	font-size: 15px;
++	font-weight: 600;
++	text-align: left;
++}
