@@ -104,3 +104,93 @@
  	else if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
  		offload = { enabled: false, mode: 'off', label: '未开启加速' };
  	else if (fw_hw || mtk_hnat_on || ta_fp == 'hw' || ta_other_hnat || ta_fp == 'flow_offloading_hw' || (ta_fp == 'flow_offloading' && ta_fo_hw))
+--- a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
++++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
+@@ -1953,9 +1953,9 @@
+ 		var errorEl = el('div', 'mf-notice warn', '');
+ 		errorEl.style.display = 'none';
+ 
+-		// 4 KPI metric cards
++		// 4 KPI cards: download/upload share one card (merged below)
+ 		function makeRateCard(title, iconName, colorCls, noteText) {
+-			var c = el('section', 'mf-card mf-kpi');
++			var c = el('section', 'mf-rate-item');
+ 			var head = add(el('div', 'mf-kpi-head'), [
+ 				icon(iconName, 'mf-kpi-ico ' + colorCls),
+ 				el('span', 'mf-kpi-title', title)
+@@ -1970,6 +1970,8 @@
+ 
+ 		var downCard = makeRateCard('下载速率', 'down', 'mf-down', 'WAN 实际接收速率');
+ 		var upCard = makeRateCard('上传速率', 'up', 'mf-up', 'WAN 实际发送速率');
++		var ratesCard = el('section', 'mf-card mf-kpi mf-kpi-rates');
++		add(ratesCard, [ add(el('div', 'mf-rate-pair'), [downCard.card, upCard.card]) ]);
+ 
+ 		// Connections KPI card (clickable to open live connections monitor)
+ 		var connCard = el('section', 'mf-card mf-kpi mf-kpi-clickable');
+@@ -2025,8 +2027,7 @@
+ 		add(natCard, [natHead, natValWrap, natFoot]);
+ 
+ 		var metrics = add(el('div', 'mf-metrics'), [
+-			downCard.card,
+-			upCard.card,
++			ratesCard,
+ 			connCard,
+ 			natCard
+ 		]);
+@@ -2122,13 +2123,13 @@
+ 		var ponRowEl = add(el('div', 'mf-row mf-row-pon'), [el('span', 'mf-row-label', '光路状态'), ponValEl]);
+ 		ponRowEl.style.display = 'none';
+ 		var internetRows = add(el('div', 'mf-internet-rows'), [
++			ponRowEl,
+ 			wanIpRow.row,
+ 			pubIpRow.row,
+ 			gwRow.row,
+ 			gwLatRow,
+ 			dnsRow.row,
+-			ipv6Row.row,
+-			ponRowEl
++			ipv6Row.row
+ 		]);
+ 
+ 		add(internetCard, [
+--- a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css
++++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css
+@@ -5014,3 +5014,38 @@
+ 		justify-content: flex-end;
+ 	}
+ }
++
++/* ZWRT-CI: merged upload/download speed card (the old two .mf-kpi cards). */
++.mf-metrics > .mf-kpi-rates {
++	grid-column: span 2;
++}
++.mf-kpi-rates {
++	padding: 16px 18px;
++}
++.mf-rate-pair {
++	display: grid;
++	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++	column-gap: 18px;
++	height: 100%;
++}
++.mf-rate-item {
++	display: flex;
++	flex-direction: column;
++	justify-content: space-between;
++	min-width: 0;
++}
++.mf-rate-item + .mf-rate-item {
++	border-left: 1px solid var(--mf-border);
++	padding-left: 18px;
++}
++@media (max-width: 520px) {
++	.mf-kpi-rates {
++		padding: 13px 14px;
++	}
++	.mf-rate-pair {
++		column-gap: 12px;
++	}
++	.mf-rate-item + .mf-rate-item {
++		padding-left: 12px;
++	}
++}

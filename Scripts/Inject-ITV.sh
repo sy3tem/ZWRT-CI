@@ -49,30 +49,14 @@ cp -f "$PATCH_DIR/97-itv-multicast.hotplug" "$HDIR/97-itv-multicast"
 chmod +x "$HDIR/97-itv-multicast"
 echo "[3] hotplug.d/iface/97-itv-multicast installed"
 
-# ---- 4) rtp2httpd: turn the service on (upstream conffile ships enabled=0) ----
-# 上游 rtp2httpd.config 默认 `option enabled '0'`，包编进去了但守护进程不监听，
-# 用户会以为“装了没用”。这里首启打开；端口沿用 conffile 里的 0.0.0.0:5140。
-# 组播上游接口不写死：由 97-itv-multicast hotplug 在 itv 接口 up 时按实际设备
-# 名写入 upstream_interface_multicast（VLAN / PPPoE / DHCP 设备名都不同）。
-# 没编 rtp2httpd 的平台没有这个 conffile，脚本空转。
-cat > "$UDIR/98-rtp2httpd-enable" <<'EOS'
-#!/bin/sh
-[ -f /etc/config/rtp2httpd ] || exit 0
-if uci -q get rtp2httpd.@instance[0] >/dev/null 2>&1; then
-	uci -q set rtp2httpd.@instance[0].enabled='1'
-	uci -q commit rtp2httpd
-fi
-exit 0
-EOS
-chmod +x "$UDIR/98-rtp2httpd-enable"
-echo "[4] uci-defaults 98-rtp2httpd-enable installed"
-
-# ---- 5) PON: 首启 IPTV 二层桥（pon0.30 -> br-iptv，旧 97-pon-net）----
-case "${WRT_CONFIG,,}" in
-pon-*|zwrt-*)
-	install -D -m 755 "$PATCH_DIR/97-pon-net" "$UDIR/97-pon-net"
-	echo "[5] uci-defaults 97-pon-net installed (pon0.30 -> br-iptv)"
-	;;
-esac
+# ---- 4) keep rtp2httpd installed but NOT enabled by default ----------------
+# The upstream package conffile already ships enabled=0.  Do not install a
+# uci-defaults that turns the daemon on for every first boot.
+#
+# ---- 5) do NOT auto-create pon.30 / br-iptv on first boot -----------------
+# The old 97-pon-net script created VLAN30 + br-iptv unconditionally (and moved
+# lan4).  That surprised users who do not use IPTV, so it is intentionally not
+# installed now.  The old script remains in target-patch/itv/ as a reference for
+# explicit manual IPTV setup only.
 
 echo "===== Inject ITV done ====="

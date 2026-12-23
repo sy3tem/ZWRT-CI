@@ -1,6 +1,6 @@
 --- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
 +++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
-@@ -277,10 +277,34 @@
+@@ -277,13 +277,33 @@
  	});
  }
  
@@ -10,11 +10,13 @@
  	var t = type || 'info';
  	var textNode = E('p', {}, [ String(message == null ? '' : message) ]);
 -	if (t === 'info' || t === 'notice' || t === 'success')
-+	if (t === 'success') {
-+		/* ZWRT-CI: centered, bottom-anchored save confirmation that dismisses
-+		 * itself after 3 s.  Unlike the old 3.5 s top-of-page notice it stays
-+		 * visible while the user is at the Save button, and unlike a blocking
-+		 * dialog it never needs a click to get out of the way. */
+-		ui.addTimeLimitedNotification(null, textNode, 3500, 'notice');
+-	else
+-		ui.addNotification(null, textNode, t);
++	if (t === 'info' || t === 'notice' || t === 'success') {
++		/* ZWRT-CI: all PON action confirmations (save, calibrate, sync, ...)
++		 * use a centered toast that dismisses itself after 3 seconds.  It is
++		 * visible at any scroll position and never blocks the page. */
 +		saveToastSeq += 1;
 +		var seq = saveToastSeq;
 +		var dlg = ui.showModal(null, [
@@ -32,10 +34,10 @@
 +		}, 3000);
 +		return;
 +	}
-+	if (t === 'info' || t === 'notice')
- 		ui.addTimeLimitedNotification(null, textNode, 3500, 'notice');
- 	else
- 		ui.addNotification(null, textNode, t);
++	ui.addNotification(null, textNode, t);
+ }
+ 
+ function flagOn(v) {
 --- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js
 +++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js
 @@ -744,7 +744,7 @@
@@ -54,7 +56,7 @@
  	float: none !important;
  }
 +
-+/* ZWRT-CI: centered, auto-dismissing PON save confirmation.  The JS shows
++/* ZWRT-CI: centered, auto-dismissing PON confirmation toast.  The JS shows
 + * .modal.zpon-save-modal for 3 s; the bar below mirrors that countdown. */
 +.modal.zpon-save-modal {
 +	max-width: min(430px, calc(100vw - 28px));
