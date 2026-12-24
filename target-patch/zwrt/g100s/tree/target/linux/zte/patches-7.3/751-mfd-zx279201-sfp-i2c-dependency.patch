@@ -1,0 +1,15 @@
+Subject: [PATCH] mfd: zx279201: depend on I2C after adding SFP mux support
+
+The rebased SFP combo support uses i2c_transfer() from zx279201.c.
+
+--- a/drivers/mfd/Kconfig
++++ b/drivers/mfd/Kconfig
+@@ -2584,7 +2584,7 @@ endmenu
+ 
+ config MFD_ZX279201
+ 	tristate "ZTE ZX279201 companion switch management"
+-	depends on SPI && OF_MDIO && GPIOLIB
++	depends on SPI && OF_MDIO && GPIOLIB && I2C
+ 	select REGMAP
+ 	help
+ 	  SPI register management, 10GBASE-R/2500BASE-X SerDes/PCS setup,

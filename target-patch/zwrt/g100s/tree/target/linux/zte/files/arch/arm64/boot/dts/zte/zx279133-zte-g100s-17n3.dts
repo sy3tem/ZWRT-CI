@@ -381,6 +381,19 @@
 		spi-cpha;
 		zte,split-write;
 		zte,frame-gap-us = <12>;
+		/*
+		 * 2.5G SFP/RJ45 Combo: SGM7300AN SEL is PCA9535 @ 0x22 port 1
+		 * (register 0x03): G100S bit 2, G100P (vid=10) bit 1.  The driver
+		 * picks the bit from the live vid / G100P model name.  P1_1 is
+		 * also G100S SERDES_EN and is cleared before switching.  Only
+		 * output port 1 is touched; pca9535_1 stays disabled so port 0
+		 * (register 0x02, Wi-Fi power rails) is never written.
+		 */
+		zte,sfp-mux-i2c = <&i2c_pca9535>;
+		zte,sfp-mux-addr = <0x22>;
+		zte,sfp-mux-reg = <0x03>;
+		zte,sfp-mux-bit = <2>;
+		zte,sfp-mux-bit-g100p = <1>;
 		zte,miniolt-enable;
 		phy-handle = <&rtl8221b>;
 		gpio-controller;
