@@ -18,7 +18,16 @@ Default mode stays eth (zero I2C writes at boot).
  #include <linux/limits.h>
  #include <linux/mdio.h>
  #include <linux/miscdevice.h>
-@@ -100,6 +102,17 @@
+@@ -26,6 +28,8 @@
+ 
+ #define ZX201_GPIO_OUT_REG		0x000038
+ #define ZX201_GPIO_IN_REG		0x00003c
++/* ZX279201 SPI GPIO input pin 2: SFP cage present, active low. */
++#define ZX201_GPIO_PON_ABS_SFP		2
+ #define ZX201_ID_REG 0x4c
+ #define ZX201_ID 0x201d
+ #define ZX201_MINIOLT_TX_DIS_REG	0x004400
+@@ -100,6 +104,17 @@
  #define ZX201_RJ45_PLL_STATUS	0x0800cc
  #define ZX201_RJ45_PLL_LOCK	GENMASK(2, 0)
  #define ZX201_RJ45_PLL_LOCK_SGMII BIT(1)
@@ -36,7 +45,7 @@ Default mode stays eth (zero I2C writes at boot).
  
  #define RTL8221B_LINK_STATUS	0xa402
  #define RTL8221B_LINK_UP		BIT(2)
-@@ -122,6 +135,15 @@
+@@ -122,6 +137,15 @@
  module_param(miniolt_compat, int, 0444);
  MODULE_PARM_DESC(miniolt_compat,
  		 "Expose companion mini-OLT SPI ioctl ABI (-1=DT, 0=off, 1=on)");
@@ -52,7 +61,7 @@ Default mode stays eth (zero I2C writes at boot).
  
  #define ZX201_IOC_READ	0x35
  #define ZX201_IOC_WRITE	0x36
-@@ -598,6 +620,23 @@
+@@ -598,6 +622,23 @@
  	0x00000000,
  };
  
@@ -76,7 +85,7 @@ Default mode stays eth (zero I2C writes at boot).
  /*
   * XMAC3 0x080000 1G SGMII / 1000BASE-X 051-SerDes profile (mode 7), recovered
   * from OEM plat_132.ko:uni_serdes_mode_set_051 @ 0x13c7c for non-rate-matching
-@@ -611,7 +650,7 @@
+@@ -611,7 +652,7 @@
  	0x04a85100, 0x00000000, 0x01040b2a, 0x62002200,
  	0x00000001, 0x00000100, 0x00000080, 0x00000000,
  	0x200554a8, 0x3de49092, 0x01000000, 0xc0003700,
@@ -85,7 +94,7 @@ Default mode stays eth (zero I2C writes at boot).
  	0x10371037, 0x01000200, 0x00020001, 0x10000000,
  	0x00002000, 0x00000000, 0x000000ff, 0x33333300,
  	0x33333333, 0x00333333, 0x20000818, 0x0000201c,
-@@ -655,30 +694,27 @@
+@@ -655,30 +696,27 @@
  	return regmap_write(map, ctrl, control & ~MDIO_CTRL1_LPOWER);
  }
  
@@ -130,7 +139,7 @@ Default mode stays eth (zero I2C writes at boot).
  	return 0;
  }
  
-@@ -938,10 +974,12 @@
+@@ -938,10 +976,12 @@
  				     bool verify_link)
  {
  	const bool is_2500x = (iface == PHY_INTERFACE_MODE_2500BASEX);
@@ -147,7 +156,7 @@ Default mode stays eth (zero I2C writes at boot).
  	unsigned int i, val = 0, mac_speed;
  	int ret;
  
-@@ -1000,30 +1038,160 @@
+@@ -1000,30 +1040,160 @@
  	/* OEM xmac_sgmii_conf() @ 0x13838 delays 2 ms after uni_serdes_init(3). */
  	usleep_range(2000, 2500);
  
@@ -315,7 +324,7 @@ Default mode stays eth (zero I2C writes at boot).
  		if (ret)
  			return ret;
  	} else {
-@@ -1053,10 +1221,28 @@
+@@ -1053,10 +1223,28 @@
  		ret = regmap_write(map, ZX201_RJ45_MII_CTRL, pre_bmcr);
  		if (ret)
  			return ret;
@@ -345,7 +354,7 @@ Default mode stays eth (zero I2C writes at boot).
  		if (iface == PHY_INTERFACE_MODE_SGMII) {
  			ret = zx201_apply_rj45_sgmii_vend2(map, speed, duplex,
  							   sgmii_an);
-@@ -1540,93 +1726,6 @@
+@@ -1540,93 +1728,6 @@
  	return ret;
  }
  
@@ -439,7 +448,7 @@ Default mode stays eth (zero I2C writes at boot).
  struct zx201_bus {
  	struct spi_device *spi;
  	struct regmap *regmap;
-@@ -1641,6 +1740,750 @@
+@@ -1641,6 +1742,750 @@
  	atomic_t rj45_link_dropped;
  	u32 frame_gap_us;
  	bool split_write;
@@ -1190,7 +1199,7 @@ Default mode stays eth (zero I2C writes at boot).
  };
  
  /* The address and read data phases require separate chip-select cycles. */
-@@ -1874,7 +2717,7 @@
+@@ -1874,7 +2719,7 @@
  	int speed, duplex, target_speed, target_duplex, ret;
  	bool link, sgmii_an, changed, dropped;
  
@@ -1199,7 +1208,7 @@ Default mode stays eth (zero I2C writes at boot).
  		return;
  
  	phydev = of_phy_find_device(bus->rj45_phy_np);
-@@ -1919,6 +2762,10 @@
+@@ -1919,6 +2764,10 @@
  	}
  
  	mutex_lock(&bus->rj45_lock);
@@ -1210,7 +1219,7 @@ Default mode stays eth (zero I2C writes at boot).
  	changed = (target_iface != bus->rj45_cur_iface ||
  		   target_speed != bus->rj45_cur_speed ||
  		   target_duplex != bus->rj45_cur_duplex ||
-@@ -2008,12 +2855,34 @@
+@@ -2008,12 +2857,34 @@
  	bus->rj45_phy_np = NULL;
  }
  
@@ -1245,7 +1254,7 @@ Default mode stays eth (zero I2C writes at boot).
  	u32 assert_us = 20000, settle_us = 50000;
  	unsigned int id;
  	bool dt_miniolt, miniolt_only, en_serdes, en_compat;
-@@ -2025,6 +2894,7 @@
+@@ -2025,6 +2896,7 @@
  	bus->spi = spi;
  	mutex_init(&bus->rj45_lock);
  	INIT_WORK(&bus->rj45_sync_work, zx201_rj45_sync_work_fn);
@@ -1253,7 +1262,7 @@ Default mode stays eth (zero I2C writes at boot).
  	bus->split_write = of_property_read_bool(spi->dev.of_node, "zte,split-write");
  	of_property_read_u32(spi->dev.of_node, "zte,frame-gap-us", &bus->frame_gap_us);
  	if (bus->frame_gap_us > 1000)
-@@ -2165,9 +3035,78 @@
+@@ -2165,9 +3037,78 @@
  		else
  			dev_info(&spi->dev, "mini-OLT GPON SerDes PLL locked\n");
  	}
