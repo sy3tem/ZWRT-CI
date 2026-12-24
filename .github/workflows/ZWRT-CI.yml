@@ -43,7 +43,7 @@ jobs:
       WRT_CONFIG: ${{matrix.CONFIG}}
       WRT_THEME: maofan
       WRT_NAME: ImmortalWrt
-      WRT_SSID: ImmortalWrt
+      WRT_SSID: ZWRT
       WRT_WORD: '12345678'
       WRT_IP: 192.168.5.1
       WRT_PW: password
