@@ -503,6 +503,15 @@
  						E('p', {}, '重启期间网络会暂时断开，确定继续吗？'),
  						E('div', { 'class': 'right' }, [
  							E('button', {
+--- a/maofan-data/root/etc/config/maofan
++++ b/maofan-data/root/etc/config/maofan
+@@ -12,5 +12,5 @@
+ 	option history_minutes '15'
+ 	option wallpaper_mode 'bing'
+ 	option wallpaper_url ''
+-	option update_check '1'
++	option update_check '0'
+ 	option update_url 'https://mao.fan/openwrt/theme/latest.json'
 --- a/maofan-data/root/usr/share/maofan/connections-graph.uc
 +++ b/maofan-data/root/usr/share/maofan/connections-graph.uc
 @@ -200,7 +200,7 @@

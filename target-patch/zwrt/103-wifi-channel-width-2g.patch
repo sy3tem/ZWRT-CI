@@ -1,0 +1,38 @@
+--- a/feeds/luci/modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js
++++ b/feeds/luci/modules/luci-mod-network/htdocs/luci-static/resources/view/network/wireless.js
+@@ -458,9 +458,25 @@
+ 
+ 	toggleWifiHTMode: function(elem) {
+ 		const mode = elem.querySelector('.mode');
++		const band = elem.querySelector('.band');
+ 		const bwdt = elem.querySelector('.htmode');
+-
+-		this.setValues(bwdt, this.htmodes[mode.value]);
++		const current = bwdt.value;
++		let vals = this.htmodes[mode.value];
++
++		// 2.4 GHz supports at most 40 MHz channel width.
++		if (band.value === '2g' && vals) {
++			let limited = [];
++			for (let i = 0; i < vals.length; i += 3) {
++				const width = parseInt(String(vals[i]).replace(/\D/g, ''), 10);
++				if (!vals[i] || !(width > 40))
++					limited.push(vals[i], vals[i+1], vals[i+2]);
++			}
++			vals = limited;
++		}
++
++		this.setValues(bwdt, vals);
++		if (current && Array.from(bwdt.options).some(function(o) { return o.value === current; }))
++			bwdt.value = current;
+ 	},
+ 
+ 	toggleWifiBand: function(elem) {
+@@ -468,6 +484,7 @@
+ 		const band = elem.querySelector('.band');
+ 
+ 		this.setValues(band, this.bands[mode.value]);
++		this.toggleWifiHTMode(elem);
+ 		this.toggleWifiChannel(elem);
+ 
+ 		this.map.checkDepends();
