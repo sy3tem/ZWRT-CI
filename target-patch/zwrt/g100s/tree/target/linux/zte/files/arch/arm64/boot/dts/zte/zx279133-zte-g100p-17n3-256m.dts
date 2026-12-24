@@ -123,3 +123,13 @@
 		};
 	};
 };
+
+/*
+ * G100P-17N3: keep the system/status LED (led_sys_green, the shared G100S
+ * definition on PCA9535 @0x21 pin 6) lit after boot.  diag.sh turns the
+ * led-boot alias off at "done"; status_led_restore_trigger("boot") then
+ * re-applies this DT default-trigger.
+ */
+&led_sys_green {
+	linux,default-trigger = "default-on";
+};
