@@ -250,31 +250,9 @@ EOF
 	;;
 esac
 
-# ---- 3) fw4 硬件流表兜底：跟 AN7583(ponwrt) 同一个坑 ----------------------
-# 症状：能起，但 LAN 侧拿不到 IP，SSH/LuCI 全不通。
-# 根因：firewall 默认项里开 flow_offloading / flow_offloading_hw 时，NPU 平台上
-#       nft 加载规则报 "flow offload @fb: Protocol error"，整份 ruleset 事务回滚，
-#       fw4 只剩半套 —— input 链没有 zone 分发规则，LAN 侧的 DHCP/DNS/SSH/LuCI
-#       全被丢掉。
-# 来源：CI 的 /etc/uci-defaults/99-fullcone-defaults 对 zte/* 走 *) 分支会打开它，
-#       上游 target/linux/zte/zx279133/base-files/etc/uci-defaults/98-sr1010-defaults
-#       首启也会打开。两者都排在前面，这里写一个 99-zte-*（字典序在 99-fullcone-*
-#       之后）在首启最后一步关掉。要硬件卸载时再单独开。
-mkdir -p "$UDIR"
-cat > "$UDIR/99-zte-flow-offload-off" <<'EOF'
-#!/bin/sh
-# ZTE ZX279133/132: fw4 的 flow offloading 会让整份 nft ruleset 加载失败
-# （flow offload @fb: Protocol error → 事务回滚 → input 链无 zone 分发 →
-#  LAN 拿不到 IP）。默认关掉，需要时再在 LuCI/uci 里单独打开。
-[ -f /etc/config/firewall ] || exit 0
-uci -q get firewall.@defaults[0] >/dev/null 2>&1 || exit 0
-uci -q set firewall.@defaults[0].flow_offloading='0'
-uci -q set firewall.@defaults[0].flow_offloading_hw='0'
-uci -q commit firewall
-exit 0
-EOF
-chmod +x "$UDIR/99-zte-flow-offload-off"
-echo "[3] 99-zte-flow-offload-off installed (fw4 flow offload 默认关闭)"
+# ---- 3) 不再安装 99-zte-flow-offload-off ------------------------------------
+# NPU SQM 的 flowtable 统计需要 flow_offloading=1；当前 fw4 也能正常生成 flowtable，
+# 因此保留 99-fullcone-defaults 写入的默认值，不要在这里首启强制关闭。
 
 # ---- 3b) 上游那个把主题写死成 Design 的脚本还在吗 ----
 # 我们的主题文件排在它后面才生效。它要是被上游改名/删掉，这里提醒一下，

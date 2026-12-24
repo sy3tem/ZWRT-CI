@@ -1,0 +1,105 @@
+--- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js
++++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js
+@@ -11,6 +11,46 @@
+ var CSS_ID = 'zmesh-css-v8';
+ var ouiPromise = null;
+ var i18nPromise = null;
++var zmeshSaveToastSeq = 0;
++
++/* ZWRT-CI: PON/FTTR-style centered success toast for Mesh save/action notices. */
++function zmeshSaveToast(message) {
++	var text = (message && message.textContent != null)
++		? String(message.textContent)
++		: String(message == null ? '' : message);
++	zmeshSaveToastSeq += 1;
++	var seq = zmeshSaveToastSeq;
++	var old = document.getElementById('zpon-save-toast');
++	if (old)
++		old.remove();
++	var toast = E('div', {
++		'id': 'zpon-save-toast',
++		'class': 'zpon-save-toast',
++		'role': 'status',
++		'aria-live': 'polite'
++	}, [
++		E('span', { 'class': 'zpon-save-check', 'aria-hidden': 'true' }, [ '✓' ]),
++		E('span', { 'class': 'zpon-save-msg' }, [ text ])
++	]);
++	document.body.appendChild(toast);
++	toast.addEventListener('click', function() {
++		if (toast.isConnected)
++			toast.remove();
++	});
++	window.setTimeout(function() {
++		if (seq === zmeshSaveToastSeq && toast.isConnected)
++			toast.remove();
++	}, 3000);
++}
++
++var zmeshOrigAddTimeLimitedNotification = ui.addTimeLimitedNotification;
++ui.addTimeLimitedNotification = function(title, message, duration, type) {
++	if (type === 'notice' && message) {
++		zmeshSaveToast(message);
++		return;
++	}
++	return zmeshOrigAddTimeLimitedNotification.apply(ui, arguments);
++};
+ 
+ var FALLBACK_ROUTER_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+ 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+--- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css
++++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css
+@@ -740,3 +740,53 @@
+ 	color: var(--zmesh-muted, #64748b);
+ 	line-height: 1.4;
+ }
++
++/* ZWRT-CI: genuinely viewport-centered PON confirmation toast. */
++@keyframes zpon-save-toast-in {
++	from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.96); }
++	to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
++}
++.zpon-save-toast {
++	position: fixed !important;
++	left: 50% !important;
++	top: 50% !important;
++	transform: translate(-50%, -50%) !important;
++	z-index: 20000 !important;
++	display: flex;
++	align-items: center;
++	gap: 14px;
++	box-sizing: border-box;
++	width: max-content;
++	max-width: min(460px, calc(100vw - 32px));
++	padding: 20px 24px 22px;
++	border: 1px solid rgba(5, 150, 105, .28);
++	border-radius: 16px;
++	background: #fff;
++	color: #0f172a;
++	box-shadow: 0 24px 60px rgba(15, 23, 42, .22), 0 4px 16px rgba(15, 23, 42, .10);
++	font-family: inherit;
++	line-height: 1.45;
++	overflow: hidden;
++	cursor: pointer;
++	animation: zpon-save-toast-in .18s ease-out;
++}
++.zpon-save-toast .zpon-save-check {
++	display: inline-flex;
++	align-items: center;
++	justify-content: center;
++	flex: 0 0 38px;
++	width: 38px;
++	height: 38px;
++	border-radius: 50%;
++	background: #059669;
++	color: #fff;
++	font-size: 24px;
++	font-weight: 700;
++	line-height: 1;
++	box-shadow: 0 6px 14px rgba(5, 150, 105, .26);
++}
++.zpon-save-toast .zpon-save-msg {
++	font-size: 15px;
++	font-weight: 600;
++	text-align: left;
++}
