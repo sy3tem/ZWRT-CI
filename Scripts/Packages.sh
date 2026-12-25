@@ -106,16 +106,49 @@ fi
 # ---- 内置 Mihomo 内核（Prism 可选 mihomo 核心，无需在线下载）-----------------
 # 上游 Prism 默认运行时从 v62p7w24s9-pixel/mihomo-zte 的 releases 下载 mihomo
 # 到 /etc/prism/core/mihomo；这里在构建期就把该 release 的 arm64 预编译内核
-# 做成小包装进 /usr/bin/mihomo（prism-ctl resolve_core_bin_for_type mihomo 已
-# 支持该路径，prism.sh 也按 /rom/usr/bin/mihomo 识别内置核心）。
-# 包名用 mihomo-zte（不是 mihomo），避免和 feeds/packages/net/mihomo 重名。
+# 打进固件 /usr/bin/mihomo（prism-ctl resolve_core_bin_for_type mihomo 已支持
+# 该路径）。包名用 mihomo-zte，避免跟 feeds/packages/net/mihomo 重名。
+# 二进制在 CI 期下载并校验 sha256，落盘到包的 files/mihomo；Makefile 只做
+# install，不走 OpenWrt 的 PKG_SOURCE/download 流程。
 MIHOMO_MK="$GITHUB_WORKSPACE/target-patch/mihomo/Makefile"
 MIHOMO_PKG_DIR="$TREE_ROOT/package/fxfall/mihomo-zte"
 if [ -f "$MIHOMO_MK" ]; then
 	rm -rf "$MIHOMO_PKG_DIR"
-	mkdir -p "$MIHOMO_PKG_DIR"
+	mkdir -p "$MIHOMO_PKG_DIR/files"
 	cp -f "$MIHOMO_MK" "$MIHOMO_PKG_DIR/Makefile"
-	echo "mihomo-zte package injected (built-in core at /usr/bin/mihomo)"
+
+	# 与 target-patch/mihomo/Makefile 的 PKG_VERSION / 注释保持一致。
+	MIHOMO_VER="1.19.34-zxsec.5"
+	MIHOMO_ASSET="mihomo-linux-arm64-v${MIHOMO_VER}.gz"
+	MIHOMO_SHA="7ec63a1d8c813b3fea314e4a2080713f8868135aefe3d3be314cb9f0031c907c"
+	MIHOMO_TMP="$TREE_ROOT/.mihomo-src"
+	rm -rf "$MIHOMO_TMP"
+	mkdir -p "$MIHOMO_TMP"
+	mihomo_ok=0
+	for url in \
+		"https://github.com/v62p7w24s9-pixel/mihomo-zte/releases/download/v${MIHOMO_VER}/${MIHOMO_ASSET}" \
+		"https://gh-proxy.com/https://github.com/v62p7w24s9-pixel/mihomo-zte/releases/download/v${MIHOMO_VER}/${MIHOMO_ASSET}" \
+		"https://ghfast.top/https://github.com/v62p7w24s9-pixel/mihomo-zte/releases/download/v${MIHOMO_VER}/${MIHOMO_ASSET}"; do
+		rm -f "$MIHOMO_TMP/$MIHOMO_ASSET"
+		echo "mihomo core: downloading $url"
+		if curl -fsSL --connect-timeout 20 --max-time 300 -o "$MIHOMO_TMP/$MIHOMO_ASSET" "$url"; then
+			got_sha="$(sha256sum "$MIHOMO_TMP/$MIHOMO_ASSET" | awk '{print $1}')"
+			if [ "$got_sha" = "$MIHOMO_SHA" ]; then
+				mihomo_ok=1
+				break
+			fi
+			echo "mihomo core: sha256 mismatch ($got_sha)"
+		fi
+	done
+	if [ "$mihomo_ok" != 1 ]; then
+		echo "::error::mihomo core download/verify failed"
+		rm -rf "$MIHOMO_TMP"
+		exit 1
+	fi
+	gzip -dc "$MIHOMO_TMP/$MIHOMO_ASSET" > "$MIHOMO_PKG_DIR/files/mihomo"
+	chmod 0755 "$MIHOMO_PKG_DIR/files/mihomo"
+	rm -rf "$MIHOMO_TMP"
+	echo "mihomo-zte package injected (built-in core $(stat -c %s "$MIHOMO_PKG_DIR/files/mihomo") bytes at /usr/bin/mihomo)"
 fi
 
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
