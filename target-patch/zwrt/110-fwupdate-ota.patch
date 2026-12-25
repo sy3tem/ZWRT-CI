@@ -1,0 +1,140 @@
+From: ZWRT-CI <noreply@users.noreply.github.com>
+Subject: [PATCH] fwupdate: support ZWRT-CI Beta asset naming and default repo
+
+ZWRT-CI 的固件产物是 ...-Beta<版本号>-<owner>.bin（版本来自仓库 VERSION 文件，
+运行时写入 /etc/zwrt-version）。上游 fwupdate 只认上游的 -r<rev>-<hash>.bin，
+这里补上 Beta 版本解析 / 比较，并把默认更新源改成本仓库 releases。
+
+--- a/package/utils/fwupdate/files/fwupdate.uc	2026-12-26 02:00:04.197120918 +0800
++++ b/package/utils/fwupdate/files/fwupdate.uc	2026-12-26 02:00:44.311078587 +0800
+@@ -31,7 +31,7 @@
+ const CHECK_FILE = STATE_DIR + '/check.json';
+ const DOWNLOAD_FILE = STATE_DIR + '/download.json';
+ const IMAGE = STATE_DIR + '/firmware.bin';
+-const DEFAULT_REPO = 'cnjn/immortalwrt';
++const DEFAULT_REPO = 'sy3tem/ZWRT-CI';
+ const MAX_RELEASES = 100;
+ const CHECK_INTERVAL = 86400;
+ const RETRY_INTERVAL = 3600;
+@@ -125,6 +125,41 @@
+ 	return { revision: rev, count: +m[1] + +(m[3] ?? 0), hash: m[4] };
+ }
+ 
++// ZWRT-CI release images are named "...-Beta<version>-<owner>.bin" and the
++// running version is shipped in /etc/zwrt-version (the repo VERSION file).
++function parse_beta_version(ver) {
++	let m = match(trim(ver || ''), /^([0-9]+(\.[0-9]+)*)$/);
++
++	if (!m)
++		return null;
++
++	let parts = [];
++
++	for (let p in split(m[1], '.'))
++		push(parts, +p);
++
++	return { revision: 'Beta' + m[1], beta: parts };
++}
++
++function compare_beta(a, b) {
++	for (let i = 0; i < 8; i++) {
++		let x = a[i] ?? 0;
++		let y = b[i] ?? 0;
++
++		if (x != y)
++			return (x < y) ? -1 : 1;
++	}
++
++	return 0;
++}
++
++function newer_parsed(a, b) {
++	if (a?.beta && b?.beta)
++		return compare_beta(a.beta, b.beta) > 0;
++
++	return (a?.count ?? -1) > (b?.count ?? -1);
++}
++
+ function read_json(path) {
+ 	let data = fs.readfile(path);
+ 
+@@ -160,10 +195,12 @@
+ 			fw[m[1]] = m[2];
+ 	}
+ 
++	let local_beta = parse_beta_version(fs.readfile('/etc/zwrt-version') || '');
++
+ 	return {
+ 		description: fw.DISTRIB_DESCRIPTION,
+ 		revision: fw.DISTRIB_REVISION,
+-		parsed: parse_revision(fw.DISTRIB_REVISION)
++		parsed: local_beta || parse_revision(fw.DISTRIB_REVISION)
+ 	};
+ }
+ 
+@@ -195,9 +232,15 @@
+ function release_image(rel, dev) {
+ 	for (let a in rel.assets || []) {
+ 		let name = a.name || '';
+-		let m = match(name, /-(r[0-9]+(\+[0-9]+)?-[0-9a-f]+)\.bin$/);
++		let parsed = null;
++		let m = match(name, /-(Beta([0-9]+(\.[0-9]+)*))(-[A-Za-z0-9_.-]+)?\.bin$/);
++
++		if (m)
++			parsed = parse_beta_version(m[2]);
++		else if ((m = match(name, /-(r[0-9]+(\+[0-9]+)?-[0-9a-f]+)\.bin$/)))
++			parsed = parse_revision(m[1]);
+ 
+-		if (!m || !model_matches(name, dev.keys, dev.source != 'manual'))
++		if (!parsed || !model_matches(name, dev.keys, dev.source != 'manual'))
+ 			continue;
+ 
+ 		let sha256 = match(a.digest || '', /^sha256:([0-9a-f]{64})$/);
+@@ -207,7 +250,7 @@
+ 			url: a.browser_download_url,
+ 			size: a.size,
+ 			sha256: sha256 ? sha256[1] : null,
+-			parsed: parse_revision(m[1])
++			parsed: parsed
+ 		};
+ 	}
+ 
+@@ -276,7 +319,7 @@
+ 			if (!img || !img.parsed)
+ 				continue;
+ 
+-			if (!best || img.parsed.count > best.image.parsed.count)
++			if (!best || newer_parsed(img.parsed, best.image.parsed))
+ 				best = {
+ 					tag: rel.tag_name,
+ 					name: rel.name || rel.tag_name,
+@@ -339,7 +382,17 @@
+ 	if (!chk?.release)
+ 		update = 'unchecked';
+ 	else if (fw.parsed && img?.parsed) {
+-		if (img.parsed.count > fw.parsed.count)
++		if (fw.parsed.beta && img.parsed.beta) {
++			let cmp = compare_beta(img.parsed.beta, fw.parsed.beta);
++
++			if (cmp > 0)
++				update = (img.parsed.revision == cfg.ignore) ? 'ignored' : 'available';
++			else if (cmp < 0)
++				update = 'newer';
++			else
++				update = 'current';
++		}
++		else if (img.parsed.count > fw.parsed.count)
+ 			update = (img.parsed.revision == cfg.ignore) ? 'ignored' : 'available';
+ 		else if (img.parsed.count < fw.parsed.count)
+ 			update = 'newer';
+
+--- a/package/utils/fwupdate/files/fwupdate.config	2026-12-26 02:00:04.930120145 +0800
++++ b/package/utils/fwupdate/files/fwupdate.config	2026-12-26 02:00:44.311078587 +0800
+@@ -1,6 +1,6 @@
+ config fwupdate 'main'
+ 	option auto_check '1'
+-	option repo 'cnjn/immortalwrt'
++	option repo 'sy3tem/ZWRT-CI'
+ 	# Single keyword to match the firmware image name for this device.
+ 	# Leave empty to auto-detect from /tmp/sysinfo/board_name and /tmp/sysinfo/model.
+ 	#option device_match ''

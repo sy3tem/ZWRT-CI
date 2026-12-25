@@ -5,7 +5,7 @@ if uci -q get prism.config >/dev/null 2>&1; then
 	uci set prism.config.core_mode='local'
 	uci set prism.config.core_path='/usr/bin/sing-box'
 	uci set prism.config.singbox_core_path='/usr/bin/sing-box'
-	uci set prism.config.ui_type='yacd'
+	uci set prism.config.ui_type='metacubexd'
 	uci commit prism
 fi
 # Default enable ZTE NPU hardware acceleration (MaoFan 流量加速 / sqm-npu).

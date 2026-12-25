@@ -43,6 +43,81 @@ if [ "${WRT_THEME:-}" = "maofan" ]; then
 	fi
 fi
 
+# ---- Prism 内置静态 UI 面板（MetaCubeXD）-----------------------------------
+# Prism 的 external-ui 默认在运行时从 GitHub 下载 metacubexd 的
+# compressed-dist.tgz 到 /etc/prism/ui；离线或首次启动时会没有面板。
+# 构建期把同一份压缩包解压预置进 prism 包，但装在只读的
+# /usr/share/prism/ui（squashfs），不放 /etc（/etc/prism/ui 在 sysupgrade
+# keep 列表里，放那里会盖掉新固件自带的面板，产生升级冲突）。
+# 111-prism-builtin-ui.patch 让 prism-ctl 在 /etc/prism/ui 没有面板时
+# 回退到 /usr/share/prism/ui；用户自己下载面板后仍以 /etc/prism/ui 优先。
+# 字体按上游 strip_ui_fonts 的规则删掉。
+PRISM_PKG="$TREE_ROOT/package/fxfall/luci-app-prism"
+if [ -d "$PRISM_PKG" ] && [ -f "$PRISM_PKG/Makefile" ]; then
+	UI_URL="https://github.com/MetaCubeX/metacubexd/releases/latest/download/compressed-dist.tgz"
+	UI_TMP="$TREE_ROOT/.prism-ui-src"
+	rm -rf "$UI_TMP"
+	mkdir -p "$UI_TMP"
+	ui_ok=0
+	for attempt in 1 2 3; do
+		echo "prism UI: downloading MetaCubeXD (attempt $attempt/3)"
+		if curl -fsSL --connect-timeout 15 --max-time 180 -o "$UI_TMP/ui.tgz" "$UI_URL" \
+			&& tar -xzf "$UI_TMP/ui.tgz" -C "$UI_TMP"; then
+			ui_ok=1
+			break
+		fi
+		sleep 10
+	done
+	UI_INDEX="$(find "$UI_TMP" -maxdepth 3 -type f -name index.html 2>/dev/null | head -1)"
+	if [ "$ui_ok" != 1 ] || [ -z "$UI_INDEX" ]; then
+		echo "::error::Prism UI (MetaCubeXD) download/extract failed"
+		rm -rf "$UI_TMP"
+		exit 1
+	fi
+	UI_SRC="$(dirname "$UI_INDEX")"
+	UI_DST="$PRISM_PKG/root/usr/share/prism/ui"
+	rm -rf "$PRISM_PKG/root/etc/prism/ui" "$UI_DST"
+	mkdir -p "$UI_DST"
+	cp -a "$UI_SRC/." "$UI_DST/"
+	find "$UI_DST" -type f \( -name '*.woff2' -o -name '*.WOFF2' -o -name '*.woff' -o -name '*.WOFF' \
+		-o -name '*.ttf' -o -name '*.TTF' -o -name '*.otf' -o -name '*.OTF' \) -delete 2>/dev/null || true
+	rm -rf "$UI_TMP"
+	# Makefile: 上游只 INSTALL_DIR 了 /etc/prism/ui 空目录，这里补上 /usr/share/prism/ui。
+	if ! grep -q 'root/usr/share/prism/ui/\.' "$PRISM_PKG/Makefile"; then
+		python3 - "$PRISM_PKG/Makefile" <<'PYEDIT'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+anchor = "\t$(INSTALL_DATA) ./root/etc/prism/cn_ipv6.txt $(1)/etc/prism/cn_ipv6.txt\n"
+add = ("\t$(INSTALL_DIR) $(1)/usr/share/prism/ui\n"
+       "\t$(CP) ./root/usr/share/prism/ui/. $(1)/usr/share/prism/ui/\n")
+if anchor in s and "root/usr/share/prism/ui/." not in s:
+    s = s.replace(anchor, anchor + add, 1)
+    open(p, 'w').write(s)
+PYEDIT
+	fi
+	grep -q 'root/usr/share/prism/ui/\.' "$PRISM_PKG/Makefile" || {
+		echo "::error::failed to patch prism Makefile for bundled UI"
+		exit 1
+	}
+	echo "prism UI: bundled MetaCubeXD ($(find "$UI_DST" -type f | wc -l) files) -> /usr/share/prism/ui"
+fi
+
+# ---- 内置 Mihomo 内核（Prism 可选 mihomo 核心，无需在线下载）-----------------
+# 上游 Prism 默认运行时从 v62p7w24s9-pixel/mihomo-zte 的 releases 下载 mihomo
+# 到 /etc/prism/core/mihomo；这里在构建期就把该 release 的 arm64 预编译内核
+# 做成小包装进 /usr/bin/mihomo（prism-ctl resolve_core_bin_for_type mihomo 已
+# 支持该路径，prism.sh 也按 /rom/usr/bin/mihomo 识别内置核心）。
+# 包名用 mihomo-zte（不是 mihomo），避免和 feeds/packages/net/mihomo 重名。
+MIHOMO_MK="$GITHUB_WORKSPACE/target-patch/mihomo/Makefile"
+MIHOMO_PKG_DIR="$TREE_ROOT/package/fxfall/mihomo-zte"
+if [ -f "$MIHOMO_MK" ]; then
+	rm -rf "$MIHOMO_PKG_DIR"
+	mkdir -p "$MIHOMO_PKG_DIR"
+	cp -f "$MIHOMO_MK" "$MIHOMO_PKG_DIR/Makefile"
+	echo "mihomo-zte package injected (built-in core at /usr/bin/mihomo)"
+fi
+
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
 RUST_FILE=$(find "$TREE_ROOT/feeds/packages/" -maxdepth 3 -type f -wholename "*/rust/Makefile" 2>/dev/null | head -1)
 if [ -n "$RUST_FILE" ] && [ -f "$RUST_FILE" ]; then

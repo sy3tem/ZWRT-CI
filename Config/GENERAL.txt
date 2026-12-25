@@ -174,13 +174,22 @@ CONFIG_PACKAGE_coreutils-stat=y
 CONFIG_PACKAGE_jq=y
 CONFIG_PACKAGE_wget-ssl=y
 
-#--- IPTV: rtp2httpd（旧 ImmortalWrt-CI 那套完整方案，不使用 zte-iptv）---
-CONFIG_PACKAGE_rtp2httpd=y
-CONFIG_PACKAGE_luci-app-rtp2httpd=y
-CONFIG_PACKAGE_luci-i18n-rtp2httpd-zh-cn=y
+#--- IPTV: ZTE 自家套件（二层桥 / fw4 组播代理 / MSD Hub）---
+# 依赖 zte-iptv-msd / zte-iptv-omcproxy（自动带入）。
+CONFIG_PACKAGE_luci-app-zte-iptv=y
+
+#--- OTA: 上游 fwupdate（GitHub Releases 固件检测 / 一键在线升级）---
+# 更新源在 target-patch/zwrt/110-fwupdate-ota.patch 里改为 sy3tem/ZWRT-CI，
+# 并适配 ZWRT-CI 的 Beta<版本号>-<owner>.bin 产物命名。
+CONFIG_PACKAGE_fwupdate=y
+CONFIG_PACKAGE_luci-app-fwupdate=y
 
 #--- 安全网关 / ACL 控制面板（package/fxfall/luci-app-prism）---
 CONFIG_PACKAGE_luci-app-prism=y
+
+#--- 内置 Mihomo 内核（target-patch/mihomo/Makefile，装在 /usr/bin/mihomo）---
+# Prism 首次启用 mihomo 核心时不用联网下载；包名带 -zte 避开 feeds 的 mihomo。
+CONFIG_PACKAGE_mihomo-zte=y
 
 #--- tcpdump (full) for network troubleshooting ---
 # Must be built in-tree: a later apk install mismatches the shipped libpcap ABI.

@@ -99,6 +99,21 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	fi
 	echo "post-defconfig: ZTE 栈齐全（NPU + PON + 用户态）"
 
+	# ---- 内置组件（Prism 控制面板 + 内置 Mihomo 内核）--------------------
+	# 这两项由 target-patch/mihomo/Makefile 和 Packages.sh 注入的 prism UI 提供，
+	# 如果 defconfig 静默丢了符号，固件会缺面板/内核 —— 这里早失败。
+	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。
+	if [ "${WRT_TEST:-}" != "true" ]; then
+		missing_builtin=""
+		grep -q '^CONFIG_PACKAGE_luci-app-prism=y' .config || missing_builtin="$missing_builtin luci-app-prism"
+		grep -q '^CONFIG_PACKAGE_mihomo-zte=y' .config || missing_builtin="$missing_builtin mihomo-zte"
+		if [ -n "$missing_builtin" ]; then
+			echo "::error::ZWRT 缺少内置组件:$missing_builtin"
+			exit 1
+		fi
+		echo "post-defconfig: 内置组件齐全（prism + mihomo-zte）"
+	fi
+
 	# ---- Wi-Fi 隔离（2026-12-03 反馈）------------------------------------
 	# 不带 Wi-Fi 的机型（HX5 这类光猫没有无线）不能把无线栈编进镜像：无线驱动
 	# 一加载就会去碰 PCIe 根复合体，在没 Wi-Fi 的板子上探测就是挂死。

@@ -1,0 +1,75 @@
+From: ZWRT-CI <noreply@users.noreply.github.com>
+Subject: [PATCH] prism: support firmware-bundled static UI in /usr/share/prism/ui
+
+Bundled MetaCubeXD UI is installed read-only under /usr/share/prism/ui (squashfs)
+instead of /etc/prism/ui (sysupgrade keep list), so firmware updates never collide
+with saved configuration. A user-downloaded panel in /etc/prism/ui still wins.
+
+--- a/package/fxfall/luci-app-prism/root/usr/libexec/prism/prism-ctl
++++ b/package/fxfall/luci-app-prism/root/usr/libexec/prism/prism-ctl
+@@ -1538,6 +1538,20 @@
+ 	\) -exec rm -f {} \; 2>/dev/null || true
+ }
+ 
++# Where the external dashboard UI actually comes from:
++#   1) /etc/prism/ui   — user-downloaded panel in persistent storage (kept by
++#                        sysupgrade), takes precedence when present;
++#   2) /usr/share/prism/ui — firmware-bundled read-only panel in squashfs
++#                        (replaced on every sysupgrade, never conflicts with
++#                        saved config/keep lists).
++builtin_or_storage_ui_dir() {
++	if [ -f "$CFG_STORAGE/ui/index.html" ] || [ ! -f "/usr/share/prism/ui/index.html" ]; then
++		printf '%s\n' "$CFG_STORAGE/ui"
++	else
++		printf '%s\n' "/usr/share/prism/ui"
++	fi
++}
++
+ resolve_ui_url() {
+ 	local ui_type="${1:-$CFG_UI_TYPE}" proxy="${2:-$CFG_GH_PROXY}" base_url
+ 	case "$ui_type" in
+@@ -1601,7 +1615,7 @@
+ 	mkdir -p "$RUNTIME_DIR" "$CFG_STORAGE/profiles" "$CFG_STORAGE/core" "$CFG_STORAGE/store" "$CFG_STORAGE/ui" "$CFG_STORAGE/geodata"
+ 
+ 	[ -L "$RUNTIME_DIR/ui" ] || rm -rf "$RUNTIME_DIR/ui" 2>/dev/null || true
+-	ln -sfn "$CFG_STORAGE/ui" "$RUNTIME_DIR/ui"
++	ln -sfn "$(builtin_or_storage_ui_dir)" "$RUNTIME_DIR/ui"
+ 	strip_ui_fonts "$CFG_STORAGE/ui"
+ 
+ 	# Persist Mihomo rule-providers/proxy-providers relative directories (e.g.
+@@ -4260,7 +4274,7 @@
+ 			return 1
+ 		fi
+ 		mkdir -p "$test_dir"
+-		ln -sfn "$CFG_STORAGE/ui" "$test_dir/ui"
++		ln -sfn "$(builtin_or_storage_ui_dir)" "$test_dir/ui"
+ 		local gf
+ 		for gf in "$CFG_STORAGE/geodata"/*.srs "$CFG_STORAGE/geodata"/*.db \
+ 		          "$RUNTIME_DIR"/*.srs "$RUNTIME_DIR"/*.db; do
+@@ -4305,7 +4319,7 @@
+ 			return 0
+ 		fi
+ 		mkdir -p "$test_dir"
+-		ln -sfn "$CFG_STORAGE/ui" "$test_dir/ui"
++		ln -sfn "$(builtin_or_storage_ui_dir)" "$test_dir/ui"
+ 		local gf
+ 		for gf in "$CFG_STORAGE/geodata"/*.metadb "$CFG_STORAGE/geodata"/*.mmdb "$CFG_STORAGE/geodata"/*.dat "$CFG_STORAGE/geodata"/*.mrs \
+ 		          "$RUNTIME_DIR"/*.metadb "$RUNTIME_DIR"/*.mmdb "$RUNTIME_DIR"/*.dat "$RUNTIME_DIR"/*.mrs; do
+@@ -5636,7 +5650,7 @@
+ 	fi
+ 	printf 'dnsmasq min_cache_ttl: %s\n' "$(uci -q get dhcp.@dnsmasq[0].min_cache_ttl 2>/dev/null || echo '(unset)')"
+ 	printf 'Port %s listening: %s\n' "$CFG_CTRL_PORT" "$(is_tcp_port_listening "$CFG_CTRL_PORT" && echo 'YES' || echo 'NO')"
+-	printf 'Local UI index.html: %s\n' "$( [ -f "$CFG_STORAGE/ui/index.html" ] && echo 'PRESENT' || echo 'MISSING' )"
++	printf 'Local UI index.html: %s\n' "$( { [ -f "$CFG_STORAGE/ui/index.html" ] || [ -f "/usr/share/prism/ui/index.html" ]; } && echo 'PRESENT' || echo 'MISSING' )"
+ 	printf '/dev/net/tun: %s\n' "$(ls -l /dev/net/tun 2>&1 || true)"
+ 	if [ -s "$RUNTIME_DIR/last_error.log" ]; then
+ 		printf 'Last Error: %s\n' "$(cat "$RUNTIME_DIR/last_error.log" 2>/dev/null)"
+@@ -5712,7 +5726,7 @@
+ 	fi
+ 
+ 	is_tcp_port_listening "$CFG_CTRL_PORT" && ctrl_up=1
+-	if [ -f "$CFG_STORAGE/ui/index.html" ] || [ -f "$RUNTIME_DIR/ui/index.html" ]; then
++	if [ -f "$CFG_STORAGE/ui/index.html" ] || [ -f "$RUNTIME_DIR/ui/index.html" ] || [ -f "/usr/share/prism/ui/index.html" ]; then
+ 		ui_ok=1
+ 	fi
+ 	[ -s "$RUNTIME_DIR/last_error.log" ] && last_err="$(head -n 1 "$RUNTIME_DIR/last_error.log" 2>/dev/null || true)"

@@ -54,6 +54,14 @@ echo 'CONFIG_IMAGEOPT=y' >> ./.config
 echo 'CONFIG_VERSIONOPT=y' >> ./.config
 echo 'CONFIG_VERSION_REPO="https://downloads.immortalwrt.org/snapshots"' >> ./.config
 
+# ---- 当前固件版本（供 fwupdate OTA 与本机版本比较）----
+# 内容就是仓库根目录的 VERSION（如 1.0.27），fwupdate 打补丁后读它做 Beta 版本比较。
+if [ -n "${WRT_VER:-}" ]; then
+	mkdir -p ./package/base-files/files/etc
+	printf '%s\n' "$WRT_VER" > ./package/base-files/files/etc/zwrt-version
+	echo "zwrt-version = $WRT_VER"
+fi
+
 # ---- manual package tweaks ----
 if [ -n "$WRT_PACKAGE" ]; then
 	echo -e "$WRT_PACKAGE" >> ./.config
@@ -124,8 +132,3 @@ zwrt-*)
 	exit 1
 	;;
 esac
-
-# ==============================================================================
-# ITV (IPTV) multicast: old ImmortalWrt-CI working rtp2httpd stack
-# ==============================================================================
-bash "$GITHUB_WORKSPACE/Scripts/Inject-ITV.sh" || { echo "::error::Inject-ITV.sh failed"; exit 1; }
