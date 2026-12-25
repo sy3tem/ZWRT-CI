@@ -17,8 +17,12 @@
 # The prebuilt aarch64 ELF is fetched and sha256-verified at CI time by
 # Scripts/Packages.sh (see the "built-in Mihomo core" block there) and stored
 # in this package's ./files/mihomo, so this Makefile only installs it and
-# carries no download/compile rules. Keep PKG_VERSION in sync with the
-# MIHOMO_VER / MIHOMO_SHA values in Scripts/Packages.sh.
+# carries no download/compile rules. Keep the version/asset/sha in sync with
+# the MIHOMO_VER / MIHOMO_SHA values in Scripts/Packages.sh.
+#
+# apk version note: upstream tags the release v1.19.34-zxsec.5, but apk rejects
+# hyphenated versions ("package version is invalid"), so PKG_VERSION/PKG_RELEASE
+# are 1.19.34 / 5.
 #
 # Size note: the release asset is a 13.4 MiB UPX-packed ELF; it does not
 # compress further, so this adds ~13.5 MiB to the squashfs image.
@@ -29,8 +33,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mihomo-zte
-PKG_VERSION:=1.19.34-zxsec.5
-PKG_RELEASE:=1
+PKG_VERSION:=1.19.34
+PKG_RELEASE:=5
 
 PKG_LICENSE:=GPL-3.0-only
 PKGARCH:=aarch64_cortex-a53
@@ -45,7 +49,8 @@ define Package/mihomo-zte
 endef
 
 define Package/mihomo-zte/description
-  Prebuilt aarch64 Mihomo core from v62p7w24s9-pixel/mihomo-zte, installed at
+  Prebuilt aarch64 Mihomo core (upstream tag v1.19.34-zxsec.5) from
+  v62p7w24s9-pixel/mihomo-zte, installed at
   /usr/bin/mihomo so Prism ships with a built-in core and needs no runtime
   download. The user-downloaded core in /etc/prism/core/mihomo still takes
   precedence when present.

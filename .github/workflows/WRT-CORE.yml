@@ -373,7 +373,7 @@ jobs:
         timeout-minutes: 240
         run: |
           cd ./wrt/
-          make -j$(nproc) V=s || make -j1 V=s
+          make -j$(nproc) || make -j1 V=s
 
       - name: Machine Information
         run: |
