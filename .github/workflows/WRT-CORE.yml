@@ -373,7 +373,23 @@ jobs:
         timeout-minutes: 240
         run: |
           cd ./wrt/
-          make -j$(nproc) || make -j1 V=s
+          if ! make -j$(nproc); then
+            # apk 构建里带 ABI 后缀的库（libubox20260213 / libubus20251202 …）
+            # 在并行调度下可能被别的包抢先：该包的 .provides 在依赖的 .provides
+            # 生成之前就写盘了，随后缓存成 "missing dependencies"，串行重试也会
+            # 一直撞同一个错误。重试前把失败包（带 .missing 标记）的 .provides
+            # 删掉，让串行 pass 重新计算依赖后正常通过；多轮以覆盖多个残留。
+            rc=1
+            for attempt in 1 2 3; do
+              for m in staging_dir/target-*/pkginfo/*.missing; do
+                [ -f "$m" ] || continue
+                echo "retry $attempt: dropping stale provides for $(basename "${m%.missing}")"
+                rm -f "${m%.missing}.provides" "$m"
+              done
+              if make -j1 V=s; then rc=0; break; fi
+            done
+            exit $rc
+          fi
 
       - name: Machine Information
         run: |
