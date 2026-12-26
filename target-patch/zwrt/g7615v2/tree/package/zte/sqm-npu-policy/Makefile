@@ -13,7 +13,7 @@ define Package/sqm-npu-policy
   SECTION:=net
   CATEGORY:=Network
   TITLE:=ZX279133/ZX279132 unified NPU SQM v5, ZOAF DPI DB & C11 autorate
-  DEPENDS:=@TARGET_zte_zx279133 +zte-core +npu-qos +nftables
+  DEPENDS:=@TARGET_zte_zx279133 +zte-core +npu-qos +nftables +libubus +libubox
 endef
 
 define Package/sqm-npu-policy/description
