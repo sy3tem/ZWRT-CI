@@ -184,12 +184,18 @@ CONFIG_PACKAGE_luci-app-zte-iptv=y
 CONFIG_PACKAGE_fwupdate=y
 CONFIG_PACKAGE_luci-app-fwupdate=y
 
-#--- 安全网关 / ACL 控制面板（package/fxfall/luci-app-prism）---
-CONFIG_PACKAGE_luci-app-prism=y
-
-#--- 内置 Mihomo 内核（target-patch/mihomo/Makefile，装在 /usr/bin/mihomo）---
-# Prism 首次启用 mihomo 核心时不用联网下载；包名带 -zte 避开 feeds 的 mihomo。
-CONFIG_PACKAGE_mihomo-zte=y
+#--- 代理：Nikki（LuCI 前端 + 内置 Mihomo 内核，替代旧的 Prism）---
+# nikki/luci-app-nikki 由 Scripts/Packages.sh 从 OpenWrt-nikki v1.27.0 注入；
+# mihomo 由 target-patch/mihomo/Makefile 提供，预编译 arm64 内核装在
+# /usr/bin/mihomo 随固件内置，无需首次运行时联网下载。
+CONFIG_PACKAGE_luci-app-nikki=y
+CONFIG_PACKAGE_luci-i18n-nikki-zh-cn=y
+CONFIG_PACKAGE_nikki=y
+CONFIG_PACKAGE_mihomo=y
+CONFIG_PACKAGE_yq=y
+# 旧代理（Prism / sing-box）不再编进固件
+# CONFIG_PACKAGE_luci-app-prism is not set
+# CONFIG_PACKAGE_sing-box is not set
 
 #--- tcpdump (full) for network troubleshooting ---
 # Must be built in-tree: a later apk install mismatches the shipped libpcap ABI.

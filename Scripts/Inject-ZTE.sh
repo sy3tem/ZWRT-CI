@@ -157,7 +157,7 @@ if [ ! -f "$THEME_UD" ] || ! grep -q 'maofan-v1' "$THEME_UD"; then
 	install -D -m 755 "$TPL/99-zx279133-theme-ci" "$THEME_UD"
 	echo "[2] 99-zx279133-theme-ci 已铺入（文件级兜底）"
 
-# ---- 98-zwrt-defaults: prism sing-box default / wifi defaults ----
+# ---- 98-zwrt-defaults: sqm-npu / bbr / wifi defaults ----
 if [ -f "$TPL/98-zwrt-defaults" ]; then
 	install -D -m 755 "$TPL/98-zwrt-defaults" "$UDIR/98-zwrt-defaults"
 	echo "[2b] 98-zwrt-defaults installed"

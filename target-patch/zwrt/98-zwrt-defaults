@@ -1,13 +1,10 @@
 #!/bin/sh
-# Prism: use sing-box only, and make it the default core.
-if uci -q get prism.config >/dev/null 2>&1; then
-	uci set prism.config.core_type='singbox'
-	uci set prism.config.core_mode='local'
-	uci set prism.config.core_path='/usr/bin/sing-box'
-	uci set prism.config.singbox_core_path='/usr/bin/sing-box'
-	uci set prism.config.ui_type='metacubexd'
-	uci commit prism
+# Remove leftovers from the retired Prism proxy (kept across sysupgrade on old
+# installs: /etc/prism holds its UI/core downloads and prism config).
+if [ -e /etc/config/prism ] || [ -d /etc/prism ]; then
+	rm -rf /etc/prism /etc/config/prism /etc/init.d/prism 2>/dev/null
 fi
+
 # Default enable ZTE NPU hardware acceleration (MaoFan 流量加速 / sqm-npu).
 if uci -q get sqm-npu.wan >/dev/null 2>&1; then
 	uci -q set sqm-npu.wan.enabled='1'
