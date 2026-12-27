@@ -115,6 +115,20 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 		echo "post-defconfig: 内置组件齐全（nikki + mihomo）"
 	fi
 
+	# ---- G100P: LAN Wake 插件（v1.1.1，依赖 etherwake）---------------------
+	case "${WRT_CONFIG^^}" in
+	ZWRT-G100P*)
+		missing_lanwake=""
+		grep -q '^CONFIG_PACKAGE_luci-app-lan-wake=y' .config || missing_lanwake="$missing_lanwake luci-app-lan-wake"
+		grep -q '^CONFIG_PACKAGE_etherwake=y' .config || missing_lanwake="$missing_lanwake etherwake"
+		if [ -n "$missing_lanwake" ]; then
+			echo "::error::G100P 缺少 LAN Wake 组件:$missing_lanwake"
+			exit 1
+		fi
+		echo "post-defconfig: G100P LAN Wake 组件齐全"
+		;;
+	esac
+
 	# ---- Wi-Fi 隔离（2026-12-03 反馈）------------------------------------
 	# 不带 Wi-Fi 的机型（HX5 这类光猫没有无线）不能把无线栈编进镜像：无线驱动
 	# 一加载就会去碰 PCIe 根复合体，在没 Wi-Fi 的板子上探测就是挂死。

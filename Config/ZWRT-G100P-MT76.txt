@@ -53,3 +53,9 @@ CONFIG_PACKAGE_kmod-zte-zx279201=y
 #--- 代理：Nikki（ZTE NPU TUN 兼容元包 + 标准 kmod-tun；内核内置，见 GENERAL.txt）----
 CONFIG_PACKAGE_kmod-npu-tun=y
 CONFIG_PACKAGE_kmod-tun=y
+
+#--- LAN Wake（局域网设备唤醒插件）-----------------------------------------
+# 源码由 Scripts/Packages.sh 从 adminchenyu/LAN-Wake v1.1.1 注入；
+# 上游 Makefile 依赖 etherwake，用它发送 WOL 魔术包。
+CONFIG_PACKAGE_luci-app-lan-wake=y
+CONFIG_PACKAGE_etherwake=y

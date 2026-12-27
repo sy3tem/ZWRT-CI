@@ -120,6 +120,43 @@ if [ -f "$MIHOMO_MK" ]; then
 	echo "mihomo package injected (built-in core $(stat -c %s "$MIHOMO_PKG_DIR/files/mihomo") bytes at /usr/bin/mihomo)"
 fi
 
+# ---- LAN Wake（局域网设备唤醒 LuCI 插件；固定上游 release）-------------------
+# adminchenyu/LAN-Wake 的仓库根目录本身就是 OpenWrt 包；它只依赖 luci-base、
+# rpcd 和 etherwake，前端只用标准 LuCI view/rpc/ui，不依赖 iStoreOS 私有模块。
+# 固定 tag 和 commit 保证可复现；只拷贝打包所需文件，不带 .git、dist IPK 和截图。
+LANWAKE_REF="v1.1.1"
+LANWAKE_COMMIT="893805ee2f57b4490cc38e0abfd1aa45f362a958"
+LANWAKE_SRC="$TREE_ROOT/.lanwake-src"
+lanwake_ok=0
+for attempt in 1 2 3; do
+	echo "lan-wake: cloning adminchenyu/LAN-Wake $LANWAKE_REF (attempt $attempt/3)"
+	rm -rf "$LANWAKE_SRC"
+	if git clone -q --depth=1 --branch "$LANWAKE_REF" \
+		https://github.com/adminchenyu/LAN-Wake.git "$LANWAKE_SRC"; then
+		lanwake_ok=1
+		break
+	fi
+	sleep 10
+done
+if [ "$lanwake_ok" != 1 ] || [ ! -f "$LANWAKE_SRC/Makefile" ] || \
+	[ ! -f "$LANWAKE_SRC/htdocs/luci-static/resources/view/lan-wake.js" ]; then
+	echo "::error::LAN-Wake source clone failed"
+	rm -rf "$LANWAKE_SRC"
+	exit 1
+fi
+lanwake_commit="$(git -C "$LANWAKE_SRC" rev-parse HEAD)"
+if [ "$lanwake_commit" != "$LANWAKE_COMMIT" ]; then
+	echo "::error::LAN-Wake $LANWAKE_REF commit mismatch: got $lanwake_commit, expected $LANWAKE_COMMIT"
+	rm -rf "$LANWAKE_SRC"
+	exit 1
+fi
+rm -rf "$PKG_PATH/luci-app-lan-wake"
+mkdir -p "$PKG_PATH/luci-app-lan-wake"
+cp -a "$LANWAKE_SRC/Makefile" "$LANWAKE_SRC/root" "$LANWAKE_SRC/htdocs" \
+	"$LANWAKE_SRC/po" "$LANWAKE_SRC/LICENSE" "$PKG_PATH/luci-app-lan-wake/"
+rm -rf "$LANWAKE_SRC"
+echo "lan-wake package injected: luci-app-lan-wake ($LANWAKE_REF, $LANWAKE_COMMIT)"
+
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
 RUST_FILE=$(find "$TREE_ROOT/feeds/packages/" -maxdepth 3 -type f -wholename "*/rust/Makefile" 2>/dev/null | head -1)
 if [ -n "$RUST_FILE" ] && [ -f "$RUST_FILE" ]; then
