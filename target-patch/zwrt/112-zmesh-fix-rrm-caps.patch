@@ -1,0 +1,29 @@
+--- a/package/fxfall/zmesh/zmesh/src/daemon/zmeshd_local_hapd.c
++++ b/package/fxfall/zmesh/zmesh/src/daemon/zmeshd_local_hapd.c
+@@ -589,7 +589,25 @@
+ 		} else if (strncmp(line, "ext_capab=", 10U) == 0) {
+ 			cli_out->btm_capable = parse_ext_capab_btm(line + 10U);
+ 		} else if (strncmp(line, "rrm_caps=", 9U) == 0) {
+-			cli_out->rrm_capable = true;
++			/*
++			 * hostapd prints rrm_caps= even for stations whose five
++			 * RRM capability octets are all zero.  Only mark the STA
++			 * as 802.11k capable when at least one capability bit is set;
++			 * otherwise zmesh sends Beacon Requests to a Wi-Fi 4 client
++			 * that cannot answer (observed on Xiaomi XiaoAi).
++			 */
++			const char *p = line + 9U;
++
++			for (; *p; p++) {
++				if (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
++					continue;
++				if (!isxdigit((unsigned char)*p))
++					break;
++				if (*p != '0') {
++					cli_out->rrm_capable = true;
++					break;
++				}
++			}
+ 		}
+ 	}
+ 	return true;
