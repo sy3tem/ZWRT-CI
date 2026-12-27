@@ -1,0 +1,195 @@
+--- a/package/fxfall/zmesh/zmesh/src/modules/zte_roompon/roompon.c
++++ b/package/fxfall/zmesh/zmesh/src/modules/zte_roompon/roompon.c
+@@ -320,6 +320,7 @@
+ 	json_object *zkv;	/* ZSCP fields (object of strings) */
+ 	json_object *mf_try;	/* the failed MF attempt, once it fell back */
+ 	bool mf_partial;	/* that MF attempt answered a partial STA list */
++	uint32_t wifi_sig;	/* credentials signature the request carries */
+ };
+ 
+ static LIST_HEAD(slaves);
+@@ -359,6 +360,8 @@
+ 
+ static void wifi_sync_tick(struct rp_slave *s);
+ static void wifi_list_store(struct rp_slave *s, json_object *root);
++static void poll_slave(struct rp_slave *s);
++static void drop_pending_queries(struct rp_slave *s);
+ 
+ /*
+  * syslog with its levels; prefixed, since the lines come from zmeshd.
+@@ -1142,7 +1145,14 @@
+ 	/* a new registration is a fresh chance to finish an interrupted sync */
+ 	s->wifi_attempt[0] = s->wifi_attempt[1] = 0;
+ 	s->wifi_next = 0;
++	s->radio_todo = 0;
++	s->radio_due = false;
+ 	push_registration(s);
++	/* The just-registered slave is in a plaintext RoomPON window: drop a
++	 * stale internal query that was lost during its TLS attempt and poll now,
++	 * instead of waiting for that timeout and then a full poll_interval. */
++	drop_pending_queries(s);
++	poll_slave(s);
+ }
+ 
+ /* ------------------------------------------------------------------ */
+@@ -1298,6 +1308,22 @@
+ 	if (m->mf_try)
+ 		json_object_put(m->mf_try);
+ 	free(m);
++}
++
++/* A slave just registered on a fresh plaintext connection: internal polls
++ * sent during its TLS attempt are lost. Drop them so the new poll can go
++ * out now instead of waiting for their 30 s timeout. RPC requests are kept. */
++static void drop_pending_queries(struct rp_slave *s)
++{
++	struct rp_mf *m, *mt;
++
++	list_for_each_entry_safe(m, mt, &mf_pending, list) {
++		if (m->deferred || memcmp(m->mac, s->mac, 6))
++			continue;
++		if (strncmp(m->cmd, "GET_FSU_", 8) && strncmp(m->cmd, "GET_FU_", 7))
++			continue;
++		req_free(m);
++	}
+ }
+ 
+ /*
+@@ -1613,6 +1639,7 @@
+ static bool poll_clients(struct rp_slave *s);
+ static void poll_radio(struct rp_slave *s);
+ static void poll_radio_next(struct rp_slave *s);
++static void poll_slave(struct rp_slave *s);
+ 
+ /* A station on a LAN port, by the interface name of its report */
+ static bool sta_wired(json_object *e)
+@@ -1697,6 +1724,7 @@
+ 	bool ok = false, partial = false, polled, stas;
+ 	bool wifi_list_ok, wifi_set_ok;
+ 	int wifi_set_idx = 0;
++	uint32_t wifi_set_sig = 0;
+ 
+ 	if (resp) {
+ 		if (m->proto == CH_MF)
+@@ -1731,6 +1759,7 @@
+ 
+ 		if (ix)
+ 			wifi_set_idx = atoi(ix);
++		wifi_set_sig = m->wifi_sig;
+ 	}
+ 	/* Going down: offline until it registers or talks again (touch_slave). */
+ 	if (ok && s && !strcmp(m->cmd, "SET_SFU_REBOOT")) {
+@@ -1758,9 +1787,9 @@
+ 		s->wifi_next = 0;
+ 	if (wifi_set_ok) {
+ 		if (wifi_set_idx > 0 && wifi_set_idx == s->wifi_idx[0])
+-			s->wifi_done[0] = host_wifi_sig;
++			s->wifi_done[0] = wifi_set_sig;
+ 		if (wifi_set_idx > 0 && wifi_set_idx == s->wifi_idx[1])
+-			s->wifi_done[1] = host_wifi_sig;
++			s->wifi_done[1] = wifi_set_sig;
+ 		s->wifi_next = 0;
+ 	}
+ 	/* the poll goes on: device info, stations, radios */
+@@ -3796,8 +3825,10 @@
+ 		return;
+ 	s->radio_due = false;
+ 	/*
+-	 * G2760 and newer ZSCP-only slaves ignore RadioType ALL; ask for the
+-	 * two bands separately. MF slaves keep the single ALL request.
++	 * A single RadioType ALL query can be lost while a ZSCP-only slave
++	 * reconnects (its TLS attempt hits the 23003 listener). Read 2.4G and
++	 * 5G separately so one lost answer does not drop both radio entries.
++	 * MF slaves keep the single ALL request.
+ 	 */
+ 	if (!mf && zscp) {
+ 		s->radio_todo = 3;
+@@ -5531,9 +5562,11 @@
+ 		snprintf(nd->serial_number, sizeof(nd->serial_number), "%s", v);
+ 	if ((v = jstr(s->br0, "DeviceType")) && *v)
+ 		snprintf(nd->model, sizeof(nd->model), "%s", v);
+-	if ((v = jstr(s->br0, "Manufacturer")) && *v)
+-		snprintf(nd->vendor, sizeof(nd->vendor), "%s", v);
+-	else if (!nd->vendor[0])
++	if ((v = jstr(s->br0, "Manufacturer")) || (v = jstr(s->br0, "ManuFacturer")) ||
++	    (v = jstr(s->br0, "ManuFacture"))) {
++		if (*v)
++			snprintf(nd->vendor, sizeof(nd->vendor), "%s", v);
++	} else if (!nd->vendor[0])
+ 		snprintf(nd->vendor, sizeof(nd->vendor), "ZTE");
+ 	if ((v = jstr(s->br0, "SoftwareVersion")) && *v)
+ 		snprintf(nd->fw_ver, sizeof(nd->fw_ver), "%s", v);
+@@ -5804,6 +5837,7 @@
+ 	pset(m->zkv, "ENCRYPT", enc);
+ 	if (host_wifi_enc[b] != 0U && host_wifi_psk[b][0])
+ 		pset(m->zkv, "PWD", host_wifi_psk[b]);
++	m->wifi_sig = host_wifi_sig;
+ 	s->wifi_attempt[b]++;
+ 	s->wifi_next = now + 20;
+ 	rp_log(LOG_DEBUG, "wifi sync: set %s SSID index %s on %s (try %u)",
+--- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/view/zmesh/roompon.js
++++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/view/zmesh/roompon.js
+@@ -257,13 +257,34 @@
+ 		]);
+ 	},
+ 
+-	onuBySn: function(fttr, sn) {
++	onuBySn: function(fttr, sn, mac) {
+ 		var onus = (fttr && fttr.onus) || [];
+-		if (!sn)
++		var keys = [];
++		if (sn) {
++			keys.push(String(sn).toUpperCase());
++			var m = String(sn).toUpperCase().match(/[A-Z]{4}[0-9A-F]{8}/);
++			if (m)
++				keys.push(m[0]);
++		}
++		/* G2760: RoomPON device SN is 01300<MAC>; the OLT GPON SN is
++		 * ASCII hex of the first two MAC bytes + the last four MAC bytes. */
++		var plain = String(mac || '').replace(/:/g, '').toLowerCase();
++		if (/^[0-9a-f]{12}$/.test(plain)) {
++			var up = plain.slice(0, 4).toUpperCase();
++			var vendor = '';
++			for (var i = 0; i < 4; i++) {
++				var v = '0123456789ABCDEF'.indexOf(up.charAt(i));
++				if (v < 0) { vendor = ''; break; }
++				vendor += ('0' + (v < 10 ? 48 + v : 65 + v - 10).toString(16)).slice(-2);
++			}
++			if (vendor.length === 8)
++				keys.push((vendor + plain.slice(4)).toUpperCase());
++			keys.push(plain.toUpperCase());
++		}
++		if (!keys.length)
+ 			return null;
+-		sn = String(sn).toUpperCase();
+ 		for (var i = 0; i < onus.length; i++)
+-			if (String(onus[i].sn || '').toUpperCase() === sn)
++			if (keys.indexOf(String(onus[i].sn || '').toUpperCase()) >= 0)
+ 				return onus[i];
+ 		return null;
+ 	},
+@@ -337,11 +358,13 @@
+ 			var report = info.report || {};
+ 			var rows = [
+ 				[ '型号', report.DeviceType || '-' ],
+-				[ '厂商', report.Manufacturer || '-' ],
++				[ '厂商', report.Manufacturer || report.ManuFacturer ||
++					report.ManuFacture || '-' ],
+ 				[ '序列号', report.SN || '-' ],
+ 				[ '硬件版本', report.HardwareVersion || '-' ],
+ 				[ '软件版本', report.SoftwareVersion || '-' ],
+-				[ '上行类型', uplinkType(report.UpLinkType) ],
++				[ '上行类型', uplinkType(report.UpLinkType != null ? report.UpLinkType :
++					report.UPLINKTYPE) ],
+ 				[ '端口', report.SupportedUniPorts || '-' ],
+ 				[ 'LAN 地址', info.ip || '-' ],
+ 				[ '区域码', info.region_code != null ? String(info.region_code) : '-' ],
+@@ -689,7 +712,7 @@
+ 			]);
+ 
+ 		var rows = slaves.map(function(s) {
+-			var onu = self.onuBySn(fttr, s.SN);
++			var onu = self.onuBySn(fttr, s.SN, s.mac);
+ 			var noMf = !s.mf ? '该从光猫未声明 MF（event 31），ZSCP 没有此操作' : null;
+ 			var acts = [
+ 				E('button', { 'class': 'btn cbi-button', 'click': function() { self.openDetails(s, st); } }, '详情'), ' ',
