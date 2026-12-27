@@ -1,0 +1,74 @@
+--- a/package/fxfall/zmesh/zmesh/src/modules/zte_roompon/roompon.c
++++ b/package/fxfall/zmesh/zmesh/src/modules/zte_roompon/roompon.c
+@@ -277,6 +277,7 @@
+ 	uint8_t wifi_attempt[2];	/* SET tries for the current credentials */
+ 	uint32_t wifi_done[2];	/* signature the band was set for, 0 = not yet */
+ 	time_t wifi_next;	/* monotonic s of the next query or SET */
++	uint8_t radio_todo;	/* ZSCP-only: bands left to read, bit 0 2.4G, bit 1 5G */
+ };
+ 
+ struct rp_conn {
+@@ -1611,6 +1612,7 @@
+ static void sta_note(struct rp_slave *s, const char *key, bool joined);
+ static bool poll_clients(struct rp_slave *s);
+ static void poll_radio(struct rp_slave *s);
++static void poll_radio_next(struct rp_slave *s);
+ 
+ /* A station on a LAN port, by the interface name of its report */
+ static bool sta_wired(json_object *e)
+@@ -1764,6 +1766,8 @@
+ 	/* the poll goes on: device info, stations, radios */
+ 	if ((polled && !poll_clients(s)) || stas || (s && s->radio_due))
+ 		poll_radio(s);
++	if (s && s->radio_todo)
++		poll_radio_next(s);
+ 	if (s && s->registered)
+ 		wifi_sync_tick(s);
+ }
+@@ -3791,6 +3795,15 @@
+ 	if (!s->radio_due || poll_pending(s))
+ 		return;
+ 	s->radio_due = false;
++	/*
++	 * G2760 and newer ZSCP-only slaves ignore RadioType ALL; ask for the
++	 * two bands separately. MF slaves keep the single ALL request.
++	 */
++	if (!mf && zscp) {
++		s->radio_todo = 3;
++		poll_radio_next(s);
++		return;
++	}
+ 	m = req_new(s, mf ? CH_MF : CH_ZSCP, mf ? r.mf : r.zscp);
+ 	if (!m)
+ 		return;
+@@ -3804,6 +3817,30 @@
+ 		m->mfp = f;
+ 	else
+ 		json_object_put(f);
++	req_start(NULL, s, m, 0);
++}
++
++/* One ZSCP-only radio band per request: the next band goes out on the answer. */
++static void poll_radio_next(struct rp_slave *s)
++{
++	json_object *f;
++	struct rp_mf *m;
++	int b;
++
++	if (poll_pending(s))
++		return;
++	for (b = 0; b < 2; b++)
++		if (s->radio_todo & (1U << b))
++			break;
++	if (b >= 2)
++		return;
++	s->radio_todo &= (uint8_t)~(1U << b);
++	m = req_new(s, CH_ZSCP, "GET_FSU_WLAN_RADIO_INFO");
++	if (!m)
++		return;
++	f = json_object_new_object();
++	json_object_object_add(f, "RadioType", json_object_new_string(b ? "5G" : "2.4G"));
++	m->zkv = f;
+ 	req_start(NULL, s, m, 0);
+ }
+ 
