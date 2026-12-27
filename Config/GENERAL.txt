@@ -222,3 +222,4 @@ CONFIG_PACKAGE_luci-app-zmesh=y
 CONFIG_PACKAGE_zmeshd=y
 CONFIG_PACKAGE_zmeshd-ir=y
 CONFIG_PACKAGE_zmesh-ctl=y
+CONFIG_PACKAGE_zmesh-backhaul=y
