@@ -1,0 +1,153 @@
+--- a/package/fxfall/zmesh/zmesh/src/modules/zte_roompon/roompon.c
++++ b/package/fxfall/zmesh/zmesh/src/modules/zte_roompon/roompon.c
+@@ -4323,7 +4323,24 @@
+ U_QUERY(u_pon_info, r_pon)
+ U_QUERY(u_clients, r_clients)
+ U_QUERY(u_wifi, r_wifi)
+-U_QUERY(u_lan_info, r_lan)
++
++/* G2760's GET_FSU_LAN_INFO wants PortIndex; without it the answer is Status -1.
++ * PortIndex 1 returns the whole LanInfoList on G2760 and is harmless on older
++ * ZSCP slaves, which ignore the field. */
++static int u_lan_info(struct rp_call *ctx, const char *method, json_object *msg)
++{
++	json_object *tb[__A_MAX], *zkv;
++	struct rp_slave *s;
++
++	(void)method;
++	rp_args_parse(arg_pol, __A_MAX, tb, msg);
++	s = arg_slave(tb);
++	if (!s)
++		return RP_ST_NOT_FOUND;
++	zkv = json_object_new_object();
++	pset(zkv, "PortIndex", "1");
++	return route_call(ctx, s, &r_lan, NULL, zkv, false, NULL);
++}
+ 
+ /* Optional params.MAC: one station (12 hex), else all (G1615 0x2a528). */
+ static int u_ext_clients(struct rp_call *ctx, const char *method, json_object *msg)
+@@ -4530,10 +4547,31 @@
+ 				   RP_ST_INVALID_ARGUMENT);
+ 	if (!s->registered)
+ 		return RP_ST_NO_DATA;
+-	if (!slave_supports(s, RP_EV_MF_CMDREQ))
+-		return mgmt_refuse(ctx, s, method,
+-				   "the slave does not list MF (event 31); ZSCP has no reboot",
+-				   RP_ST_NOT_SUPPORTED);
++	if (!slave_supports(s, RP_EV_MF_CMDREQ)) {
++		if (!slave_supports(s, RP_EV_ZSCP_OPEREQ))
++			return mgmt_refuse(ctx, s, method,
++					   "the slave lists neither MF (event 31) nor ZSCP (event 17)",
++					   RP_ST_NOT_SUPPORTED);
++		/* G2760: ZSCP SET_FSU_REBOOT, no parameters and no answer before the
++		 * reboot. Reply at once; the slave registers again when it is back. */
++		m = req_new(s, CH_ZSCP, "SET_FSU_REBOOT");
++		if (!m)
++			return RP_ST_UNKNOWN_ERROR;
++		m->zkv = json_object_new_object();
++		m->is_set = m->maybe_done = true;
++		if (req_start(NULL, s, m, 0))
++			return RP_ST_UNKNOWN_ERROR;
++		s->reboot_at = mono();
++		s->online = false;
++		rp_log(LOG_NOTICE, "slave %s reboots (ZSCP)", s->mac_str);
++		slave_notify(s, "slave.offline", NULL);
++		rp_bb_init(&bb);
++		rp_bb_add_bool(&bb, "ok", 1);
++		rp_bb_add_string(&bb, "cmd", "SET_FSU_REBOOT");
++		rp_bb_add_string(&bb, "via", "zscp");
++		rp_bb_add_string(&bb, "note", "reboot requested");
++		return rp_reply(ctx, bb.head);
++	}
+ 	m = req_new(s, CH_MF, r_reboot.mf);
+ 	if (!m)
+ 		return RP_ST_UNKNOWN_ERROR;
+--- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/view/zmesh/roompon.js
++++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/view/zmesh/roompon.js
+@@ -126,6 +126,46 @@
+ var callSetRadio = slaveCall('set_radio', [ 'mac', 'params', 'confirm' ]);
+ var callUpgrade = slaveCall('upgrade', [ 'mac', 'path', 'autoreboot', 'confirm' ]);
+ var callWanled = slaveCall('wanled', [ 'mac', 'state' ]);
++
++/* G2760 has no MF: its radio and neighbor lists are read per band. */
++function readRadios(mac, useMf) {
++	if (useMf)
++		return callRadio(mac, 'ALL');
++	return Promise.all([ callRadio(mac, '2.4G'), callRadio(mac, '5G') ]).then(function(rs) {
++		var list = [], ok = true, err = '';
++		rs.forEach(function(r) {
++			var info = r && r.response && r.response.result && r.response.result.FSUList &&
++				r.response.result.FSUList.radioinfo;
++			if (r && r.ok !== false && Array.isArray(info))
++				list = list.concat(info);
++			else {
++				ok = false;
++				err = (r && r.error) || '从光猫未应答';
++			}
++		});
++		return { ok: ok, via: 'zscp', error: err,
++			response: { result: { FSUList: { radioinfo: list } } } };
++	});
++}
++
++function readNeighbors(mac, useMf) {
++	if (useMf)
++		return callNeighbor(mac, 'ALL');
++	return Promise.all([ callNeighbor(mac, '2.4G'), callNeighbor(mac, '5G') ]).then(function(rs) {
++		var list = [], ok = true, err = '';
++		rs.forEach(function(r) {
++			var l = r && r.response && r.response.result && r.response.result.List;
++			if (r && r.ok !== false && Array.isArray(l))
++				list = list.concat(l);
++			else {
++				ok = false;
++				err = (r && r.error) || '从光猫未应答';
++			}
++		});
++		return { ok: ok, via: 'zscp', error: err,
++			response: { result: { List: list } } };
++	});
++}
+ 
+ /*
+  * SET_FU_RADIO_INFO FrequencyWidth values (G1615 mf_mqtt handler 0x24120).
+@@ -492,9 +532,9 @@
+ 					btn('LAN 口', function() { self.showResult('LAN 口（ZSCP）', callLanInfo(mac)); },
+ 						!info.zscp, noZscp), ' ',
+ 					btn('Wi-Fi', function() { self.showResult('Wi-Fi', callWifi(mac)); }), ' ',
+-					btn('射频', function() { self.showResult('射频', callRadio(mac, 'ALL')); }), ' ',
+-					btn('周边 Wi-Fi', function() { self.showResult('周边 Wi-Fi', callNeighbor(mac, 'ALL')); },
+-						!info.mf, !info.mf ? '全部频段只能通过 MF 查询' : null), ' ',
++					btn('射频', function() { self.showResult('射频', readRadios(mac, info.mf)); }), ' ',
++					btn('周边 Wi-Fi', function() { self.showResult('周边 Wi-Fi', readNeighbors(mac, info.mf)); },
++						!any, !any ? noZscp : null), ' ',
+ 					btn('射频设置…', function() { self.editRadio(s); }, !st.allow_mf_set,
+ 						!st.allow_mf_set ? '需先在设置中允许修改从光猫设置' : null)
+ 				] : E('p', {}, '该从光猫未声明支持 MF 或 ZSCP 指令。')),
+@@ -516,7 +556,7 @@
+ 		var self = this;
+ 		var mac = s.mac;
+ 		ui.showModal([ txt('射频设置 ' + mac) ], [ E('p', { 'class': 'spinning' }, '正在向从光猫读取射频参数…') ]);
+-		callRadio(mac, 'ALL').then(function(res) {
++		readRadios(mac, s.mf).then(function(res) {
+ 			/* MF: radioInfo, ZSCP: FSUList.radioinfo */
+ 			var radios = findKey(res && res.response, [ 'radioInfo', 'radioinfo', 'RadioInfo' ]);
+ 			if (res && res.ok === false)
+@@ -713,13 +753,14 @@
+ 
+ 		var rows = slaves.map(function(s) {
+ 			var onu = self.onuBySn(fttr, s.SN, s.mac);
+-			var noMf = !s.mf ? '该从光猫未声明 MF（event 31），ZSCP 没有此操作' : null;
++			var noMf = !s.mf && !s.zscp ? '该从光猫未声明 MF 或 ZSCP' : null;
++			var noUpgrade = !s.mf ? '该从光猫未声明 MF（event 31），当前升级只支持 MF' : null;
+ 			var acts = [
+ 				E('button', { 'class': 'btn cbi-button', 'click': function() { self.openDetails(s, st); } }, '详情'), ' ',
+ 				E('button', { 'class': 'btn cbi-button', 'click': function() { self.doReboot(s); },
+-					'title': noMf, 'disabled': (!s.registered || !s.mf) ? 'disabled' : null }, '重启'), ' ',
++					'title': noMf, 'disabled': (!s.registered || (!s.mf && !s.zscp)) ? 'disabled' : null }, '重启'), ' ',
+ 				E('button', { 'class': 'btn cbi-button', 'click': function() { self.doUpgrade(s); },
+-					'title': noMf, 'disabled': (!s.registered || !s.mf) ? 'disabled' : null }, '升级'), ' ',
++					'title': noUpgrade, 'disabled': (!s.registered || !s.mf) ? 'disabled' : null }, '升级'), ' ',
+ 				E('button', { 'class': 'btn cbi-button', 'click': function() { self.doResync(s); } }, '重新同步'), ' ',
+ 				E('button', { 'class': 'btn cbi-button cbi-button-remove',
+ 					'click': function() { self.doForget(s, container); } }, '移除')
