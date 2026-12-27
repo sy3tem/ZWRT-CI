@@ -27,3 +27,18 @@
  		}
  	}
  	return true;
+--- a/package/fxfall/zmesh/zmesh/src/daemon/zmeshd_roam.c
++++ b/package/fxfall/zmesh/zmesh/src/daemon/zmeshd_roam.c
+@@ -780,6 +780,12 @@
+ 
+ 	if (!eng->meas_req || e->meas_unsup || cur->slot != 0U)
+ 		return false;
++	/* Never send 802.11k Beacon Requests to a client that did not
++	 * advertise RRM capability (e.g. Wi-Fi 4 IoT clients such as XiaoAi). */
++	if ((e->cap_flags & ZMESH_STA_CAP_RRM) == 0U) {
++		e->meas_unsup = true;
++		return false;
++	}
+ 	for (j = 0U; j < cand_count && n < ZMESH_ROAM_MEAS_LIST; ++j) {
+ 		const struct zmesh_roam_cand_bss *c = &cands[j];
+ 
