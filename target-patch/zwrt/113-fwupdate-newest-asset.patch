@@ -1,0 +1,36 @@
+--- a/package/utils/fwupdate/files/fwupdate.uc
++++ b/package/utils/fwupdate/files/fwupdate.uc
+@@ -230,6 +230,8 @@
+ }
+ 
+ function release_image(rel, dev) {
++	let best = null;
++
+ 	for (let a in rel.assets || []) {
+ 		let name = a.name || '';
+ 		let parsed = null;
+@@ -243,9 +245,14 @@
+ 		if (!parsed || !model_matches(name, dev.keys, dev.source != 'manual'))
+ 			continue;
+ 
++		/* ZWRT-CI reuses one release per day and appends newer Beta builds, so
++		 * the first matching asset is the oldest. Pick the highest version. */
++		if (best && !newer_parsed(parsed, best.parsed))
++			continue;
++
+ 		let sha256 = match(a.digest || '', /^sha256:([0-9a-f]{64})$/);
+ 
+-		return {
++		best = {
+ 			name: name,
+ 			url: a.browser_download_url,
+ 			size: a.size,
+@@ -254,7 +261,7 @@
+ 		};
+ 	}
+ 
+-	return null;
++	return best;
+ }
+ 
+ function fetch_releases(cfg) {
