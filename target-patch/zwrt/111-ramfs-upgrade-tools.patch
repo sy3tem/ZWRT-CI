@@ -1,0 +1,23 @@
+--- a/package/base-files/files/lib/upgrade/stage2
++++ b/package/base-files/files/lib/upgrade/stage2
+@@ -41,8 +41,8 @@
+ 		pivot_root mount_root reboot sync kill sleep		\
+ 		md5sum hexdump cat zcat dd tar gzip			\
+ 		ls basename find cp mv rm mkdir rmdir mknod touch chmod \
+-		'[' printf wc grep awk sed cut sort tail		\
+-		mtd partx losetup mkfs.ext4 nandwrite flash_erase	\
++		'[' printf wc grep awk sed cut sort tail tr sha256sum head	\
++		mtd partx losetup mkfs.ext4 nandwrite nanddump flash_erase	\
+ 		ubiupdatevol ubiattach ubiblock ubiformat		\
+ 		ubidetach ubirsvol ubirmvol ubimkvol			\
+ 		snapshot snapshot_tool date logger			\
+@@ -171,5 +171,9 @@
+ 	switch_to_ramfs
+ fi
+ 
++# Release any CWD reference to the old overlayfs root before do_stage2
++# removes UBI volumes (G100P must drop rootfs_data before rewriting rootfs).
++cd /
++
+ # Exec new shell from ramfs
+ exec /bin/busybox ash -c "$COMMAND"
