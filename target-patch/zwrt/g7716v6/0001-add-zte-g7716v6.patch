@@ -1,9 +1,9 @@
 diff --git a/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
 new file mode 100644
-index 0000000000000000000000000000000000000000..c4d53374b58649061bcafe9fc67a3af4777d405d
+index 0000000000000000000000000000000000000000..9e046e75fbebafc2962b81ec812443b7874842cc
 --- /dev/null
 +++ b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
-@@ -0,0 +1,597 @@
+@@ -0,0 +1,617 @@
 +// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
 +/*
 + * Device tree for ZTE ZXHN G7716V6 (ZX279133 + ZX279201 + QCN9224 Wi-Fi 7,
@@ -149,8 +149,10 @@ index 0000000000000000000000000000000000000000..c4d53374b58649061bcafe9fc67a3af4
 +
 +	/*
 +	 * Front- and rear-panel direct SoC GPIO LEDs (all 13 active-low).
-+	 * G7716V6 is the 1 GiB sibling of G7715V5 HW V2.0 (vid=115); keep the
-+	 * direct-GPIO map pending visual verification on the G7716V6 shell.
++	 * G7716V6 is the 1 GiB sibling of G7715V5 HW V2.0 (vid=115). The LAN
++	 * pins use the straight order shared by the other ZTE ZX279133 direct
++	 * GPIO boards; the inherited G7715V5 cross order lit the panel LAN4
++	 * lamp for a physical LAN2 link on G7716V6.
 +	 */
 +	leds {
 +		compatible = "gpio-leds";
@@ -231,7 +233,7 @@ index 0000000000000000000000000000000000000000..c4d53374b58649061bcafe9fc67a3af4
 +		led-lan2 {
 +			color = <LED_COLOR_ID_GREEN>;
 +			function = "lan2";
-+			gpios = <&gpio4 5 GPIO_ACTIVE_LOW>;
++			gpios = <&gpio4 3 GPIO_ACTIVE_LOW>;
 +			default-state = "off";
 +		};
 +
@@ -245,7 +247,7 @@ index 0000000000000000000000000000000000000000..c4d53374b58649061bcafe9fc67a3af4
 +		led-lan4 {
 +			color = <LED_COLOR_ID_GREEN>;
 +			function = "lan4";
-+			gpios = <&gpio4 3 GPIO_ACTIVE_LOW>;
++			gpios = <&gpio4 5 GPIO_ACTIVE_LOW>;
 +			default-state = "off";
 +		};
 +	};
@@ -314,6 +316,15 @@ index 0000000000000000000000000000000000000000..c4d53374b58649061bcafe9fc67a3af4
 +			zte,woe-offload;
 +		};
 +	};
++};
++
++/*
++ * Release p1-1 (gpio1.0 = GPIO16) from SSP0 for the MDIO1 2.5G PHY reset,
++ * matching the upstream G7615V2/G7615AV5 ZX279051 boards. SSP0 still reaches
++ * ZX279201 over the remaining four pins.
++ */
++&ssp0_pins {
++	pins = "p1-0", "p1-2", "p1-3", "p1-4";
 +};
 +
 +&ssp0 {
@@ -388,6 +399,15 @@ index 0000000000000000000000000000000000000000..c4d53374b58649061bcafe9fc67a3af4
 +	pinctrl-names = "default";
 +	pinctrl-0 = <&mdio1_pins>;
 +	status = "okay";
++
++	/*
++	 * PHY_RST = GPIO16 = gpio1.0 (p1-1), active-low, as on the upstream
++	 * G7615V2/G7615AV5 ZX279051 boards. The MDIO bus core asserts the
++	 * reset for 50 ms before scanning and waits 300 ms after release.
++	 */
++	reset-gpios = <&gpio1 0 GPIO_ACTIVE_LOW>;
++	reset-delay-us = <50000>;
++	reset-post-delay-us = <300000>;
 +
 +	/*
 +	 * ZTE ZX279051 (PHY ID 0x000084b9) reports its ID in MMD7 register 2,
