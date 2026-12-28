@@ -211,6 +211,7 @@ cat > "$UDIR/98-zte-product-name" <<'EOF'
 board="$(cat /tmp/sysinfo/board_name 2>/dev/null)"
 case "$board" in
 zte,g7615v2) product="ZXHN G7615V2" ;;
+zte,g7716v6) product="ZXHN G7716V6" ;;
 zte,g7615*)  product="ZXHN G7615" ;;
 *) exit 0 ;;
 esac

@@ -168,6 +168,8 @@ jobs:
             ZWRT-*-WIFI) echo "WRT_WIFI_MARK=wifi-" >> $GITHUB_ENV ;;
             # 开源 mt76 变体：wifi-mt76-，和 vendor mtwifi 的 wifi- 分开
             ZWRT-*-MT76) echo "WRT_WIFI_MARK=wifi-mt76-" >> $GITHUB_ENV ;;
+            # 开源 ath12k 变体（QCN9224 Wi-Fi 7）：wifi-ath12k-
+            ZWRT-*-ATH12K) echo "WRT_WIFI_MARK=wifi-ath12k-" >> $GITHUB_ENV ;;
             *)        echo "WRT_WIFI_MARK="         >> $GITHUB_ENV ;;
           esac
 
@@ -518,7 +520,7 @@ jobs:
             # PCIe 根复合体，在没有 Wi-Fi 的板子上探测就是挂死。有 Wi-Fi 的机型
             # 配置名里带 wifi / g7615v2，跳过这段。
             case "${WRT_CONFIG^^}" in
-              *WIFI*|*MT76*) echo "  wifi-skip  ${WRT_CONFIG} is a Wi-Fi config" ;;
+              *WIFI*|*MT76*|*ATH12K*) echo "  wifi-skip  ${WRT_CONFIG} is a Wi-Fi config" ;;
               *)
                 WIFI_HIT="$(grep -E "^(kmod-mac80211|kmod-cfg80211|kmod-mt76[^ ]*|kmod-mt7915e|kmod-mt7916-firmware|kmod-zte-mt7916-mtwifi|zte-mtwifi-support|wifi-scripts|hostapd[^ ]*|wpad[^ ]*) " "$MAN" || true)"
                 if [ -n "$WIFI_HIT" ]; then
