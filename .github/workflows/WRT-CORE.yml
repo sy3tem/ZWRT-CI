@@ -500,20 +500,64 @@ jobs:
                 rc=1
               fi
             done
-            for PKG in luci-app-zte-pon luci-app-zte-sqm luci-theme-maofan maofan-data luci-app-maofan; do
+            for PKG in luci-app-zte-pon luci-app-zte-sqm; do
               if grep -qE "^$PKG " "$MAN"; then
                 echo "  ok    $PKG"
               else
                 echo "::warning file=$MAN::$PKG missing from the image"
               fi
             done
-            # 全系统一 MaoFan 主题：旧的 Vantage 主题/仪表盘/流量统计不应再进镜像
+            if [ "$WRT_THEME" = "footstrap" ]; then
+              for PKG in luci-theme-footstrap; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::error file=$MAN::$PKG missing from the image"
+                  rc=1
+                fi
+              done
+              # 本机型已切 Footstrap，旧的 MaoFan 包不应残留
+              for PKG in luci-theme-maofan luci-app-maofan maofan-data maofan-stun; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::obsolete MaoFan package in Footstrap image: $PKG"
+                  rc=1
+                fi
+              done
+            else
+              for PKG in luci-theme-maofan maofan-data luci-app-maofan; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::warning file=$MAN::$PKG missing from the image"
+                fi
+              done
+            fi
+            # 旧的 Vantage 主题/仪表盘/流量统计不应再进镜像
             for PKG in luci-theme-vantage luci-app-vantage luci-app-vantage-traffic; do
               if grep -qE "^$PKG " "$MAN"; then
                 echo "::error file=$MAN::obsolete Vantage package in image: $PKG"
                 rc=1
               fi
             done
+
+            # G7716V6 单独启用 Docker、移除 Nikki/Mihomo：按机型验收，不影响其他机型
+            if [ "$WRT_CONFIG" = "ZWRT-G7716V6-ATH12K" ]; then
+              for PKG in docker dockerd containerd runc tini docker-compose \
+                         luci-app-dockerman luci-i18n-dockerman-zh-cn; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::error file=$MAN::G7716V6 expected Docker package missing: $PKG"
+                  rc=1
+                fi
+              done
+              for PKG in nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::G7716V6 should not ship Nikki/Mihomo: $PKG"
+                  rc=1
+                fi
+              done
+            fi
 
             # Wi-Fi 隔离（2026-12-03 反馈）：不带 Wi-Fi 的 ZTE 机型（HX5 这类
             # 光猫没有无线）镜像里绝不能出现无线驱动/服务 —— 无线栈会去碰

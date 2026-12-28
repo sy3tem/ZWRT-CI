@@ -99,22 +99,43 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	fi
 	echo "post-defconfig: ZTE 栈齐全（NPU + PON + 用户态）"
 
-	# ---- 内置组件（Nikki 代理 + 内置 Mihomo 内核）-------------------------
-	# 这两项由 Packages.sh 注入的 nikki/luci-app-nikki 与 target-patch/mihomo
-	# 提供的预编译内核包提供；如果 defconfig 静默丢了符号，固件会缺代理或内核。
+	# ---- 内置组件（Nikki/Mihomo 仅未关闭机型；Tailscale 全机型）----------
+	# 设备配置显式关闭 Nikki 时（目前只有 G7716V6），还要确认这些包没有进镜像。
 	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。
 	if [ "${WRT_TEST:-}" != "true" ]; then
+		nikki_off=0
+		if grep -q '^CONFIG_PACKAGE_luci-app-nikki=n' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+			nikki_off=1
+		fi
+		if [ "$nikki_off" = 1 ]; then
+			unexpected=""
+			for sym in luci-app-nikki nikki mihomo; do
+				grep -q "^CONFIG_PACKAGE_${sym}=y" .config && unexpected="$unexpected $sym"
+			done
+			if [ -n "$unexpected" ]; then
+				echo "::error::配置已禁用 Nikki，但 .config 仍选中:$unexpected"
+				exit 1
+			fi
+			echo "post-defconfig: Nikki/Mihomo 已按机型禁用"
+		else
+			missing_builtin=""
+			grep -q '^CONFIG_PACKAGE_luci-app-nikki=y' .config || missing_builtin="$missing_builtin luci-app-nikki"
+			grep -q '^CONFIG_PACKAGE_nikki=y' .config || missing_builtin="$missing_builtin nikki"
+			grep -q '^CONFIG_PACKAGE_mihomo=y' .config || missing_builtin="$missing_builtin mihomo"
+			if [ -n "$missing_builtin" ]; then
+				echo "::error::ZWRT 缺少内置组件:$missing_builtin"
+				exit 1
+			fi
+			echo "post-defconfig: 内置组件齐全（nikki + mihomo）"
+		fi
 		missing_builtin=""
-		grep -q '^CONFIG_PACKAGE_luci-app-nikki=y' .config || missing_builtin="$missing_builtin luci-app-nikki"
-		grep -q '^CONFIG_PACKAGE_nikki=y' .config || missing_builtin="$missing_builtin nikki"
-		grep -q '^CONFIG_PACKAGE_mihomo=y' .config || missing_builtin="$missing_builtin mihomo"
 		grep -q '^CONFIG_PACKAGE_tailscale=y' .config || missing_builtin="$missing_builtin tailscale"
 		grep -q '^CONFIG_PACKAGE_luci-app-tailscale-community=y' .config || missing_builtin="$missing_builtin luci-app-tailscale-community"
 		if [ -n "$missing_builtin" ]; then
 			echo "::error::ZWRT 缺少内置组件:$missing_builtin"
 			exit 1
 		fi
-		echo "post-defconfig: 内置组件齐全（nikki + mihomo + tailscale）"
+		echo "post-defconfig: 内置组件齐全（tailscale）"
 	fi
 
 	# ---- Wi-Fi 隔离（2026-12-03 反馈）------------------------------------

@@ -8,7 +8,7 @@
 #   target-patch/zwrt/*.patch   按文件名顺序 git apply；补丁是上游对齐的增量
 #   target-patch/zwrt/<file>    同一个文件的副本，补丁打不上时做文件级兜底
 #
-# 目前主题相关：首启默认从上游的 Design 换成 luci-theme-maofan（全系统一）。
+# 目前主题相关：首启默认主题由 WRT_THEME 决定（G7716V6=Footstrap，其余=MaoFan）。
 # 上游改了那个目录的写法时，补丁会失败，这里退回直接铺文件，并打 warning ——
 # 编译不因此中断，但日志里会明确提示去看一眼。
 #
@@ -151,11 +151,25 @@ if [ -d ./tmp ]; then
 	echo "[1] 清掉 tmp/.targetinfo + tmp/info（设备元数据会重新生成）"
 fi
 
-# ---- 2) 兜底 + 校验：首启默认主题 = luci-theme-maofan ----
+# ---- 2) 兜底 + 校验：首启默认主题（Footstrap / MaoFan）----
+# G7716V6 的 Footstrap 首启脚本使用独立文件名，保留配置升级时也会执行。
 mkdir -p "$ZTE_UD"
-if [ ! -f "$THEME_UD" ] || ! grep -q 'maofan-v1' "$THEME_UD"; then
-	install -D -m 755 "$TPL/99-zx279133-theme-ci" "$THEME_UD"
-	echo "[2] 99-zx279133-theme-ci 已铺入（文件级兜底）"
+if [ "${WRT_THEME:-maofan}" = "footstrap" ]; then
+	THEME_NAME="footstrap"
+	THEME_MARKER="footstrap-v1"
+	THEME_TEMPLATE="$TPL/99-zx279133-theme-footstrap-ci"
+	THEME_TARGET="$ZTE_UD/99-zx279133-theme-footstrap"
+	# 不把旧的 MaoFan 首启脚本带进 Footstrap 镜像。
+	rm -f "$THEME_UD"
+else
+	THEME_NAME="maofan"
+	THEME_MARKER="maofan-v1"
+	THEME_TEMPLATE="$TPL/99-zx279133-theme-ci"
+	THEME_TARGET="$THEME_UD"
+fi
+if [ ! -f "$THEME_TARGET" ] || ! grep -q "$THEME_MARKER" "$THEME_TARGET"; then
+	install -D -m 755 "$THEME_TEMPLATE" "$THEME_TARGET"
+	echo "[2] $(basename "$THEME_TARGET") 已铺入（文件级兜底）"
 
 # ---- 98-zwrt-defaults: sqm-npu / bbr / wifi defaults ----
 if [ -f "$TPL/98-zwrt-defaults" ]; then
@@ -164,10 +178,10 @@ if [ -f "$TPL/98-zwrt-defaults" ]; then
 fi
 
 fi
-if grep -q 'maofan-v1' "$THEME_UD"; then
-	echo "[2] 默认主题 = luci-theme-maofan（首启覆盖上游的 Design）"
+if grep -q "$THEME_MARKER" "$THEME_TARGET"; then
+	echo "[2] 默认主题 = luci-theme-$THEME_NAME（首启覆盖上游的 Design）"
 else
-	echo "::error::默认主题没改成 luci-theme-maofan"
+	echo "::error::默认主题没改成 luci-theme-$THEME_NAME"
 	exit 1
 fi
 
@@ -261,7 +275,7 @@ esac
 if [ -f "$ZTE_UD/99-zx279133-theme" ]; then
 	echo "[3] 上游 99-zx279133-theme 在位，我们的脚本排在它后面"
 else
-	echo "::warning::上游 99-zx279133-theme 不见了（改了名？），确认 maofan 首启默认是否还有效"
+	echo "::warning::上游 99-zx279133-theme 不见了（改了名？），确认主题首启默认是否还有效"
 fi
 
 # ---- 4) ZTE 栈落点自检：对应 profile 必须在这棵树里 ----

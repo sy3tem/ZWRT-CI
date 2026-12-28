@@ -1,0 +1,24 @@
+#!/bin/sh
+# ZWRT-CI: G7716V6 default theme = luci-theme-footstrap.
+#
+# 独立文件名：从 1.0.48（MaoFan）保留配置升级时，首启也会执行本脚本。
+# 只接管 CI 默认值（含旧 MaoFan 默认）；用户自选其它主题则不改。
+marker="$(uci -q get luci.main.ci_theme)"
+[ "$marker" = "footstrap-v1" ] && exit 0
+
+[ -d /www/luci-static/footstrap ] || exit 0
+
+current="$(uci -q get luci.main.mediaurlbase)"
+case "$current" in
+	""|/luci-static/bootstrap|/luci-static/design|/luci-static/vantage|/luci-static/zwrt|/luci-static/maofan|/luci-static/footstrap)
+		uci -q set luci.themes.Footstrap='/luci-static/footstrap'
+		uci -q set luci.main.mediaurlbase='/luci-static/footstrap'
+		uci -q set luci.main.ci_theme='footstrap-v1'
+		;;
+	*)
+		uci -q set luci.main.ci_theme='user'
+		;;
+esac
+uci -q commit luci
+
+exit 0

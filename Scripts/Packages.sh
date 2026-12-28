@@ -43,6 +43,10 @@ if [ "${WRT_THEME:-}" = "maofan" ]; then
 	fi
 fi
 
+# 设备配置显式关闭 Nikki 时跳过 clone/内核下载（目前为 G7716V6）。
+if grep -q '^CONFIG_PACKAGE_luci-app-nikki=n' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+	echo "nikki + mihomo skipped for $WRT_CONFIG (disabled in config)"
+else
 # ---- Nikki（透明代理 LuCI 插件；上游 OpenWrt-nikki 固定 release）-------------
 # 上游 OpenWrt-nikki 提供 nikki（运行时脚本 / nft / ucode）和 luci-app-nikki
 # （LuCI 前端 + 中文翻译）。固定 release tag 保证可复现；只拷贝这两个包，
@@ -118,6 +122,7 @@ if [ -f "$MIHOMO_MK" ]; then
 	chmod 0755 "$MIHOMO_PKG_DIR/files/mihomo"
 	rm -rf "$MIHOMO_TMP"
 	echo "mihomo package injected (built-in core $(stat -c %s "$MIHOMO_PKG_DIR/files/mihomo") bytes at /usr/bin/mihomo)"
+fi
 fi
 
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------

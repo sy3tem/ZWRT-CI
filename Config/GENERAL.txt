@@ -184,7 +184,7 @@ CONFIG_PACKAGE_luci-app-zte-iptv=y
 CONFIG_PACKAGE_fwupdate=y
 CONFIG_PACKAGE_luci-app-fwupdate=y
 
-#--- 代理：Nikki（LuCI 前端 + 内置 Mihomo 内核，替代旧的 Prism）---
+#--- 代理：Nikki（LuCI 前端 + 内置 Mihomo 内核，替代旧的 Prism；G7716V6 单独关闭）---
 # nikki/luci-app-nikki 由 Scripts/Packages.sh 从 OpenWrt-nikki v1.27.0 注入；
 # mihomo 由 target-patch/mihomo/Makefile 提供，预编译 arm64 内核装在
 # /usr/bin/mihomo 随固件内置，无需首次运行时联网下载。
