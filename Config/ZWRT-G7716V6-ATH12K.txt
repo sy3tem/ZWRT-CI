@@ -3,7 +3,7 @@
 # 实验性新机型：G7716V6 为 1 GiB DDR 的 G7715V5 同族 FTTR 主网关，
 # 外置 2.5G RTL8221B 在 MDIO1；保留 3 MiB boot 内原厂镜像（3m-mirror）。
 # 初版先验证 RAM 启动/有线，再跑 Wi-Fi 7 与 2.5G 持久化。
-# 主题：luci-theme-footstrap（仅本机型）；启用 Docker；移除 Nikki/Mihomo/Tailscale。
+# 主题：luci-theme-footstrap（仅本机型，默认浅色）；启用 Docker；移除 Nikki/Mihomo/Tailscale。
 
 #--- target ---
 CONFIG_TARGET_zte=y

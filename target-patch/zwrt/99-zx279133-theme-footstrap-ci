@@ -3,6 +3,17 @@
 #
 # 独立文件名：从 1.0.48（MaoFan）保留配置升级时，首启也会执行本脚本。
 # 只接管 CI 默认值（含旧 MaoFan 默认）；用户自选其它主题则不改。
+
+# Footstrap 默认浅色（白色），不跟随系统深色；已有显式保存值不覆盖。
+if [ -f /etc/config/footstrap ]; then
+	case "$(uci -q get footstrap.settings.darkmode)" in
+		"")
+			uci -q set footstrap.settings.darkmode='light'
+			uci -q commit footstrap
+			;;
+	esac
+fi
+
 marker="$(uci -q get luci.main.ci_theme)"
 [ "$marker" = "footstrap-v1" ] && exit 0
 
