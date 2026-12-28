@@ -1,9 +1,9 @@
 diff --git a/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
 new file mode 100644
-index 0000000000000000000000000000000000000000..84787dff787594e89ee0d006564aa8a573e72959
+index 0000000000000000000000000000000000000000..c4d53374b58649061bcafe9fc67a3af4777d405d
 --- /dev/null
 +++ b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
-@@ -0,0 +1,596 @@
+@@ -0,0 +1,597 @@
 +// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
 +/*
 + * Device tree for ZTE ZXHN G7716V6 (ZX279133 + ZX279201 + QCN9224 Wi-Fi 7,
@@ -391,12 +391,13 @@ index 0000000000000000000000000000000000000000..84787dff787594e89ee0d006564aa8a5
 +
 +	/*
 +	 * ZTE ZX279051 (PHY ID 0x000084b9) reports its ID in MMD7 register 2,
-+	 * where generic Clause-45 probing does not look.  The explicit phy-id
-+	 * compatible lets phylib bind zx279051.ko to this address.
++	 * but does not expose the standard C45 Devices-in-Package registers.
++	 * Keep only the explicit phy-id compatible: adding the generic C45
++	 * compatible makes phylib take the generic C45 probe path and ignore
++	 * the explicit ID, leaving the PHY device missing.
 +	 */
 +	lan1_phy: ethernet-phy@1 {
-+		compatible = "ethernet-phy-id0000.84b9",
-+			     "ethernet-phy-ieee802.3-c45";
++		compatible = "ethernet-phy-id0000.84b9";
 +		reg = <1>;
 +	};
 +};
