@@ -1,9 +1,9 @@
 diff --git a/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
 new file mode 100644
-index 0000000000000000000000000000000000000000..9e046e75fbebafc2962b81ec812443b7874842cc
+index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649eb10b480e
 --- /dev/null
 +++ b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
-@@ -0,0 +1,617 @@
+@@ -0,0 +1,632 @@
 +// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
 +/*
 + * Device tree for ZTE ZXHN G7716V6 (ZX279133 + ZX279201 + QCN9224 Wi-Fi 7,
@@ -148,11 +148,12 @@ index 0000000000000000000000000000000000000000..9e046e75fbebafc2962b81ec812443b7
 +	};
 +
 +	/*
-+	 * Front- and rear-panel direct SoC GPIO LEDs (all 13 active-low).
-+	 * G7716V6 is the 1 GiB sibling of G7715V5 HW V2.0 (vid=115). The LAN
-+	 * pins use the straight order shared by the other ZTE ZX279133 direct
-+	 * GPIO boards; the inherited G7715V5 cross order lit the panel LAN4
-+	 * lamp for a physical LAN2 link on G7716V6.
++	 * Front- and rear-panel direct SoC GPIO LEDs (all 15 active-low).
++	 * G7716V6 is the 1 GiB sibling of G7715V5 HW V2.0 (vid=115), but its
++	 * panel wiring differs: an independent G7716V6 hardware DTB maps LOS
++	 * to gpio0.0 and the red power LED to gpio1.11, uses the straight LAN
++	 * order shared by the other ZTE ZX279133 direct GPIO boards, and
++	 * exposes the OLT/NAS lamps at gpio3.5/gpio1.7. All are active-low.
 +	 */
 +	leds {
 +		compatible = "gpio-leds";
@@ -162,6 +163,13 @@ index 0000000000000000000000000000000000000000..9e046e75fbebafc2962b81ec812443b7
 +			function = LED_FUNCTION_POWER;
 +			gpios = <&gpio1 10 GPIO_ACTIVE_LOW>;
 +			default-state = "on";
++		};
++
++		led_power_red: led-power-red {
++			color = <LED_COLOR_ID_RED>;
++			function = LED_FUNCTION_POWER;
++			gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
++			default-state = "off";
 +		};
 +
 +		led-pon {
@@ -174,7 +182,7 @@ index 0000000000000000000000000000000000000000..9e046e75fbebafc2962b81ec812443b7
 +		led-los {
 +			color = <LED_COLOR_ID_RED>;
 +			function = "los";
-+			gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
++			gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
 +			default-state = "off";
 +		};
 +
@@ -220,6 +228,13 @@ index 0000000000000000000000000000000000000000..9e046e75fbebafc2962b81ec812443b7
 +			color = <LED_COLOR_ID_GREEN>;
 +			function = "phone";
 +			gpios = <&gpio1 6 GPIO_ACTIVE_LOW>;
++			default-state = "off";
++		};
++
++		led-nas {
++			color = <LED_COLOR_ID_GREEN>;
++			function = "nas";
++			gpios = <&gpio1 7 GPIO_ACTIVE_LOW>;
 +			default-state = "off";
 +		};
 +
