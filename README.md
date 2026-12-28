@@ -3,6 +3,7 @@
 Patch-based cloud build for [fxfall/ZWRT](https://github.com/fxfall/ZWRT).
 
 - Upstream is cloned at build time; this repo only carries configs + patches.
-- Targets (ZTE only): `G7615AV5`, `G7615V2`, `G100S`, `G100P` (native mt76); experimental `G7716V6` (`ZWRT-G7716V6-ATH12K`, ath12k QCN9224 Wi-Fi 7, 1 GiB DDR, 3m-mirror boot).
+- Targets (ZTE only): `G7615AV5`, `G7615V2`, `G100S`, `G100P` (native mt76), and `G7716V6` (`ZWRT-G7716V6-ATH12K`, ath12k QCN9224 Wi-Fi 7, 1 GiB DDR, `3m-mirror` boot).
 - Unified default theme: `luci-theme-maofan` (MaoFan; plus luci-app-maofan, maofan-data, maofan-stun).
 - G100P (1.0.38+): `luci-app-lan-wake` v1.1.1 from adminchenyu/LAN-Wake (pinned tag/commit; depends on etherwake).
+- G7716V6 (1.0.45): hardware-validated on ZX279133 with 1 GiB DDR, 1G LAN3 management, persistent ZWRT 7.3.10 boot, and automatic `ZTE ZX279051` 2.5G PHY binding on MDIO1. The target uses the explicit-only PHY ID node plus `900-net-phy-zx279051-tolerate-early-probe.patch`; FTTR downlink (mini-OLT) is functional once enabled. The workflow-dispatch `WRT_IP` input allows overriding the image LAN IP for isolated bring-up.
