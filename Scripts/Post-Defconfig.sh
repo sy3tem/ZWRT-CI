@@ -99,6 +99,16 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	fi
 	echo "post-defconfig: ZTE 栈齐全（NPU + PON + 用户态）"
 
+	# ---- PON 概览首页：设备配置选中时必须真的进 .config ---------------------
+	if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+		if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' .config; then
+			echo "post-defconfig: 首页 PON 概览已选中（luci-app-pon）"
+		else
+			echo "::error::Config/$WRT_CONFIG.txt 选中 luci-app-pon，但 defconfig 后符号丢失"
+			exit 1
+		fi
+	fi
+
 	# ---- 内置组件（Nikki/Mihomo、Tailscale 按机型配置开关）---------------
 	# 设备配置显式关闭时（目前 G7716V6 全关），还要确认这些包没有进镜像。
 	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。

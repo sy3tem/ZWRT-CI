@@ -9,6 +9,19 @@ TREE_ROOT="$GITHUB_WORKSPACE/wrt"
 
 echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 
+# ---- luci-app-pon（独立 PON 概览首页；按机型配置启用）------------------------
+# 源码在本仓库内，仅当设备配置显式选中时才注入，其他机型不打包、不注册菜单。
+if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+	PON_SRC="$GITHUB_WORKSPACE/target-patch/luci-app-pon"
+	if [ ! -d "$PON_SRC" ]; then
+		echo "::error::Config/$WRT_CONFIG.txt selects luci-app-pon but $PON_SRC is missing"
+		exit 1
+	fi
+	rm -rf "$PKG_PATH/luci-app-pon"
+	cp -a "$PON_SRC" "$PKG_PATH/luci-app-pon"
+	echo "luci-app-pon injected for $WRT_CONFIG"
+fi
+
 # ---- luci-theme-maofan（全系统一主题）----------------------------------------
 # huladabang/luci-theme-maofan 的四个包：theme + dashboard + data + static stun.
 if [ "${WRT_THEME:-}" = "maofan" ]; then

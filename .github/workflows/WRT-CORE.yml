@@ -540,6 +540,16 @@ jobs:
               fi
             done
 
+            # PON 概览首页按设备配置启用：任何选中它的机型都必须真正装进镜像
+            if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+              if grep -qE "^luci-app-pon " "$MAN"; then
+                echo "  ok    luci-app-pon"
+              else
+                echo "::error file=$MAN::selected PON overview package missing: luci-app-pon"
+                rc=1
+              fi
+            fi
+
             # G7716V6 单独启用 Docker、移除 Nikki/Mihomo：按机型验收，不影响其他机型
             if [ "$WRT_CONFIG" = "ZWRT-G7716V6-ATH12K" ]; then
               for PKG in docker dockerd containerd runc tini docker-compose \
