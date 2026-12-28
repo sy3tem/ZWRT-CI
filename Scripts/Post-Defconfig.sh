@@ -99,8 +99,8 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	fi
 	echo "post-defconfig: ZTE 栈齐全（NPU + PON + 用户态）"
 
-	# ---- 内置组件（Nikki/Mihomo 仅未关闭机型；Tailscale 全机型）----------
-	# 设备配置显式关闭 Nikki 时（目前只有 G7716V6），还要确认这些包没有进镜像。
+	# ---- 内置组件（Nikki/Mihomo、Tailscale 按机型配置开关）---------------
+	# 设备配置显式关闭时（目前 G7716V6 全关），还要确认这些包没有进镜像。
 	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。
 	if [ "${WRT_TEST:-}" != "true" ]; then
 		nikki_off=0
@@ -128,14 +128,26 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 			fi
 			echo "post-defconfig: 内置组件齐全（nikki + mihomo）"
 		fi
-		missing_builtin=""
-		grep -q '^CONFIG_PACKAGE_tailscale=y' .config || missing_builtin="$missing_builtin tailscale"
-		grep -q '^CONFIG_PACKAGE_luci-app-tailscale-community=y' .config || missing_builtin="$missing_builtin luci-app-tailscale-community"
-		if [ -n "$missing_builtin" ]; then
-			echo "::error::ZWRT 缺少内置组件:$missing_builtin"
-			exit 1
+		if grep -q '^CONFIG_PACKAGE_tailscale=n' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+			unexpected=""
+			for sym in tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn; do
+				grep -q "^CONFIG_PACKAGE_${sym}=y" .config && unexpected="$unexpected $sym"
+			done
+			if [ -n "$unexpected" ]; then
+				echo "::error::配置已禁用 Tailscale，但 .config 仍选中:$unexpected"
+				exit 1
+			fi
+			echo "post-defconfig: Tailscale 已按机型禁用"
+		else
+			missing_builtin=""
+			grep -q '^CONFIG_PACKAGE_tailscale=y' .config || missing_builtin="$missing_builtin tailscale"
+			grep -q '^CONFIG_PACKAGE_luci-app-tailscale-community=y' .config || missing_builtin="$missing_builtin luci-app-tailscale-community"
+			if [ -n "$missing_builtin" ]; then
+				echo "::error::ZWRT 缺少内置组件:$missing_builtin"
+				exit 1
+			fi
+			echo "post-defconfig: 内置组件齐全（tailscale）"
 		fi
-		echo "post-defconfig: 内置组件齐全（tailscale）"
 	fi
 
 	# ---- Wi-Fi 隔离（2026-12-03 反馈）------------------------------------
