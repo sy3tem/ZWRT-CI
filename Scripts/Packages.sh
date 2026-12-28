@@ -155,6 +155,15 @@ mkdir -p "$PKG_PATH/luci-app-lan-wake"
 cp -a "$LANWAKE_SRC/Makefile" "$LANWAKE_SRC/root" "$LANWAKE_SRC/htdocs" \
 	"$LANWAKE_SRC/po" "$LANWAKE_SRC/LICENSE" "$PKG_PATH/luci-app-lan-wake/"
 rm -rf "$LANWAKE_SRC"
+# 上游仓里这几个脚本是 0644（没有执行位），luci.mk 安装 root/ 时按源权限原样
+# 拷贝，而 postinst 里的 chmod 只在运行时装 apk 时才跑、固件打包阶段不执行。
+# /usr/libexec/rpcd/* 不可执行时 rpcd 直接忽略该插件，不会注册 lan-wake ubus
+# 对象，LuCI 页面因此报 -32000 Object not found；uci-defaults 与 mac-vendors
+# 更新脚本同样需要执行位。这里在包源里统一补上。
+chmod 0755 \
+	"$PKG_PATH/luci-app-lan-wake/root/usr/libexec/rpcd/lan-wake" \
+	"$PKG_PATH/luci-app-lan-wake/root/usr/libexec/lan-wake-update-mac-vendors.sh" \
+	"$PKG_PATH/luci-app-lan-wake/root/etc/uci-defaults/90_luci-app-lan-wake"
 echo "lan-wake package injected: luci-app-lan-wake ($LANWAKE_REF, $LANWAKE_COMMIT)"
 
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
