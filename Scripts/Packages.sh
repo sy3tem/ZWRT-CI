@@ -155,6 +155,13 @@ mkdir -p "$PKG_PATH/luci-app-lan-wake"
 cp -a "$LANWAKE_SRC/Makefile" "$LANWAKE_SRC/root" "$LANWAKE_SRC/htdocs" \
 	"$LANWAKE_SRC/po" "$LANWAKE_SRC/LICENSE" "$PKG_PATH/luci-app-lan-wake/"
 rm -rf "$LANWAKE_SRC"
+# 本仓库对 LAN-Wake 的本地增强（移动端布局适配 + 首页自动发现局域网设备并一键
+# 添加；顺带修复 <900px 下弹窗扫描面板被挤成半列的问题）。以完整文件覆盖注入
+# 后的包源码，上游固定 commit 不变，覆盖内容独立保存在 target-patch/lanwake/。
+if [ -d "$GITHUB_WORKSPACE/target-patch/lanwake" ]; then
+	cp -a "$GITHUB_WORKSPACE/target-patch/lanwake/." "$PKG_PATH/luci-app-lan-wake/"
+	echo "lan-wake: applied local overrides (responsive UI + auto discover)"
+fi
 # 上游仓里这几个脚本是 0644（没有执行位），luci.mk 安装 root/ 时按源权限原样
 # 拷贝，而 postinst 里的 chmod 只在运行时装 apk 时才跑、固件打包阶段不执行。
 # /usr/libexec/rpcd/* 不可执行时 rpcd 直接忽略该插件，不会注册 lan-wake ubus
