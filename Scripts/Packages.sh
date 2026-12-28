@@ -120,59 +120,6 @@ if [ -f "$MIHOMO_MK" ]; then
 	echo "mihomo package injected (built-in core $(stat -c %s "$MIHOMO_PKG_DIR/files/mihomo") bytes at /usr/bin/mihomo)"
 fi
 
-# ---- LAN Wake（局域网设备唤醒 LuCI 插件；固定上游 release）-------------------
-# adminchenyu/LAN-Wake 的仓库根目录本身就是 OpenWrt 包；它只依赖 luci-base、
-# rpcd 和 etherwake，前端只用标准 LuCI view/rpc/ui，不依赖 iStoreOS 私有模块。
-# 固定 tag 和 commit 保证可复现；只拷贝打包所需文件，不带 .git、dist IPK 和截图。
-LANWAKE_REF="v1.1.1"
-LANWAKE_COMMIT="893805ee2f57b4490cc38e0abfd1aa45f362a958"
-LANWAKE_SRC="$TREE_ROOT/.lanwake-src"
-lanwake_ok=0
-for attempt in 1 2 3; do
-	echo "lan-wake: cloning adminchenyu/LAN-Wake $LANWAKE_REF (attempt $attempt/3)"
-	rm -rf "$LANWAKE_SRC"
-	if git clone -q --depth=1 --branch "$LANWAKE_REF" \
-		https://github.com/adminchenyu/LAN-Wake.git "$LANWAKE_SRC"; then
-		lanwake_ok=1
-		break
-	fi
-	sleep 10
-done
-if [ "$lanwake_ok" != 1 ] || [ ! -f "$LANWAKE_SRC/Makefile" ] || \
-	[ ! -f "$LANWAKE_SRC/htdocs/luci-static/resources/view/lan-wake.js" ]; then
-	echo "::error::LAN-Wake source clone failed"
-	rm -rf "$LANWAKE_SRC"
-	exit 1
-fi
-lanwake_commit="$(git -C "$LANWAKE_SRC" rev-parse HEAD)"
-if [ "$lanwake_commit" != "$LANWAKE_COMMIT" ]; then
-	echo "::error::LAN-Wake $LANWAKE_REF commit mismatch: got $lanwake_commit, expected $LANWAKE_COMMIT"
-	rm -rf "$LANWAKE_SRC"
-	exit 1
-fi
-rm -rf "$PKG_PATH/luci-app-lan-wake"
-mkdir -p "$PKG_PATH/luci-app-lan-wake"
-cp -a "$LANWAKE_SRC/Makefile" "$LANWAKE_SRC/root" "$LANWAKE_SRC/htdocs" \
-	"$LANWAKE_SRC/po" "$LANWAKE_SRC/LICENSE" "$PKG_PATH/luci-app-lan-wake/"
-rm -rf "$LANWAKE_SRC"
-# 本仓库对 LAN-Wake 的本地增强（移动端布局适配 + 首页自动发现局域网设备并一键
-# 添加；顺带修复 <900px 下弹窗扫描面板被挤成半列的问题）。以完整文件覆盖注入
-# 后的包源码，上游固定 commit 不变，覆盖内容独立保存在 target-patch/lanwake/。
-if [ -d "$GITHUB_WORKSPACE/target-patch/lanwake" ]; then
-	cp -a "$GITHUB_WORKSPACE/target-patch/lanwake/." "$PKG_PATH/luci-app-lan-wake/"
-	echo "lan-wake: applied local overrides (responsive UI + auto discover)"
-fi
-# 上游仓里这几个脚本是 0644（没有执行位），luci.mk 安装 root/ 时按源权限原样
-# 拷贝，而 postinst 里的 chmod 只在运行时装 apk 时才跑、固件打包阶段不执行。
-# /usr/libexec/rpcd/* 不可执行时 rpcd 直接忽略该插件，不会注册 lan-wake ubus
-# 对象，LuCI 页面因此报 -32000 Object not found；uci-defaults 与 mac-vendors
-# 更新脚本同样需要执行位。这里在包源里统一补上。
-chmod 0755 \
-	"$PKG_PATH/luci-app-lan-wake/root/usr/libexec/rpcd/lan-wake" \
-	"$PKG_PATH/luci-app-lan-wake/root/usr/libexec/lan-wake-update-mac-vendors.sh" \
-	"$PKG_PATH/luci-app-lan-wake/root/etc/uci-defaults/90_luci-app-lan-wake"
-echo "lan-wake package injected: luci-app-lan-wake ($LANWAKE_REF, $LANWAKE_COMMIT)"
-
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
 RUST_FILE=$(find "$TREE_ROOT/feeds/packages/" -maxdepth 3 -type f -wholename "*/rust/Makefile" 2>/dev/null | head -1)
 if [ -n "$RUST_FILE" ] && [ -f "$RUST_FILE" ]; then

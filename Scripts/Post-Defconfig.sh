@@ -108,26 +108,14 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 		grep -q '^CONFIG_PACKAGE_luci-app-nikki=y' .config || missing_builtin="$missing_builtin luci-app-nikki"
 		grep -q '^CONFIG_PACKAGE_nikki=y' .config || missing_builtin="$missing_builtin nikki"
 		grep -q '^CONFIG_PACKAGE_mihomo=y' .config || missing_builtin="$missing_builtin mihomo"
+		grep -q '^CONFIG_PACKAGE_tailscale=y' .config || missing_builtin="$missing_builtin tailscale"
+		grep -q '^CONFIG_PACKAGE_luci-app-tailscale-community=y' .config || missing_builtin="$missing_builtin luci-app-tailscale-community"
 		if [ -n "$missing_builtin" ]; then
 			echo "::error::ZWRT 缺少内置组件:$missing_builtin"
 			exit 1
 		fi
-		echo "post-defconfig: 内置组件齐全（nikki + mihomo）"
+		echo "post-defconfig: 内置组件齐全（nikki + mihomo + tailscale）"
 	fi
-
-	# ---- G100P: LAN Wake 插件（v1.1.1，依赖 etherwake）---------------------
-	case "${WRT_CONFIG^^}" in
-	ZWRT-G100P*)
-		missing_lanwake=""
-		grep -q '^CONFIG_PACKAGE_luci-app-lan-wake=y' .config || missing_lanwake="$missing_lanwake luci-app-lan-wake"
-		grep -q '^CONFIG_PACKAGE_etherwake=y' .config || missing_lanwake="$missing_lanwake etherwake"
-		if [ -n "$missing_lanwake" ]; then
-			echo "::error::G100P 缺少 LAN Wake 组件:$missing_lanwake"
-			exit 1
-		fi
-		echo "post-defconfig: G100P LAN Wake 组件齐全"
-		;;
-	esac
 
 	# ---- Wi-Fi 隔离（2026-12-03 反馈）------------------------------------
 	# 不带 Wi-Fi 的机型（HX5 这类光猫没有无线）不能把无线栈编进镜像：无线驱动

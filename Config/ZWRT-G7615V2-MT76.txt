@@ -58,6 +58,13 @@ CONFIG_PACKAGE_zte-wlan-caldata=y
 CONFIG_PACKAGE_kmod-npu-tun=y
 CONFIG_PACKAGE_kmod-tun=y
 
+#--- Tailscale（组网 VPN：tailscaled + CLI + LuCI 管理界面）--------------------
+# 官方 packages feed 提供 tailscale，fxfall/luci 提供 luci-app-tailscale-community；
+# tun 内核模块由上面的 kmod-tun 提供（Nikki 已启用）。
+CONFIG_PACKAGE_tailscale=y
+CONFIG_PACKAGE_luci-app-tailscale-community=y
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
+
 #--- Upstream zmesh (zmeshd / zmesh-agent / luci-app-zmesh) is pulled in by
 #    the zte_g7615v2 board's ZTE_WIFI_MESH_PACKAGES; no legacy zte-meshd entries.
 
