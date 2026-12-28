@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649eb10b480e
 --- /dev/null
 +++ b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
-@@ -0,0 +1,632 @@
+@@ -0,0 +1,633 @@
 +// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
 +/*
 + * Device tree for ZTE ZXHN G7716V6 (ZX279133 + ZX279201 + QCN9224 Wi-Fi 7,
@@ -17,7 +17,7 @@ index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649e
 + * linux,ubi (@0x2700000). Dual xHCI (&usb2 @ 0x15008000 + &usb3 @ 0x15010000)
 + * enabled.
 + *
-+ * FTTR downstream mini-OLT: ZX279201 companion GPON OLT + UX3326 BoB on
++ * FTTR downstream mini-OLT: ZX279201 companion GPON OLT + UX3326S BoB on
 + * p0-8/p0-9 (bit-banged I2C), with UX3326 reset on ZX279201 GPIO6.
 + */
 +/dts-v1/;
@@ -354,6 +354,7 @@ index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649e
 +		gpio-controller;
 +		#gpio-cells = <2>;
 +		zte,miniolt-enable;
++		zte,fttr-bob = "ux3326s";
 +		zte,fttr-i2c = <&fttr_i2c>;
 +		ux3326-reset-gpios = <&zx279201 6 GPIO_ACTIVE_LOW>;
 +
