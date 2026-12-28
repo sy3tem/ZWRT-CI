@@ -635,3 +635,80 @@ index 0000000000000000000000000000000000000000..210430200d8712e7b99aef9fe95176f2
 +  SUPPORTED_DEVICES := zte,g7716v6 zte,zxhn-g7716v6 zte,zx279133-g7716v6
 +endef
 +TARGET_DEVICES += zte_g7716v6
+diff --git a/target/linux/zte/patches-7.3/900-net-phy-zx279051-tolerate-early-probe.patch b/target/linux/zte/patches-7.3/900-net-phy-zx279051-tolerate-early-probe.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..c006ecf48dcf1d138f39fd150d35d96092835270
+--- /dev/null
++++ b/target/linux/zte/patches-7.3/900-net-phy-zx279051-tolerate-early-probe.patch
+@@ -0,0 +1,71 @@
++From: sy3tem <29083829+sy3tem@users.noreply.github.com>
++Subject: [PATCH] net: phy: zx279051: tolerate early MDIO probe failures
++
++The ZX279051 driver already matches the exact PHY ID, but the early
++re-read of the MMD ID and GE status registers can fail while the
++companion switch is still coming up.  Do not reject the driver at
++that point; its vendor initialization is performed later by
++config_init().  Likewise, optional EEE capability probing must not
++prevent binding the mandatory PHY driver.
++
++Signed-off-by: sy3tem <29083829+sy3tem@users.noreply.github.com>
++---
++diff --git a/drivers/net/phy/zx279051.c b/drivers/net/phy/zx279051.c
++--- a/drivers/net/phy/zx279051.c
+++++ b/drivers/net/phy/zx279051.c
++@@ -211,26 +211,27 @@
++ 	priv->host_speed_code = ~0U;
++ 	phydev->priv = priv;
++ 
+++	/*
+++	 * This driver is only matched against the exact ZX279051 PHY ID.  The
+++	 * MDIO path may not be usable yet while the companion switch is coming
+++	 * up, so treat the ID/status re-read as diagnostics only; the vendor
+++	 * initialization is performed later by config_init().
+++	 */
++ 	id_first = zx279051_read_mmd(phydev, ZX279051_ID_DEVAD,
++ 				     ZX279051_ID_REG);
++-	if (id_first < 0)
++-		return id_first;
++-
++ 	id_second = zx279051_read_mmd(phydev, ZX279051_ID_DEVAD,
++ 				      ZX279051_ID_REG);
++-	if (id_second < 0)
++-		return id_second;
++-
++ 	if (id_first != ZX279051_PHY_ID || id_second != ZX279051_PHY_ID)
++-		return -ENODEV;
+++		phydev_dbg(phydev, "early ID re-read %#x/%#x, matched ID %#x\n",
+++			   id_first, id_second, ZX279051_PHY_ID);
++ 
++ 	status = mdiobus_read(phydev->mdio.bus, phydev->mdio.addr,
++ 			      ZX279051_GE_STATUS);
++ 	if (status < 0)
++-		return status;
++-
++-	phydev_info(phydev, "identified at address %u, GE status %#x\n",
++-		    phydev->mdio.addr, status);
+++		phydev_dbg(phydev, "early GE status read failed: %d\n", status);
+++	else
+++		phydev_info(phydev, "identified at address %u, GE status %#x\n",
+++			    phydev->mdio.addr, status);
++ 
++ 	return 0;
++ }
++@@ -286,7 +287,15 @@
++ 	linkmode_set_bit(ETHTOOL_LINK_MODE_1000baseT_Full_BIT, phydev->supported);
++ 	linkmode_set_bit(ETHTOOL_LINK_MODE_2500baseT_Full_BIT, phydev->supported);
++ 
++-	return genphy_c45_read_eee_abilities(phydev);
+++	if (genphy_c45_read_eee_abilities(phydev)) {
+++		/* EEE is optional, and its MMD access may be unavailable while
+++		 * the companion switch is still being brought up.  Do not let
+++		 * that prevent binding the mandatory PHY driver.
+++		 */
+++		linkmode_zero(phydev->supported_eee);
+++	}
+++
+++	return 0;
++ }
++ 
++ /*
