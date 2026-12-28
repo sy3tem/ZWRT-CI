@@ -1,15 +1,16 @@
 diff --git a/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
 new file mode 100644
-index 0000000000000000000000000000000000000000..e4aa4582d39bd59c313054a4fcb757bcdff89a2e
+index 0000000000000000000000000000000000000000..84787dff787594e89ee0d006564aa8a573e72959
 --- /dev/null
 +++ b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
-@@ -0,0 +1,589 @@
+@@ -0,0 +1,596 @@
 +// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
 +/*
 + * Device tree for ZTE ZXHN G7716V6 (ZX279133 + ZX279201 + QCN9224 Wi-Fi 7,
-+ * 1 GiB DDR). G7716V6 is the 1 GiB sibling of G7715V5; the external 2.5G
-+ * RTL8221B sits on MDIO1 (the OEM logs report mdio_sel=1), while the three
-+ * internal GEPHYs remain on MDIO0.
++ * 1 GiB DDR). G7716V6 is the 1 GiB sibling of G7715V5; its external 2.5G
++ * PHY is a ZTE ZX279051 at MDIO1 address 1 (the OEM logs report mdio_sel=1;
++ * MMD7 register 2 reads 0x84b9), while the three internal GEPHYs remain on
++ * MDIO0.
 + *
 + * Persistent NAND layout: OEM bootloader/calibration partitions (mtd0..mtd5,
 + * 23 MiB) stay read-only; 16 MiB raw FIT kernel (@0x1700000) + 217 MiB shared
@@ -323,7 +324,7 @@ index 0000000000000000000000000000000000000000..e4aa4582d39bd59c313054a4fcb757bc
 +		compatible = "zte,zx279201";
 +		reg = <0>;
 +		spi-max-frequency = <500000>;
-+		phy-handle = <&rtl8221b>;
++		phy-handle = <&lan1_phy>;
 +		gpio-controller;
 +		#gpio-cells = <2>;
 +		zte,miniolt-enable;
@@ -351,12 +352,12 @@ index 0000000000000000000000000000000000000000..e4aa4582d39bd59c313054a4fcb757bc
 +				status = "disabled";
 +			};
 +
-+			/* XMAC3: 2.5G RTL8226B/RTL8221B user port (lan1). */
++			/* XMAC3: 2.5G ZX279051 user port (lan1). */
 +			zx201_lan: port@3 {
 +				reg = <3>;
 +				label = "lan1";
 +				phy-mode = "2500base-x";
-+				phy-handle = <&rtl8221b>;
++				phy-handle = <&lan1_phy>;
 +			};
 +		};
 +	};
@@ -388,15 +389,21 @@ index 0000000000000000000000000000000000000000..e4aa4582d39bd59c313054a4fcb757bc
 +	pinctrl-0 = <&mdio1_pins>;
 +	status = "okay";
 +
-+	rtl8221b: ethernet-phy@1 {
-+		compatible = "ethernet-phy-ieee802.3-c45";
++	/*
++	 * ZTE ZX279051 (PHY ID 0x000084b9) reports its ID in MMD7 register 2,
++	 * where generic Clause-45 probing does not look.  The explicit phy-id
++	 * compatible lets phylib bind zx279051.ko to this address.
++	 */
++	lan1_phy: ethernet-phy@1 {
++		compatible = "ethernet-phy-id0000.84b9",
++			     "ethernet-phy-ieee802.3-c45";
 +		reg = <1>;
 +	};
 +};
 +
 +/*
 + * XMAC0 links to ZX279201 over 10GBASE-R with 4-byte 0x0703 companion tagging
-+ * (UNI57 -> 2.5G RTL8221B exposed as lan1 via zte,companion-lan; eth0 stays
++ * (UNI57 -> 2.5G ZX279051 exposed as lan1 via zte,companion-lan; eth0 stays
 + * the internal 10GBASE-R conduit). Direct GE ports match reversed panel
 + * silkscreen: port@1=lan4, port@2=lan3, port@3=lan2.
 + */
