@@ -25,6 +25,11 @@ on:
         default: 'false'
         required: false
         type: boolean
+      WRT_IP:
+        description: '默认 LAN IP（默认 192.168.5.1；G7716V6 直连测试可传 192.168.1.1）'
+        default: '192.168.5.1'
+        required: false
+        type: string
 
 permissions: write-all
 
@@ -45,7 +50,7 @@ jobs:
       WRT_NAME: ImmortalWrt
       WRT_SSID: ZWRT
       WRT_WORD: '12345678'
-      WRT_IP: 192.168.5.1
+      WRT_IP: ${{inputs.WRT_IP}}
       WRT_PW: password
       WRT_REPO: https://github.com/${{matrix.SOURCE}}.git
       WRT_BRANCH: ${{matrix.BRANCH}}
