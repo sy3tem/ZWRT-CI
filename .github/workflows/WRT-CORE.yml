@@ -560,16 +560,6 @@ jobs:
               done
             fi
 
-            # PON 概览首页按设备配置启用：任何选中它的机型都必须真正装进镜像
-            if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
-              if grep -qE "^luci-app-pon " "$MAN"; then
-                echo "  ok    luci-app-pon"
-              else
-                echo "::error file=$MAN::selected PON overview package missing: luci-app-pon"
-                rc=1
-              fi
-            fi
-
             # G7716V6 单独启用 Docker、移除 Nikki/Mihomo：按机型验收，不影响其他机型
             if [ "$WRT_CONFIG" = "ZWRT-G7716V6-ATH12K" ]; then
               for PKG in docker dockerd containerd runc tini docker-compose \
@@ -585,6 +575,22 @@ jobs:
                          tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "::error file=$MAN::G7716V6 should not ship Nikki/Mihomo/Tailscale: $PKG"
+                  rc=1
+                fi
+              done
+              # Vantage 仪表盘直接读 PON/FTTR（jq）；CPU 调频页可选全部 OPP；
+              # 独立 PON 概览与 coremark 跑分不得再回到镜像。
+              for PKG in jq luci-app-cpufreq luci-i18n-cpufreq-zh-cn; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::error file=$MAN::G7716V6 expected package missing: $PKG"
+                  rc=1
+                fi
+              done
+              for PKG in coremark luci-app-pon; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::G7716V6 should not ship: $PKG"
                   rc=1
                 fi
               done

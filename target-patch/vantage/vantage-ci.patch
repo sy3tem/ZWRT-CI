@@ -1,15 +1,7 @@
 diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
---- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 14:35:01.831465800 +0800
-+++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 15:18:56.463379100 +0800
-@@ -229,6 +229,7 @@
- 	if (/overview|dashboard|home/.test(name)) return 'dashboard';
- 	if (/^(status|system|network|services|vpn|statistics)$/.test(name)) return name;
- 	if (/nas|storage|disk/.test(name)) return 'storage';
-+	if (name === 'pon') return 'apnode';
- 	return 'generic';
- }
- 
-@@ -1956,6 +1957,8 @@
+--- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 19:05:20.998736799 +0800
++++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 19:05:20.933566254 +0800
+@@ -1956,6 +1956,8 @@
  
  		const pin = document.getElementById('vt-rail-pin');
  		let pref = storageGet(RAIL_KEY);
@@ -18,7 +10,7 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  		const caption = E('span', { 'class': 'vt-rail-label' });
  		const sync = () => {
  			this.closeFlyout(false);
-@@ -1980,7 +1983,7 @@
+@@ -1980,7 +1982,7 @@
  		if (pin) {
  			pin.appendChild(caption);
  			pin.addEventListener('click', () => {
@@ -27,7 +19,7 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  				storageSet(RAIL_KEY, pref);
  				sync();
  			});
-@@ -3353,11 +3356,10 @@
+@@ -3353,11 +3355,10 @@
  		add('colors', 'palette', _('Colors', 'vantage-theme'), this.colorsGroups());
  		this.appearDashboard = add('dashboard', 'dashboard', _('Dashboard', 'vantage-theme'), []);
  		this.appearDashboard.tab.hidden = true;
@@ -43,7 +35,7 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  		this.appearNote = box.appendChild(E('p', { 'class': 'vt-appear-note', 'role': 'status', 'hidden': 'hidden' }));
  		box.addEventListener('keydown', ev => {
  			if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); this.closeAppearance(true); }
-@@ -3544,7 +3546,8 @@
+@@ -3544,7 +3545,8 @@
  	/* ------------------------------------------------ the daily check */
  
  	updatePref() {
@@ -54,8 +46,8 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  
  	/* This browser's alone, so not through setLook: nothing of it is
 diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/vantage.css
---- a/htdocs/luci-static/vantage/vantage.css
-+++ b/htdocs/luci-static/vantage/vantage.css
+--- a/htdocs/luci-static/vantage/vantage.css	2026-12-29 19:05:21.001832327 +0800
++++ b/htdocs/luci-static/vantage/vantage.css	2026-12-29 19:05:20.925238679 +0800
 @@ -4518,11 +4518,11 @@
  		overflow-x: auto; overflow-y: hidden;
  		overscroll-behavior-x: contain;

@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649eb10b480e
 --- /dev/null
 +++ b/target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7716v6.dts
-@@ -0,0 +1,633 @@
+@@ -0,0 +1,649 @@
 +// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
 +/*
 + * Device tree for ZTE ZXHN G7716V6 (ZX279133 + ZX279201 + QCN9224 Wi-Fi 7,
@@ -24,6 +24,7 @@ index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649e
 +
 +#include <dt-bindings/gpio/gpio.h>
 +#include <dt-bindings/leds/common.h>
++#include <dt-bindings/thermal/thermal.h>
 +#include "zx279133.dtsi"
 +
 +/ {
@@ -47,17 +48,19 @@ index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649e
 +
 +	cpus {
 +		/*
-+		 * I2C1 shares p0-8/p0-9 with the inherited PWM CPU regulator;
-+		 * keep the bootloader's CPU clock/supply and free p0-8/p0-9.
++		 * The PWM CPU regulator needs p0-8/p0-9, which belong to FTTR I2C.
++		 * Keep the bootloader voltage and the full OPP table so cpufreq can
++		 * select the CPU PLL rates (default policy: 500..1000 MHz, all
++		 * higher OPPs are available from the cpufreq page).
 +		 */
-+		cpu@0 {
++		cpu0: cpu@0 {
 +			/delete-property/ cpu-supply;
-+			/delete-property/ operating-points-v2;
++			#cooling-cells = <2>;
 +		};
 +
-+		cpu@1 {
++		cpu1: cpu@1 {
 +			/delete-property/ cpu-supply;
-+			/delete-property/ operating-points-v2;
++			#cooling-cells = <2>;
 +		};
 +	};
 +
@@ -131,17 +134,30 @@ index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649e
 +	};
 +
 +	thermal-zones {
-+		/* No cpufreq on this board, so only the stock 125 C power-off limit. */
++		/* CPU frequency scaling is available; throttle above 85 C. */
 +		soc-thermal {
 +			polling-delay = <5000>;
 +			polling-delay-passive = <1000>;
 +			thermal-sensors = <&pvt>;
 +
 +			trips {
++				soc_passive: soc-passive {
++					temperature = <85000>;
++					hysteresis = <5000>;
++					type = "passive";
++				};
++
 +				critical {
 +					temperature = <125000>;
 +					hysteresis = <0>;
 +					type = "critical";
++				};
++			};
++
++			cooling-maps {
++				soc-map0 {
++					trip = <&soc_passive>;
++					cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 +				};
 +			};
 +		};
@@ -280,7 +296,7 @@ index 0000000000000000000000000000000000000000..b48cecc8a8a4825fba39855596e9649e
 +	};
 +};
 +
-+/delete-node/ &cpu_opp_table;
++/* Keep cpu_opp_table for cpufreq; the PWM CPU regulator conflicts with fttr_i2c. */
 +/delete-node/ &cpu_regulator;
 +
 +&ipsec {

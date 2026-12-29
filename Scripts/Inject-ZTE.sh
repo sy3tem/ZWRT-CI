@@ -198,6 +198,21 @@ if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ] && \
 	fi
 fi
 
+# ---- 2d) G7716V6：移除 coremark 定时跑分（新镜像不打包，保留配置升级清理旧残留）----
+if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
+	if ! grep -q '^CONFIG_PACKAGE_coremark=n' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+		echo "::error::G7716V6 必须显式关闭 coremark（CONFIG_PACKAGE_coremark=n）"
+		exit 1
+	fi
+	if [ -f "$TPL/98-g7716v6-coremark-clean" ]; then
+		install -D -m 755 "$TPL/98-g7716v6-coremark-clean" "$UDIR/98-g7716v6-coremark-clean"
+		echo "[2d] 98-g7716v6-coremark-clean installed (old benchmark removed on upgrade)"
+	else
+		echo "::error::98-g7716v6-coremark-clean 缺失，无法清理旧版 coremark 定时任务"
+		exit 1
+	fi
+fi
+
 # ---- 2b) 默认 LAN IP 兜底：把板级默认 192.168.1.1 统一成 CI 基线 ----------
 # 镜像里的 config_generate 已经是 WRT_IP（实测 16.41.39 里确实是 192.168.5.1），
 # 但上游 package/zte/zte-pon-tools/files/99-zte-onu-network 会在首启**再写一次**

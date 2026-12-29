@@ -1,0 +1,21 @@
+#!/bin/sh
+# G7716V6: remove the OEM coremark benchmark and its daily cron entry.
+#
+# A preserve-config upgrade can keep the old /etc/crontabs/root line even after
+# the coremark package is dropped from the image. Removing only that line keeps
+# every other scheduled job intact. The script removes its own uci-defaults
+# file when it exits 0.
+
+CRON_FILE="/etc/crontabs/root"
+if [ -f "$CRON_FILE" ] && grep -q 'coremark\.sh' "$CRON_FILE" 2>/dev/null; then
+	sed -i '\#/etc/coremark\.sh#d' "$CRON_FILE"
+	sync
+fi
+
+rm -f /etc/coremark.sh /bin/coremark /etc/bench.log /etc/uci-defaults/xxx-coremark 2>/dev/null
+rm -f /tmp/coremark.log 2>/dev/null
+
+# Make the running cron daemon re-read the edited table.
+/etc/init.d/cron reload 2>/dev/null || /etc/init.d/cron restart 2>/dev/null || true
+
+exit 0

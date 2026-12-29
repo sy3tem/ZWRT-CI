@@ -99,14 +99,20 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	fi
 	echo "post-defconfig: ZTE 栈齐全（NPU + PON + 用户态）"
 
-	# ---- PON 概览首页：设备配置选中时必须真的进 .config ---------------------
-	if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
-		if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' .config; then
-			echo "post-defconfig: 首页 PON 概览已选中（luci-app-pon）"
-		else
-			echo "::error::Config/$WRT_CONFIG.txt 选中 luci-app-pon，但 defconfig 后符号丢失"
+	# ---- G7716V6：coremark 关闭；CPU 调频页与光路 RPC 的 jq 必须保留 -------
+	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。
+	if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ] && [ "${WRT_TEST:-}" != "true" ]; then
+		for sym in cpufreq luci-app-cpufreq luci-i18n-cpufreq-zh-cn jq; do
+			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
+				echo "::error::G7716V6 缺少必要包: $sym"
+				exit 1
+			fi
+		done
+		if grep -q '^CONFIG_PACKAGE_coremark=y' .config; then
+			echo "::error::G7716V6 的 coremark 没有关闭"
 			exit 1
 		fi
+		echo "post-defconfig: G7716V6 无 coremark；cpufreq 页面与 jq 已保留"
 	fi
 
 	# ---- 内置组件（Nikki/Mihomo、Tailscale 按机型配置开关）---------------

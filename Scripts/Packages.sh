@@ -9,23 +9,11 @@ TREE_ROOT="$GITHUB_WORKSPACE/wrt"
 
 echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 
-# ---- luci-app-pon（独立 PON 概览首页；按机型配置启用）------------------------
-# 源码在本仓库内，仅当设备配置显式选中时才注入，其他机型不打包、不注册菜单。
-if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
-	PON_SRC="$GITHUB_WORKSPACE/target-patch/luci-app-pon"
-	if [ ! -d "$PON_SRC" ]; then
-		echo "::error::Config/$WRT_CONFIG.txt selects luci-app-pon but $PON_SRC is missing"
-		exit 1
-	fi
-	rm -rf "$PKG_PATH/luci-app-pon"
-	cp -a "$PON_SRC" "$PKG_PATH/luci-app-pon"
-	echo "luci-app-pon injected for $WRT_CONFIG"
-fi
-
 # ---- luci-theme-vantage + luci-app-vantage（G7716V6 主题与仪表盘）---------
 # 上游 v1.5.1 固定 tag/commit；只取主题与自带仪表盘，不自动带流量/AP 等插件。
-# target-patch/vantage/vantage-ci.patch 以包根为工作目录，补上 PON 图标、
-# “默认展开侧栏”的本地化预设，并隐藏 Vantage 的主题更新检查和更新提示。
+# 两个补丁都以包根为工作目录：主题补丁设默认展开侧栏并隐藏主题更新检查；
+# 应用补丁在自带仪表盘的网络路径中整合 PON 上联与 FTTR 从光猫（不再新增
+# 独立 PON 概览页/卡片），并把只读 RPC 脚本安装为可执行。
 if [ "${WRT_THEME:-}" = "vantage" ]; then
 	VANTAGE_REF="v1.5.1"
 	VANTAGE_COMMIT="85cc1f32feb2cb34b0cb4b101b30829301bade94"
@@ -65,6 +53,18 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 		echo "vantage G7716V6 localization patch applied"
 	else
 		echo "::error::vantage localization patch failed"
+		exit 1
+	fi
+	VANTAGE_APP_PATCH="$GITHUB_WORKSPACE/target-patch/vantage/vantage-app-ci.patch"
+	if [ ! -f "$VANTAGE_APP_PATCH" ]; then
+		echo "::error::vantage dashboard patch missing: $VANTAGE_APP_PATCH"
+		exit 1
+	fi
+	if ( cd "$PKG_PATH/luci-app-vantage" && patch -p1 --forward < "$VANTAGE_APP_PATCH" ); then
+		chmod 755 "$PKG_PATH/luci-app-vantage/root/usr/libexec/rpcd/luci.vantage.pon"
+		echo "vantage G7716V6 PON/FTTR dashboard patch applied"
+	else
+		echo "::error::vantage dashboard patch failed"
 		exit 1
 	fi
 	echo "vantage packages injected: luci-theme-vantage + luci-app-vantage ($VANTAGE_REF)"

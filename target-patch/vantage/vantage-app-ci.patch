@@ -1,0 +1,894 @@
+diff -ruN a/Makefile b/Makefile
+--- a/Makefile	2026-12-29 18:45:30.820390400 +0800
++++ b/Makefile	2026-12-29 18:45:30.850518100 +0800
+@@ -35,7 +35,7 @@
+ # capabilities), ethtool (a DSA switch's own port counters, #156: the
+ # executable rpcd plugin /usr/libexec/rpcd/luci.vantage.ports runs
+ # /usr/sbin/ethtool -S on each DSA port, and nothing without it).
+-LUCI_DEPENDS:=+luci-base +rpcd +rpcd-mod-iwinfo +rpcd-mod-ucode +ucode-mod-uci +ucode-mod-ubus +ucode-mod-fs +ucode-mod-rtnl +ucode-mod-nl80211
++LUCI_DEPENDS:=+luci-base +rpcd +rpcd-mod-iwinfo +rpcd-mod-ucode +ucode-mod-uci +ucode-mod-ubus +ucode-mod-fs +ucode-mod-rtnl +ucode-mod-nl80211 +jq
+ LUCI_PKGARCH:=all
+ LUCI_MAINTAINER:=anothaDev <10740588+anothaDev@users.noreply.github.com>
+ LUCI_URL:=https://github.com/anothaDev/luci-theme-vantage
+diff -ruN a/htdocs/luci-static/resources/vantage/app.css b/htdocs/luci-static/resources/vantage/app.css
+--- a/htdocs/luci-static/resources/vantage/app.css	2026-12-29 18:45:30.822577000 +0800
++++ b/htdocs/luci-static/resources/vantage/app.css	2026-12-29 18:56:54.778120600 +0800
+@@ -2271,3 +2271,41 @@
+ 	}
+ 	.vt-app .vt-sort-group.vt-sort-group-on { background: Highlight; color: HighlightText; border-color: Highlight; }
+ }
++
++/* G7716V6: the optical path lives in the network path itself. The gateway's
++   face is the PON uplink; the master FTTR block sits under this device's
++   card; each FTTR ONU and its clients are branches like paired APs. */
++.vt-app .vt-node-gw.vt-pon-gw-err { border-color: color-mix(in oklab, var(--vt-err) 35%, var(--vt-line)); }
++.vt-app .vt-node-gw.vt-pon-gw-err .vt-node-ico { background: var(--vt-err-soft); color: var(--vt-err); }
++.vt-app .vt-node-gw.vt-pon-gw-err .vt-node-title { color: var(--vt-err-text); }
++.vt-app .vt-node-ap.vt-has-fttr { flex-wrap: wrap; }
++.vt-app .vt-node-ap.vt-has-fttr .vt-node-body { flex: 1 1 0; }
++.vt-app .vt-pon-fttr {
++	flex: 1 0 100%; display: flex; flex-direction: column; gap: .125rem;
++	margin-top: .25rem; padding-top: .5rem; border-top: 1px solid var(--vt-line);
++	font-size: var(--vt-fs-micro); line-height: 1.35; color: var(--vt-text-2);
++	white-space: normal; text-align: left;
++}
++.vt-app .vt-pon-fttr-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; min-width: 0; }
++.vt-app .vt-pon-fttr-label { color: var(--vt-text-3); }
++.vt-app .vt-pon-fttr-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.vt-app .vt-link-pon {
++	font-size: var(--vt-fs-micro); color: var(--vt-text-3); white-space: nowrap;
++	margin-top: .125rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
++}
++.vt-app .vt-pon-group-label {
++	margin: .25rem 0 -.5rem; font-size: var(--vt-fs-micro);
++	font-weight: var(--vt-fw-semibold); color: var(--vt-text-3); line-height: 1.35;
++}
++.vt-app .vt-node.vt-pon-slave {
++	padding: .625rem .75rem;
++	border-color: color-mix(in oklab, var(--vt-accent-line) 40%, var(--vt-line));
++}
++.vt-app .vt-node.vt-pon-slave .vt-node-ico { background: var(--vt-accent-fill); color: var(--vt-accent-fill-ink); }
++.vt-app .vt-node.vt-pon-slave .vt-node-title { font-size: var(--vt-fs-md); }
++.vt-app .vt-node.vt-pon-slave .vt-node-sub { white-space: normal; overflow-wrap: anywhere; }
++.vt-app .vt-node.vt-pon-client { cursor: default; }
++.vt-app .vt-node.vt-pon-client:hover {
++	transform: none; box-shadow: var(--vt-shadow);
++	border-color: var(--vt-line); background: var(--vt-surface);
++}
+diff -ruN a/htdocs/luci-static/resources/vantage/fmt.js b/htdocs/luci-static/resources/vantage/fmt.js
+--- a/htdocs/luci-static/resources/vantage/fmt.js	2026-12-29 18:45:30.824581400 +0800
++++ b/htdocs/luci-static/resources/vantage/fmt.js	2026-12-29 18:49:52.132900100 +0800
+@@ -180,6 +180,27 @@
+ 		return c == null ? DASH : Math.round(c) + '\u00a0°C';
+ 	},
+ 
++	/* PON/FTTR optical powers (dBm) and modules: two decimals, and a
++	   DASH for a missing or unmeasurable value. rx_power_dbm sits at
++	   -40 dBm on a BOSA without light, which is not a reading. */
++	optDbm: function(v) {
++		v = num(v);
++		if (v == null || v <= -39.5) return DASH;
++		return (v < 0 ? '−' + Math.abs(v).toFixed(2) : v.toFixed(2)) + ' dBm';
++	},
++
++	optTemp: function(v) {
++		v = num(v);
++		if (v == null || v < -40 || v > 125) return DASH;
++		return v.toFixed(1) + '°C';
++	},
++
++	optLoss: function(v) {
++		v = num(v);
++		if (v == null) return DASH;
++		return (v < 0 ? '−' + Math.abs(v).toFixed(2) : v.toFixed(2)) + ' dB';
++	},
++
+ 	/* upper-case, colon separated; anything else is returned unchanged */
+ 	mac: function(mac) {
+ 		var s = String(mac == null ? '' : mac).trim();
+diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/resources/vantage/hero.js
+--- a/htdocs/luci-static/resources/vantage/hero.js	2026-12-29 18:45:30.827092000 +0800
++++ b/htdocs/luci-static/resources/vantage/hero.js	2026-12-29 18:56:10.450055500 +0800
+@@ -3,6 +3,7 @@
+ 'require dom';
+ 'require vantage.fmt as fmt';
+ 'require vantage.wifi as wifi';
++'require vantage.names as names';
+ 'require vantage.model as model';
+ 'require vantage.insight as insight';
+ 'require vantage.wires as wires';
+@@ -71,6 +72,38 @@
+ 	return E('span', { 'class': 'vt-node-kind' }, [ icon(name, 'vt-ico-sm') ]);
+ }
+ 
++/* G7716V6: FTTR downstream branches and the clients learned behind each
++   ONU. The backend returns normalised, read-only objects; everything here
++   is rendered as text through E() and is sanitised for display. */
++function fttrOnus(m) {
++	var f = m && m.pon && m.pon.fttr;
++	return f && f.supported === true && Array.isArray(f.onus) ? f.onus : [];
++}
++
++function fttrName(o, index) {
++	var name = o && typeof o.name === 'string' ? fmt.safeText(o.name, 48) : '';
++	return name || ('从光猫 ' + (index + 1));
++}
++
++function fttrState(o) {
++	if (!o) return '';
++	if (o.blocked === true) return '已隔离';
++	if (o.online !== true) return '离线';
++	return '在线' + (typeof o.distance_m === 'number' && isFinite(o.distance_m) ? ' · EqD ' + o.distance_m.toFixed(1) + ' m' : '');
++}
++
++function fttrClientName(c) {
++	var name = c && typeof c.name === 'string' ? fmt.safeText(c.name, 48) : '';
++	var tail = c && c.mac ? fmt.macTail(c.mac) : '';
++	return name || ('未知设备' + (tail ? ' ' + tail : ''));
++}
++
++function fttrClientSub(c) {
++	if (c && typeof c.ip === 'string' && c.ip) return fmt.safeText(c.ip, 64);
++	if (c && c.mac) return fmt.mac(c.mac);
++	return '';
++}
++
+ /* The same label straddles every uplink wire; only the main one can have a tunnel or proxies. */
+ function linkLabel(line, extra) {
+ 	line.dnVal = E('b'); line.dnUnit = E('small');
+@@ -139,7 +172,17 @@
+ 		   and the others from the gateway, so both mode and port presence key the path */
+ 		var m = this.m, sib = !(m.uplink && m.uplink.isWan);
+ 		var aps = this.aps().map(function(a) { return a.id + (a.parent ? '<' + a.parent.id : '') + (sib && a.port ? '!' : '') + '=' + a.nodes.map(function(n) { return 's:' + n.id; }).concat(a.wired ? [ 'w' ] : []).join(','); }).join(';');
+-		var tail = (this.pathForm === 'compact' ? '\ncompact' : '') + '\nwired=' + this.wiredPorts().join(',') + '\nlines=' + this.extraLines().map(function(x) { return x.iface; }).join(',') + (aps ? '\naps=' + aps + (sib ? '\nsib' : '') : '') + this.portIconKey();
++		/* an FTTR branch is rebuilt when its ONUs or the clients behind
++		   them change (the text of a standing node updates in place) */
++		var fttrSig = '';
++		var fttr = m.pon && m.pon.fttr;
++		if (fttr && fttr.supported === true) {
++			fttrSig = '\nfttr=' + fttrOnus(m).map(function(o, i) {
++				return (o.onu_id != null ? o.onu_id : 'i' + i) + ':' + fttrName(o, i) + ':' +
++					(o.clients || []).map(function(c) { return [ c.mac || '', fttrClientName(c), fttrClientSub(c) ].join('~'); }).join(',');
++			}).join(';');
++		}
++		var tail = (this.pathForm === 'compact' ? '\ncompact' : '') + '\nwired=' + this.wiredPorts().join(',') + '\nlines=' + this.extraLines().map(function(x) { return x.iface; }).join(',') + (aps ? '\naps=' + aps + (sib ? '\nsib' : '') : '') + this.portIconKey() + fttrSig;
+ 		/* a network that leads to its own port (ownPorts) is another tree */
+ 		var own = m.wired ? this.ownPorts() : null;
+ 		if (m.wired) return 'w\n' + this.pathNets().map(function(n) { return n.name + (own[n.name] ? '>' + own[n.name] : ''); }).join('\n') + tail;
+@@ -244,11 +287,24 @@
+ 	   hosts on a line's port are the way to its gateway, not clients
+ 	   (on a bridge with several ports whose gateway port is unknown, only
+ 	   the gateway is left out) */
++	/* the clients already drawn under an FTTR ONU are not also local
++	   Wired-branch hosts: fttr0's bridge entries for them are their
++	   upstream relation to this device, not their topology */
++	fttrClientMacs: function() {
++		var out = Object.create(null), f = this.m && this.m.pon && this.m.pon.fttr;
++		if (f && f.supported === true) (f.onus || []).forEach(function(o) {
++			(o.clients || []).forEach(function(c) {
++				if (c && typeof c.mac === 'string' && c.mac) out[c.mac.toLowerCase()] = true;
++			});
++		});
++		return out;
++	},
++
+ 	wiredPorts: function() {
+-		var m = this.m, out = [], self = this;
++		var m = this.m, out = [], self = this, fttr = this.fttrClientMacs();
+ 		(m.wiredHosts || []).forEach(function(c) {
+ 			/* a host behind a paired access point is on no port here */
+-			if (c.gateway || c.ap || self.linePort(c.port)) return;
++			if (c.gateway || c.ap || self.linePort(c.port) || fttr[String(c.mac || '').toLowerCase()]) return;
+ 			if (out.indexOf(c.port) < 0) out.push(c.port);
+ 		});
+ 		return out.sort().slice(0, 8);
+@@ -340,13 +396,15 @@
+ 		   main one (the default route the kernel takes) marked */
+ 		var extra = this.extraLines();
+ 		h.gwKicker = span(extra.length ? 'vt-node-name' : 'vt-node-kicker'); h.gwTitle = span('vt-node-title vt-sens'); h.gwSub = span('vt-node-sub');
++		h.gwIco = E('span', { 'class': 'vt-node-ico' }, [ icon('globe') ]);
++		h.ponTemp = E('span', { 'class': 'vt-node-sub vt-pon-temp', 'hidden': '' });
+ 		h.gwTag = extra.length ? E('span', { 'class': 'vt-node-tag' }, [ _('default route') ]) : null;
+ 		/* data-vt-tip: its tooltip names the gateway (kit.applyPrivate) */
+ 		h.gw = E('button', { 'type': 'button', 'class': 'vt-node vt-node-gw', 'data-vt-tip': 'sens', 'click': function() { self.openDrawer('uplink', ''); } }, [
+-			E('span', { 'class': 'vt-node-ico' }, [ icon('globe') ]),
++			h.gwIco,
+ 			E('span', { 'class': 'vt-node-body' }, [
+ 				h.gwTag ? E('span', { 'class': 'vt-node-kicker vt-node-kicker-tag' }, [ h.gwKicker, h.gwTag ]) : h.gwKicker,
+-				h.gwTitle, h.gwSub
++				h.gwTitle, h.gwSub, h.ponTemp
+ 			])
+ 		]);
+ 		h.lines = extra.map(function(x) {
+@@ -374,8 +432,9 @@
+ 		h.tunName = span('vt-link-tunnel-name'); h.tunProto = span('vt-link-tunnel-proto');
+ 		h.tunnel = E('span', { 'class': 'vt-link-tunnel', 'hidden': '' }, [ icon('lock'), h.tunName, h.tunProto ]);
+ 		h.proxies = E('span', { 'class': 'vt-link-proxies', 'hidden': '' });
++		h.ponMeta = E('span', { 'class': 'vt-link-pon', 'hidden': '' });
+ 		h.proxySig = '';
+-		h.link = linkLabel(h, [ h.tunnel, h.proxies ]);
++		h.link = linkLabel(h, [ h.ponMeta, h.tunnel, h.proxies ]);
+ 
+ 		h.apKicker = span('vt-node-kicker'); h.apTitle = span('vt-node-title'); h.apAddr = span('vt-node-addr vt-mono vt-sens'); h.apUp = span('vt-node-sub');
+ 		/* its other addresses: a label that counts them and opens to list
+@@ -392,6 +451,12 @@
+ 			E('span', { 'class': 'vt-node-ico' }, [ icon('ap') ]),
+ 			E('span', { 'class': 'vt-node-body' }, [ h.apKicker, h.apTitle, E('span', { 'class': 'vt-node-sub vt-node-own' }, [ h.apAddr, h.apMore ]), h.apNets, h.apUp ])
+ 		]);
++		h.fttrLabel = span('vt-pon-fttr-label'); h.fttrTemp = span('vt-pon-fttr-val'); h.fttrTx = span('vt-pon-fttr-val');
++		h.fttr = E('span', { 'class': 'vt-pon-fttr', 'hidden': '' }, [
++			E('span', { 'class': 'vt-pon-fttr-row' }, [ h.fttrLabel, h.fttrTemp ]),
++			E('span', { 'class': 'vt-pon-fttr-row' }, [ h.fttrTx ])
++		]);
++		h.ap.appendChild(h.fttr);
+ 
+ 		h.branches = E('div', { 'class': 'vt-branches' });
+ 		h.watch = [ path, h.gw, h.link, h.ap, h.branches ];
+@@ -504,6 +569,45 @@
+ 			ab.wrap = E('div', { 'class': 'vt-branch vt-branch-peer' + (a.parent ? ' vt-branch-d' + Math.min(a.depth, 3) : '') }, [ ab.el, acol ]);
+ 			h.radios.push(ab);
+ 		});
++		/* FTTR downstream: one branch per ONU and the clients learned
++		   behind it. Like a paired access point's branch, a client is a
++		   leaf node under its parent; the group label is inserted when the
++		   branches are appended below. The data is read-only (backend
++		   fttr-fdb + DHCP/ARP); button clicks go to the FTTR optical page */
++		fttrOnus(m).forEach(function(o, idx) {
++			var b = { id: ':fttr:' + (o.onu_id != null ? o.onu_id : idx), fttr: true, onuId: o.onu_id, index: idx, ssids: [], active: false, rate: 0 };
++			b.name = span('vt-sens');
++			b.state = span('vt-node-sub vt-tn');
++			b.rx = span('vt-node-sub vt-tn');
++			b.loss = span('vt-node-sub vt-tn');
++			b.back = span('vt-node-sub vt-tn');
++			b.name.textContent = fttrName(o, idx);
++			b.el = E('button', { 'type': 'button', 'class': 'vt-node vt-pon-slave', 'click': function() { window.location.href = L.url('admin', 'network', 'zte-fttr', 'optical'); } }, [
++				E('span', { 'class': 'vt-node-ico' }, [ icon('ap') ]),
++				E('span', { 'class': 'vt-node-body' }, [
++					E('span', { 'class': 'vt-node-title' }, [ b.name ]),
++					b.state, b.rx, b.loss, b.back
++				])
++			]);
++			var col = null;
++			(o.clients || []).forEach(function(cn) {
++				if (!cn || typeof cn.mac !== 'string') return;
++				if (!col) col = E('div', { 'class': 'vt-branch-ssids' });
++				var sn = { id: b.id + ':c:' + cn.mac, fttrClient: true, mac: cn.mac.toLowerCase(), active: false };
++				sn.name = E('span', { 'class': 'vt-sens' }, [ fttrClientName(cn) ]);
++				var sub = fttrClientSub(cn);
++				sn.el = E('div', { 'class': 'vt-node vt-node-ssid vt-pon-client' }, [
++					E('span', { 'class': 'vt-node-body' }, [
++						E('span', { 'class': 'vt-node-title vt-ssid-name' }, [ sn.name ])
++					].concat(sub ? [ E('span', { 'class': 'vt-node-sub vt-tn' }, [ E('span', { 'class': 'vt-mono vt-sens' }, [ sub ]) ]) ] : [])),
++					E('span', { 'class': 'vt-node-kind' }, [ icon(names.guessIcon(fttrClientName(cn)) || 'device', 'vt-ico-sm') ])
++				]);
++				b.ssids.push(sn);
++				col.appendChild(sn.el);
++			});
++			b.wrap = E('div', { 'class': 'vt-branch vt-pon-branch' }, [ b.el ].concat(col ? [ col ] : []));
++			h.radios.push(b);
++		});
+ 		if (h.compact) this.lineNodes(h);
+ 		/* the paired access points after this device's own branches,
+ 		   under a label of their own: in a row of their own under the
+@@ -511,8 +615,13 @@
+ 		   .vt-peers); in the compact path lines among the branches */
+ 		h.peers = mesh && !h.compact ? E('div', { 'class': 'vt-peers' }) : null;
+ 		var firstPeer = true;
++		var fttrLabelled = false;
+ 		h.radios.forEach(function(b) {
+ 			var box = b.ap && h.peers ? h.peers : h.branches;
++			if (b.fttr && !fttrLabelled) {
++				fttrLabelled = true;
++				box.appendChild(E('div', { 'class': 'vt-pon-group-label' }, [ 'FTTR 从光猫' ]));
++			}
+ 			if (b.ap && firstPeer) {
+ 				firstPeer = false;
+ 				box.appendChild(E('div', { 'class': 'vt-branches-label' }, [ m.uplink && m.uplink.isWan ? _('Access points') : _('Other access points') ]));
+@@ -521,6 +630,11 @@
+ 			h.watch.push(b.wrap, b.el);
+ 			b.ssids.forEach(function(sn) { h.watch.push(sn.el); });
+ 		});
++		var ponFttr = m.pon && m.pon.fttr;
++		if (ponFttr && ponFttr.supported === true && !fttrLabelled) {
++			h.branches.appendChild(E('div', { 'class': 'vt-pon-group-label' }, [ 'FTTR 从光猫' ]));
++			h.branches.appendChild(E('div', { 'class': 'vt-empty-inline' }, [ '尚未发现 FTTR 从光猫' ]));
++		}
+ 
+ 		path.insertBefore(h.gw, this.el.wires);
+ 		path.insertBefore(h.link, this.el.wires);
+@@ -576,6 +690,8 @@
+ 		txt(h.gwSub, gwSub || _('Reachability not probed'));
+ 		if (own && up.gateway) setTitle(h.gw, _('Gateway %s').format(up.gateway));
+ 		else if (h.gw.getAttribute('title') != null) h.gw.removeAttribute('title');
++		/* PON replaces the gateway's face and fills the FTTR master block */
++		this.paintPon(h);
+ 
+ 		paintLinkLabel(h, up, upR);
+ 		var tun = up && up.tunnel, tunR = tun ? st.devRates[tun.dev] : null;
+@@ -621,6 +737,7 @@
+ 			var nets = Object.create(null);
+ 			m.networks.forEach(function(n) { if (n.up && !nets[n.name]) nets[n.name] = n; });
+ 			h.radios.forEach(function(b) {
++				if (b.fttr) { self.updateFttrBranch(b); return; }
+ 				if (b.wired) { self.updateWiredBranch(b); return; }
+ 				if (b.ap) { self.updateApBranch(b); return; }
+ 				var n = nets[b.id];
+@@ -644,6 +761,7 @@
+ 		m.radios.forEach(function(r) { radios[r.id] = r; });
+ 		m.ssids.forEach(function(s) { ssids[s.id] = s; });
+ 		h.radios.forEach(function(b) {
++			if (b.fttr) { self.updateFttrBranch(b); return; }
+ 			if (b.wired) { self.updateWiredBranch(b); return; }
+ 			if (b.ap) { self.updateApBranch(b); return; }
+ 			var r = radios[b.id], rr = st.radioRates[b.id];
+@@ -693,6 +811,82 @@
+ 		});
+ 	},
+ 
++	/* G7716V6: the PON uplink replaces the gateway's face (optical state
++	   and module temperature), and the master FTTR module sits in this
++	   device's card. No PON data on another model leaves both as they were. */
++	paintPon: function(h) {
++		var m = this.m || {}, pu = m.pon && m.pon.upstream;
++		if (pu && pu.present === true) {
++			var noLight = pu.rx_los === true;
++			var online = pu.online === true && !noLight;
++			var stateCode = typeof pu.state_code === 'string' ? pu.state_code : '';
++			var chip = typeof pu.chip === 'string' ? fmt.safeText(pu.chip, 48) : '';
++			var temp = fmt.optTemp(pu.temp_c);
++			var rx = fmt.optDbm(pu.rx_dbm);
++			var rxText = rx === fmt.DASH ? (noLight ? '无光' : rx) : rx;
++			var title = noLight ? '无光（LOS）' : online ? '已注册' + (stateCode ? ' ' + stateCode : '') : '未注册';
++			if (h.gwIco.vtPon !== 'fiber') {
++				h.gwIco.replaceChildren(icon('fiber'));
++				h.gwIco.vtPon = 'fiber';
++			}
++			setClass(h.gw, 'vt-node vt-node-gw' + (!online ? ' vt-pon-gw-err' : ''));
++			setClass(h.gwTitle, 'vt-node-title');
++			txt(h.gwTitle, title);
++			setClass(h.gwSub, 'vt-node-sub');
++			txt(h.gwSub, [ chip, stateCode ].filter(Boolean).join(' · ') || fmt.DASH);
++			txt(h.gwKicker, 'PON 上联');
++			txt(h.ponTemp, '模块温度 ' + temp);
++			h.ponTemp.hidden = false;
++			txt(h.ponMeta, 'PON 收光 ' + rxText);
++			h.ponMeta.hidden = false;
++			setTitle(h.gw, 'PON 上联 · ' + [ title, chip, stateCode, '模块温度 ' + temp, '收光 ' + rxText ].filter(Boolean).join(' · '));
++		} else {
++			if (h.gwIco.vtPon !== 'globe') {
++				h.gwIco.replaceChildren(icon('globe'));
++				h.gwIco.vtPon = 'globe';
++			}
++			setClass(h.gw, 'vt-node vt-node-gw');
++			setClass(h.gwTitle, 'vt-node-title vt-sens');
++			h.ponTemp.hidden = true;
++			h.ponMeta.hidden = true;
++		}
++		var f = m.pon && m.pon.fttr;
++		if (f && f.supported === true) {
++			setClass(h.ap, 'vt-node vt-node-ap vt-has-fttr');
++			h.fttr.hidden = false;
++			txt(h.fttrLabel, 'FTTR 主光猫');
++			txt(h.fttrTemp, f.enabled === false ? '已关闭' : '模块温度 ' + fmt.optTemp(f.temp_c));
++			txt(h.fttrTx, '主机发光 ' + (f.enabled === false ? fmt.DASH : fmt.optDbm(f.tx_dbm)));
++		} else {
++			setClass(h.ap, 'vt-node vt-node-ap');
++			h.fttr.hidden = true;
++		}
++	},
++
++	/* an FTTR ONU's branch: its optical readings and the number/state of
++	   the clients behind it. The clients themselves are rebuilt by the
++	   hero key when the fttr-fdb set changes. In the compact path form the
++	   nodes are the line cells built by lineNodes instead */
++	updateFttrBranch: function(b) {
++		var f = this.m && this.m.pon && this.m.pon.fttr;
++		var onus = f && f.supported === true ? (f.onus || []) : [];
++		var o = onus[b.index];
++		if (!o) return;
++		var nm = fttrName(o, b.index);
++		if (this.hero && this.hero.compact) {
++			txt(b.name, nm);
++			txt(b.cstate, o.blocked === true ? '已隔离' : o.online === true ? '在线' : '离线');
++			this.paintLine(b, null, '');
++			return;
++		}
++		txt(b.name, nm);
++		txt(b.state, fttrState(o));
++		txt(b.rx, '收光 ' + fmt.optDbm(o.onu_rx_dbm));
++		txt(b.loss, '光衰 ' + fmt.optLoss(o.loss_db));
++		txt(b.back, '回传收光 ' + fmt.optDbm(o.olt_rx_dbm));
++		setClass(b.el, 'vt-node vt-pon-slave' + (o.blocked !== true && o.online === true ? '' : ' vt-node-off'));
++	},
++
+ 	/* the Wired branch of the path: its hosts, and per port (paintPortNodes) */
+ 	updateWiredBranch: function(b) {
+ 		var t = this.paintPortNodes(b.ssids);
+@@ -710,7 +904,7 @@
+ 	   branch, not here; the access point itself goes by its pairing name.
+ 	   -> their hosts and traffic together, { n, rx, tx, seen } */
+ 	paintPortNodes: function(list) {
+-		var st = this.st, hosts = (this.m.wiredHosts || []).filter(function(c) { return !c.behind; }), n = 0, rx = 0, tx = 0, seen = false;
++		var st = this.st, fttr = this.fttrClientMacs(), hosts = (this.m.wiredHosts || []).filter(function(c) { return !c.behind && !fttr[String(c.mac || '').toLowerCase()]; }), n = 0, rx = 0, tx = 0, seen = false;
+ 		var apHosts = this.m.apHosts || {};
+ 		list.forEach(function(sn) {
+ 			var on = hosts.filter(function(c) { return c.port === sn.port; }), r = st.devRates[sn.port], one = on.length === 1 ? on[0] : null;
+@@ -847,6 +1041,14 @@
+ 			dom.content(x.el, [ x.cname, x.cnum, x.dn, x.up ]);
+ 		}
+ 		h.radios.forEach(function(b) {
++			if (b.fttr) {
++				b.cstate = span('vt-cl-state');
++				oneLine(b, [ b.name, ' ', b.cstate ], []);
++				b.ssids.forEach(function(sn) {
++					oneLine(sn, [ E('span', { 'class': 'vt-node-title vt-ssid-name' }, [ sn.name ]) ], []);
++				});
++				return;
++			}
+ 			if (b.ap) {
+ 				b.cstate = span('vt-cl-state');
+ 				oneLine(b, [ icon('ap', 'vt-ico-sm'), b.title, ' ', b.cstate ], []);
+diff -ruN a/htdocs/luci-static/resources/vantage/insight.js b/htdocs/luci-static/resources/vantage/insight.js
+--- a/htdocs/luci-static/resources/vantage/insight.js	2026-12-29 18:45:30.827092000 +0800
++++ b/htdocs/luci-static/resources/vantage/insight.js	2026-12-29 18:50:40.972089800 +0800
+@@ -10,6 +10,7 @@
+ 
+ var PAGES = {
+ 	network: [ 'admin', 'network', 'network' ],
++	pon: [ 'admin', 'network', 'zte-pon', 'status' ],
+ 	wireless: [ 'admin', 'network', 'wireless' ],
+ 	processes: [ 'admin', 'status', 'processes' ],
+ 	mounts: [ 'admin', 'system', 'mounts' ],
+@@ -47,7 +48,30 @@
+ 		var out = [], dev = model.device || {}, up = model.uplink;
+ 
+ 		/* uplink: live traffic is the value, the negotiated link the context */
+-		if (!up) out.push({ id: 'uplink', level: 'err', title: _('Uplink', 'vantage'), value: _('Down', 'vantage'), reason: _('No interface with a route'),
++		var pon = model.pon && model.pon.upstream;
++		if (pon && pon.present === true && (pon.rx_los === true || pon.online !== true)) {
++			var noLight = pon.rx_los === true;
++			var temp = finite(pon.temp_c) ? fmt.optTemp(pon.temp_c) : null;
++			var parts = [];
++			if (pon.state_code) parts.push(pon.state_code);
++			if (pon.chip) parts.push(pon.chip);
++			if (temp) parts.push('温度 ' + temp);
++			out.push({
++				id: 'uplink', level: 'err',
++				title: 'PON 上联',
++				value: noLight ? '无光（LOS）' : '未注册',
++				reason: parts.length ? parts.join(' · ') : (noLight ? 'LOS' : '未注册'),
++				detail: [
++					noLight ? 'PON 上联无光' : 'PON 上联未注册',
++					pon.state ? '状态 ' + pon.state : null,
++					pon.chip ? '模块 ' + pon.chip : null,
++					temp ? '模块温度 ' + temp : null
++				].filter(Boolean).join('；'),
++				page: PAGES.pon, icon: 'fiber', headline: noLight ? 'PON 上联无光' : 'PON 上联未注册',
++				noPicture: true
++			});
++		}
++		else if (!up) out.push({ id: 'uplink', level: 'err', title: _('Uplink', 'vantage'), value: _('Down', 'vantage'), reason: _('No interface with a route'),
+ 			detail: _('No network interface with a route is up'), page: PAGES.network });
+ 		else if (up.carrier === false) out.push({ id: 'uplink', level: 'err', title: _('Uplink', 'vantage'), value: _('No link'), reason: _('%s: no carrier').format(up.dev),
+ 			detail: _('%s has no carrier: cable unplugged or switch port down').format(up.dev), page: PAGES.network });
+@@ -191,6 +215,14 @@
+ 			if (c.level === 'warn' || c.level === 'err') n++;
+ 		});
+ 		var headline = n === 0 ? _('Everything looks healthy') : n === 1 ? _('1 thing needs attention') : _('%d things need attention').format(n);
++		/* a check may name a more useful headline than a count (PON) */
++		var labelled = false;
++		(checks || []).forEach(function(c) {
++			if (!labelled && (c.level === 'warn' || c.level === 'err') && c.headline) {
++				headline = c.headline;
++				labelled = true;
++			}
++		});
+ 		return { level: worst === 'info' ? 'ok' : worst, count: n, headline: headline };
+ 	},
+ 
+diff -ruN a/htdocs/luci-static/resources/vantage/kit.js b/htdocs/luci-static/resources/vantage/kit.js
+--- a/htdocs/luci-static/resources/vantage/kit.js	2026-12-29 18:45:30.828099700 +0800
++++ b/htdocs/luci-static/resources/vantage/kit.js	2026-12-29 18:50:02.128858900 +0800
+@@ -54,6 +54,8 @@
+ 	/* an Ethernet jack, front on */
+ 	port: [ 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-3v2.5h-8V16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z', 'M8 9v2.5M10.67 9v2.5M13.33 9v2.5M16 9v2.5' ],
+ 	signal: [ 'M5 19.5v-3', 'M9.5 19.5v-6.5', 'M14 19.5v-10', 'M18.5 19.5v-14' ],
++	/* an optical fibre connector: plug body, lead, two ferrules */
++	fiber: [ 'M3 9.5h5a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2Z', 'M10.5 12h7', 'M17.5 8v8', 'M20 8v8' ],
+ 	down: [ 'M12 5v14', 'M6.5 13.5 12 19l5.5-5.5' ],
+ 	up: [ 'M12 19V5', 'M6.5 10.5 12 5l5.5 5.5' ],
+ 	close: [ 'M6.5 6.5l11 11M17.5 6.5l-11 11' ],
+diff -ruN a/htdocs/luci-static/resources/vantage/model.js b/htdocs/luci-static/resources/vantage/model.js
+--- a/htdocs/luci-static/resources/vantage/model.js	2026-12-29 18:45:30.829097700 +0800
++++ b/htdocs/luci-static/resources/vantage/model.js	2026-12-29 18:51:54.738939700 +0800
+@@ -2669,7 +2669,10 @@
+ 			accessPoints: aps,
+ 			apHosts: apHosts,
+ 			/* known proxy suites from luci.vantage proxies (#7) */
+-			proxies: this.proxies(raw.proxies)
++			proxies: this.proxies(raw.proxies),
++			/* G7716V6 optical path: upstream PON and the FTTR branches
++			   (the backend checks the data; a raw reply stays opaque) */
++			pon: raw.pon && typeof raw.pon === 'object' && !Array.isArray(raw.pon) ? raw.pon : null
+ 		};
+ 	},
+ 
+diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-static/resources/view/vantage/overview.js
+--- a/htdocs/luci-static/resources/view/vantage/overview.js	2026-12-29 18:45:30.835132800 +0800
++++ b/htdocs/luci-static/resources/view/vantage/overview.js	2026-12-29 18:51:43.451743600 +0800
+@@ -105,6 +105,10 @@
+ var TALKERS = 3;                      /* top talkers the tile keeps room for */
+ var TALKERS_MAX = 10;                 /* and shows at most, where the layout makes it taller (fitTalkers) */
+ var SWITCH_MS = 30 * 1000;            /* LuCI runs swconfig for each switch's link state: at most this often */
++/* PON/FTTR optical readings change slowly and the handler asks zte-ponctl,
++   luci.zte_fttr, debugfs and leases: asked again after this long, the last
++   answer in between */
++var PON_MS = 10 * 1000;
+ /* how long a poll waits for the paired access points' report (the add-on's
+    collector) before it goes on without this call's answer: under POLL_S,
+    so a collector that does not answer costs no poll, and far above what
+@@ -218,6 +222,12 @@
+ /* running state of allowlisted proxy suites from procd (#7): only
+    { suites: [ { id, running } ] }; {} on an older plugin */
+ var callProxies = rpc.declare({ object: 'luci.vantage', method: 'proxies', expect: { '': {} } });
++/* G7716V6 optical path: upstream PON and FTTR branches with the clients
++   learned behind each ONU. Own executable rpcd plugin, read-only; a failed
++   call is rejected so a missing object leaves the rest of the dashboard as
++   it was. Asked in a request of its own (nobatch): the handler reads several
++   sources before it answers */
++var callPon = rpc.declare({ object: 'luci.vantage.pon', method: 'status', reject: true, nobatch: true });
+ /* the paired access points as the collector service last read them;
+    fails when none is paired (no object) or the ACL lacks it. In a request
+    of its own (nobatch): LuCI sends the calls of one moment as one request
+@@ -657,10 +667,8 @@
+ /* is the line due? A first visit, or a browser that keeps nothing (no
+    storage: it would be a first visit every time), only notes the version */
+ function newsDue() {
+-	if (!VERSION_FORM.test(VERSION)) return false;
+-	var seen = readSeen();
+-	if (seen === null) writeSeen(VERSION);
+-	return seen !== null && seen !== VERSION;
++	/* Localized G7716V6: the dashboard must not show upstream "what's new" notices. */
++	return false;
+ }
+ 
+ /* whose a station's byte counters are, and where they were read: the
+@@ -1381,6 +1389,11 @@
+ 		var traffic = this.takeTraffic(slow);
+ 		/* and a switch chip's own counters, every poll (askSwitch) */
+ 		var counted = this.askSwitch();
++		/* PON/FTTR optical path, cached for PON_MS (the handler reads
++		   several sources; not part of LuCI's batch) */
++		var ponAge = started - (this.ponAt || 0);
++		var ponDue = !this.ponCache || !(ponAge >= 0 && ponAge < PON_MS);
++		var ponAsked = ponDue ? L.resolveDefault(callPon(), null) : Promise.resolve(this.ponCache);
+ 		return Promise.all([
+ 			/* the device's own status: the poll counts as answered only
+ 			   when this call was (lost, below) */
+@@ -1640,15 +1653,22 @@
+ 				var raw = { info: info, lost: lost, stat: r[1] || '', ifaces: r[2] || [], devs: r[3] || {}, wifi: wifiDevs, hints: self.hintsCache || {},
+ 					wifiMissing: wifiMissing, wiredPartial: wiredPartial, clientsPartial: wifiMissing || wiredPartial, thermal: r[6] || [],
+ 					fdb: Array.isArray(wiredReply.hosts) ? wiredReply.hosts : [], neigh: neigh, fdbCrowded: wiredReply.crowded === true, wiredOk: switches === wiredReply.switches, switches: switches, switchState: switchState,
+-					routes: routes, proxies: self.proxiesCache || null,
++					routes: routes, proxies: self.proxiesCache || null, pon: null,
+ 					collector: null, wg: null, upnp: null, provided: null, traffic: traffic,
+ 					assoc: assoc, hapd: hapd, hapdStatus: hapdStatus, iwinfo: iwinfo, survey: survey, at: Date.now(), started: started, order: order };
+-				return Promise.all([ collected, tunnels, provided, counted, mapped ]).then(function(x) {
++				return Promise.all([ collected, tunnels, provided, counted, mapped, ponAsked ]).then(function(x) {
+ 					/* A cached reply can belong to a different poll. Keep its own
+ 					   request and arrival times with the exact reply we consume. */
+ 					var a = self.collectorAnswer();
+ 					if (a) { raw.collector = a.reply; raw.collectorAsked = a.asked; raw.collectorAt = a.at; }
+ 					raw.wg = x[1]; raw.provided = x[2]; raw.hw = x[3]; raw.upnp = self.upnpHas();
++					var ponReply = x[5];
++					if (ponReply && typeof ponReply === 'object' && !Array.isArray(ponReply) &&
++					    ponReply.upstream && ponReply.fttr) {
++						self.ponCache = ponReply;
++						self.ponAt = started;
++					}
++					raw.pon = self.ponCache || null;
+ 					return raw;
+ 				});
+ 			});
+@@ -1736,6 +1756,7 @@
+ 			board: this.board, info: raw.info, ifaces: raw.ifaces, devs: raw.devs, wifi: raw.wifi, iwinfo: raw.iwinfo,
+ 			assoc: raw.assoc, hapd: raw.hapd, hapdStatus: raw.hapdStatus, survey: raw.survey, hints: raw.hints, fdb: raw.fdb, neigh: raw.neigh,
+ 			switches: raw.switches, switchState: raw.switchState, routes: raw.routes, proxies: raw.proxies, collector: raw.collector,
++			pon: raw.pon,
+ 			aliases: this.aliases, rdns: st.rdns, mdns: st.mdns,
+ 			vendor: st.oui ? function(k) { return k ? st.oui.lookup(k) : null; } : null
+ 		};
+@@ -2989,7 +3010,7 @@
+ 	   pictures update in place, so a focused card keeps its focus. */
+ 	paintHealth: function() {
+ 		var self = this, checks = this.st.health;
+-		var shape = JSON.stringify(checks.map(function(c) { return [ c.id, c.level, !!(c.client || c.list), c.page ]; }));
++		var shape = JSON.stringify(checks.map(function(c) { return [ c.id, c.level, !!(c.client || c.list), c.page, c.icon || '' ]; }));
+ 		if (shape !== this.healthShape) {
+ 			this.healthShape = shape;
+ 			this.healthCells = checks.map(function(c) {
+@@ -3000,7 +3021,7 @@
+ 					viz: E('span', { 'class': 'vt-chip-viz', 'aria-hidden': 'true' })
+ 				};
+ 				var body = [
+-					E('span', { 'class': 'vt-chip-ico' }, [ icon(CHECK_ICONS[c.id] || 'info') ]),
++					E('span', { 'class': 'vt-chip-ico' }, [ icon(c.icon || CHECK_ICONS[c.id] || 'info') ]),
+ 					/* the level in words too, for screen readers (the card says it in colour) */
+ 					E('span', { 'class': 'vt-chip-main' }, [ E('span', { 'class': 'vt-chip-top' }, [
+ 						c.level === 'err' || c.level === 'warn' ? E('span', { 'class': 'vt-sr' }, [ c.level === 'err' ? _('Error') : _('Warning') ]) : '',
+@@ -3043,6 +3064,7 @@
+ 	   storage), each radio's airtime, and how the clients' signals spread */
+ 	checkPicture: function(c) {
+ 		var st = this.st, d = (this.m && this.m.device) || {};
++		if (c.noPicture) return [];
+ 		switch (c.id) {
+ 		/* the download (the card says the upload) and CPU as an area along
+ 		   the card's bottom edge; CPU scaled to at least 20 % so a quiet
+diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.vantage.pon
+--- a/root/usr/libexec/rpcd/luci.vantage.pon	1970-01-01 08:00:00.000000000 +0800
++++ b/root/usr/libexec/rpcd/luci.vantage.pon	2026-12-29 18:46:39.253190200 +0800
+@@ -0,0 +1,244 @@
++#!/bin/sh
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# G7716V6 Vantage dashboard: read-only PON/FTTR status.
++# rpcd protocol: `luci.vantage.pon list` and `... call status`.
++#
++# The optical path is shown in the dashboard's network path, not as a
++# separate page or provider tile.  Upstream comes from zte-ponctl (or
++# luci.zte-pon as a fallback); the FTTR branch uses luci.zte_fttr's
++# dashboard data (master DDM plus per-ONU optical values and web address).
++# MACs learned behind each ONU come from the kernel's fttr-fdb debugfs
++# table; DHCP leases and ARP supply names/IPs for those clients.
++# No write operation, no LOID/password, and no serial number is returned.
++
++if [ "$1" = "list" ]; then
++	printf '%s\n' '{"status":{}}'
++	exit 0
++fi
++
++if [ "$1" != "call" ] || [ "$2" != "status" ]; then
++	exit 1
++fi
++
++UPSTREAM_RAW=""
++if [ -x /usr/sbin/zte-ponctl ]; then
++	UPSTREAM_RAW=$(/usr/sbin/zte-ponctl status-json 2>/dev/null)
++fi
++if [ -z "$UPSTREAM_RAW" ] || ! printf '%s' "$UPSTREAM_RAW" | jq -e . >/dev/null 2>&1; then
++	UPSTREAM_RAW=$(ubus call luci.zte-pon status_json 2>/dev/null | jq -r '.stdout // empty' 2>/dev/null)
++fi
++
++FTTR_RAW=$(ubus call luci.zte_fttr get_dashboard 2>/dev/null)
++if [ -z "$FTTR_RAW" ] || ! printf '%s' "$FTTR_RAW" | jq -e . >/dev/null 2>&1; then
++	FTTR_RAW=""
++fi
++
++UPSTREAM_JSON=""
++if [ -n "$UPSTREAM_RAW" ] && printf '%s' "$UPSTREAM_RAW" | jq -e . >/dev/null 2>&1; then
++	UPSTREAM_JSON=$(printf '%s' "$UPSTREAM_RAW" | jq -c '
++		def truthy: (. == true or . == 1 or . == "1" or . == "true");
++		def dbm: if type == "number" and . > -39.5 then . else null end;
++		def temp: if type == "number" and . >= -40 and . <= 125 then . else null end;
++		(. as $r
++		 | ($r.driver // {}) as $d
++		 | ($r.optical // $r.ddm // {}) as $o
++		 | ($d.onu_state // "") as $state
++		 | (($d.onu_state_num == 5 or $d.onu_state_num == "5") or (($state | ascii_upcase) | (startswith("O5") or startswith("EPON_LINK_UP") or startswith("REGISTERED") or startswith("OPERATION")))) as $state_ok
++		 | (($d.rx_los // false) | truthy) as $rx_los
++		 | (($o.ddm_valid // false) | truthy) as $ddm
++		 | (($o.chip // $o.calib_chip // "") | if type == "string" and . != "unknown" then . else "" end) as $chip
++		 | {
++			present: ($d.present != false),
++			state: $state,
++			state_code: (($state | split(" ")[0]) // ""),
++			online: ($state_ok and ($rx_los | not)),
++			rx_los: $rx_los,
++			chip: $chip,
++			rx_dbm: (if $ddm then ($o.rx_power_dbm | dbm) else null end),
++			temp_c: (if $ddm then ($o.temp_c | temp) else null end)
++		 })
++	' 2>/dev/null)
++fi
++
++if [ -z "$UPSTREAM_JSON" ] && [ -n "$FTTR_RAW" ]; then
++	UPSTREAM_JSON=$(printf '%s' "$FTTR_RAW" | jq -c '
++		def truthy: (. == true or . == 1 or . == "1" or . == "true");
++		def dbm: if type == "number" and . > -39.5 then . else null end;
++		(.upstream_pon // null) as $u
++		| if ($u | type) == "object" then {
++			present: ($u.present != false),
++			state: ($u.state // ""),
++			state_code: (($u.state // "") | split(" ")[0]),
++			online: (($u.online // false) | truthy),
++			rx_los: (($u.rx_los // false) | truthy),
++			chip: ($u.chip // ""),
++			rx_dbm: (($u.rx_dbm // -40) | dbm),
++			temp_c: (($u.temp_c // null) | if type == "number" and . >= -40 and . <= 125 then . else null end)
++		} else {
++			present: false, state: "", state_code: "", online: false, rx_los: false,
++			chip: "", rx_dbm: null, temp_c: null
++		} end
++	' 2>/dev/null)
++fi
++[ -n "$UPSTREAM_JSON" ] || UPSTREAM_JSON='{"present":false,"state":"","state_code":"","online":false,"rx_los":false,"chip":"","rx_dbm":null,"temp_c":null}'
++
++FTTR_JSON=""
++if [ -n "$FTTR_RAW" ]; then
++	FTTR_JSON=$(printf '%s' "$FTTR_RAW" | jq -c '
++		def truthy: (. == true or . == 1 or . == "1" or . == "true");
++		def dbm: if type == "number" and . > -39.5 then . else null end;
++		def bounded($lo; $hi): if type == "number" and . >= $lo and . <= $hi then . else null end;
++		(. as $d
++		 | ($d.olt // {}) as $o
++		 | (($d.supported // false) | truthy) as $supported
++		 | (($d.config // {}).enabled | truthy) as $enabled
++		 | (($o.calibrated // false) | truthy) as $calibrated
++		 | ($d.onus // []) as $onus
++		 | ($supported and $enabled and $calibrated) as $active
++		 | {
++			supported: $supported,
++			enabled: $enabled,
++			service_running: (($d.service_running // false) | truthy),
++			tx_dbm: (if $active then ($o.tx_dbm | dbm) else null end),
++			temp_c: (if $active then ($o.temp_c | bounded(-40; 125)) else null end),
++			bob_chip: ($o.bob_chip // ""),
++			online_count: (($o.online_count // ($onus | map(select((.online // false) | truthy)) | length)) | if type == "number" then . else 0 end),
++			total_count: ($onus | length),
++			onus: ($onus | map(
++				. as $n
++				| ($n.alias // "") as $alias
++				| ($n.sn // "") as $serial
++				| {
++					onu_id: $n.onu_id,
++					name: (if ($alias | type) == "string" and ($alias | length) > 0 and $alias != $serial then $alias else null end),
++					model: ($n.model // ""),
++					online: (($n.online // false) | truthy),
++					blocked: (($n.blocked // false) | truthy),
++					state: ($n.state // ""),
++					offline_reason: ($n.offline_reason // ""),
++					distance_m: (if ($n.distance_m | type) == "number" then $n.distance_m else null end),
++					onu_rx_dbm: (if ($n.onu_rx_dbm | type) == "number" then $n.onu_rx_dbm else null end),
++					olt_rx_dbm: (if ($n.olt_rx_dbm | type) == "number" then $n.olt_rx_dbm else null end),
++					onu_tx_dbm: (if ($n.onu_tx_dbm | type) == "number" then $n.onu_tx_dbm else null end),
++					_web_ip: (($n.web // {}).ip // "")
++				}
++			))
++		 })
++	' 2>/dev/null)
++fi
++[ -n "$FTTR_JSON" ] || FTTR_JSON='{"supported":false,"enabled":false,"service_running":false,"tx_dbm":null,"temp_c":null,"bob_chip":"","online_count":0,"total_count":0,"onus":[]}'
++
++# MACs learned behind each ONU (vid 0 = the LAN hosts of the FTTR bridge).
++# The kernel table has: MAC vid=N gem=0xNNNN onu=N [age=N] [hw=1].
++FDB_JSON=$(awk '
++	function hex2(s) { return length(s) == 2 ? 1 : 0 }
++	NF >= 4 && length($1) == 17 {
++		gsub("\r", "", $1)
++		n = split($1, m, ":")
++		if (n != 6)
++			next
++		ok = 1
++		for (i = 1; i <= 6; i++)
++			if (!hex2(m[i]))
++				ok = 0
++		if (!ok)
++			next
++		vid = ""; onu = ""; age = 0
++		for (i = 2; i <= NF; i++) {
++			if ($i ~ /^vid=/) { split($i, a, "="); vid = a[2] }
++			else if ($i ~ /^onu=/) { split($i, a, "="); onu = a[2] }
++			else if ($i ~ /^age=/) { split($i, a, "="); age = a[2] }
++		}
++		if (onu != "" && vid == "0")
++			printf "%s\t%s\t%s\n", tolower($1), onu, age
++	}
++' /sys/kernel/debug/zx279133-fttr-fdb 2>/dev/null | jq -R -s '
++	split("\n") | map(select(length > 0) | split("\t") | { mac: .[0], onu: (.[1] | tonumber), age: (.[2] | tonumber) })
++' 2>/dev/null)
++[ -n "$FDB_JSON" ] || FDB_JSON='[]'
++
++LEASES_JSON=$(awk '
++	NF >= 4 {
++		name = ($4 == "*") ? "" : $4
++		printf "%s\t%s\t%s\n", tolower($2), $3, name
++	}
++' /tmp/dhcp.leases 2>/dev/null | jq -R -s '
++	split("\n") | map(select(length > 0) | split("\t") | { mac: .[0], ip: .[1], name: .[2] })
++' 2>/dev/null)
++[ -n "$LEASES_JSON" ] || LEASES_JSON='[]'
++
++ARP_JSON=$(awk '
++	NR > 1 && length($4) == 17 && index($4, ":") > 0 {
++		printf "%s\t%s\n", tolower($4), $1
++	}
++' /proc/net/arp 2>/dev/null | jq -R -s '
++	split("\n") | map(select(length > 0) | split("\t") | { mac: .[0], ip: .[1] })
++' 2>/dev/null)
++[ -n "$ARP_JSON" ] || ARP_JSON='[]'
++
++OUT=$(jq -n \
++	--argjson upstream "$UPSTREAM_JSON" \
++	--argjson fttr "$FTTR_JSON" \
++	--argjson fdb "$FDB_JSON" \
++	--argjson leases "$LEASES_JSON" \
++	--argjson arp "$ARP_JSON" '
++	def bymac: reduce .[] as $x ({}; .[$x.mac] = $x);
++	def ipmac: reduce .[] as $x ({}; .[$x.ip] = $x.mac);
++	($leases | bymac) as $leaseByMac
++	| ($arp | bymac) as $arpByMac
++	| (($leases + $arp) | ipmac) as $ipMac
++	| $fttr as $f
++	| ($f.tx_dbm) as $master_tx
++	| {
++		v: 1,
++		upstream: $upstream,
++		fttr: ($f | del(.onus)) + {
++			onus: ($f.onus // [] | map(
++				. as $o
++				| ($o._web_ip // "") as $own_ip
++				| (if $own_ip != "" then ($ipMac[$own_ip] // "") else "" end) as $own_mac
++				| {
++					onu_id: $o.onu_id,
++					name: $o.name,
++					model: $o.model,
++					online: $o.online,
++					blocked: $o.blocked,
++					state: $o.state,
++					offline_reason: $o.offline_reason,
++					distance_m: $o.distance_m,
++					onu_rx_dbm: $o.onu_rx_dbm,
++					olt_rx_dbm: $o.olt_rx_dbm,
++					onu_tx_dbm: $o.onu_tx_dbm,
++					loss_db: (if ($master_tx | type) == "number" and ($o.onu_rx_dbm | type) == "number" then (($master_tx - $o.onu_rx_dbm) * 100 | round / 100) else null end),
++					clients: (
++						($fdb | map(select(.onu == $o.onu_id and .age <= 43200)))
++						| unique_by(.mac)
++						| map(
++							. as $c
++							| ($leaseByMac[$c.mac] // null) as $l
++							| ($arpByMac[$c.mac] // null) as $a
++							| (($l.ip // $a.ip // "")) as $ip
++							| select($own_mac == "" or $c.mac != $own_mac)
++							| select($own_ip == "" or $ip != $own_ip)
++							| {
++								mac: $c.mac,
++								name: (if ($l != null) and (($l.name // "") | length) > 0 then $l.name else null end),
++								ip: (if $ip != "" then $ip else null end)
++							}
++						)
++						| sort_by([(.name // ""), (.ip // ""), .mac])
++					)
++				}
++			))
++		}
++	}
++' 2>/dev/null)
++
++if [ -z "$OUT" ] || ! printf '%s' "$OUT" | jq -e . >/dev/null 2>&1; then
++	OUT=$(jq -n --argjson upstream "$UPSTREAM_JSON" \
++		'{ v: 1, upstream: $upstream, fttr: { supported: false, enabled: false, tx_dbm: null, temp_c: null, onus: [] } }' 2>/dev/null)
++fi
++[ -n "$OUT" ] || OUT='{"v":1,"upstream":{"present":false},"fttr":{"supported":false,"enabled":false,"tx_dbm":null,"temp_c":null,"onus":[]}}'
++
++printf '%s\n' "$OUT"
+\ No newline at end of file
+diff -ruN a/root/usr/share/rpcd/acl.d/luci-app-vantage.json b/root/usr/share/rpcd/acl.d/luci-app-vantage.json
+--- a/root/usr/share/rpcd/acl.d/luci-app-vantage.json	2026-12-29 18:45:30.849014300 +0800
++++ b/root/usr/share/rpcd/acl.d/luci-app-vantage.json	2026-12-29 18:52:22.706972300 +0800
+@@ -1,6 +1,6 @@
+ {
+ 	"luci-app-vantage": {
+-		"description": "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet (luci.vantage routes: family, device and metric, no gateways), the running state of allowlisted proxy suites (luci.vantage proxies: id and running boolean only, never command arguments, environment or other services), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch)",
++		"description": "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet (luci.vantage routes: family, device and metric, no gateways), the running state of allowlisted proxy suites (luci.vantage proxies: id and running boolean only, never command arguments, environment or other services), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch), and the optical PON/FTTR path (luci.vantage.pon status: upstream receive power and module temperature, the FTTR master's DDM, each ONU's optical values and the clients learned behind it, with names and addresses from DHCP and ARP; never a serial number, LOID or password)",
+ 		"read": {
+ 			"file": {
+ 				"/proc/stat": [ "read" ]
+@@ -14,6 +14,7 @@
+ 				"luci": [ "getSwconfigPortState" ],
+ 				"luci.vantage": [ "crash", "proxies", "routes", "stations", "survey", "thermal", "wired", "wireless" ],
+ 				"luci.vantage.ports": [ "counters" ],
++				"luci.vantage.pon": [ "status" ],
+ 				"iwinfo": [ "assoclist", "info" ],
+ 				"hostapd.*": [ "get_clients", "get_status" ],
+ 				"umdns": [ "hosts" ],
