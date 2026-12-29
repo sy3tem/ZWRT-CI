@@ -1,0 +1,10 @@
+{
+	"vantage-tile-pon": {
+		"description": "Vantage dashboard: PON/FTTR optical tile (vantage.tile.pon status, read-only)",
+		"read": {
+			"ubus": {
+				"vantage.tile.pon": [ "status" ]
+			}
+		}
+	}
+}

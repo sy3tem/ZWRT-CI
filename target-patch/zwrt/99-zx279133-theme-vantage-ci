@@ -1,0 +1,55 @@
+#!/bin/sh
+# ZWRT-CI: G7716V6 default theme = luci-theme-vantage.
+#
+# 独立文件名：从 Footstrap / MaoFan 保留配置升级时，本脚本仍会在首启执行。
+# 外观只补空值；已由用户保存的主题、字号、品牌、系统语言不覆盖。
+
+if [ -f /etc/config/vantage_theme ]; then
+	wrote=0
+	[ -n "$(uci -q get vantage_theme.appearance)" ] || {
+		uci -q set vantage_theme.appearance='appearance' || exit 1
+		wrote=1
+	}
+	for pair in theme:light text:125 brand:model; do
+		key="${pair%%:*}"
+		value="${pair#*:}"
+		if [ -z "$(uci -q get "vantage_theme.appearance.$key")" ]; then
+			uci -q set "vantage_theme.appearance.$key=$value" || exit 1
+			wrote=1
+		fi
+	done
+	[ "$wrote" = 1 ] && uci -q commit vantage_theme
+fi
+
+# 中文默认界面：只在仍为 auto/未设置时落 zh_cn，不改用户已保存的语言。
+case "$(uci -q get luci.main.lang)" in
+	""|auto)
+		uci -q set luci.main.lang='zh_cn'
+		uci -q commit luci
+		;;
+esac
+
+marker="$(uci -q get luci.main.ci_theme)"
+[ "$marker" = "vantage-v1" ] && exit 0
+
+[ -d /www/luci-static/vantage ] || exit 0
+
+current="$(uci -q get luci.main.mediaurlbase)"
+case "$current" in
+	""|/luci-static/bootstrap|/luci-static/design|/luci-static/vantage|/luci-static/zwrt|/luci-static/maofan|/luci-static/footstrap)
+		uci -q set luci.themes.Vantage='/luci-static/vantage'
+		uci -q set luci.main.mediaurlbase='/luci-static/vantage'
+		uci -q set luci.main.ci_theme='vantage-v1'
+		# 旧主题包已不再随镜像安装，顺手移除残留的注册名。
+		uci -q delete luci.themes.Bootstrap
+		uci -q delete luci.themes.Maofan
+		uci -q delete luci.themes.Footstrap
+		uci -q commit luci
+		;;
+	*)
+		uci -q set luci.main.ci_theme='user'
+		uci -q commit luci
+		;;
+esac
+
+exit 0

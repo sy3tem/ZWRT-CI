@@ -6,7 +6,7 @@
 # Receives WRT_CONFIG / WRT_TARGET via env.
 
 # ---- default theme + IP + hostname + timezone ----
-# 本仓库只维护 ZTE(ZWRT) 设备；WRT_THEME 默认 maofan，G7716V6 为 footstrap。
+# 本仓库只维护 ZTE(ZWRT) 设备；WRT_THEME 默认 maofan，G7716V6 为 vantage。
 sed -i "/attendedsysupgrade/d" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
 sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
 sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $(find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" 2>/dev/null) 2>/dev/null
@@ -45,6 +45,12 @@ if [ "${WRT_THEME:-}" = "maofan" ]; then
 	echo "CONFIG_PACKAGE_luci-app-maofan=y" >> ./.config
 	echo "CONFIG_PACKAGE_maofan-data=y" >> ./.config
 	echo "CONFIG_PACKAGE_maofan-stun=y" >> ./.config
+fi
+if [ "${WRT_THEME:-}" = "vantage" ]; then
+	# Vantage dashboard + Chinese catalogues (theme and dashboard are separate packages).
+	echo "CONFIG_PACKAGE_luci-app-vantage=y" >> ./.config
+	echo "CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y" >> ./.config
+	echo "CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y" >> ./.config
 fi
 
 # ---- apk feed = official (snapshots) ----

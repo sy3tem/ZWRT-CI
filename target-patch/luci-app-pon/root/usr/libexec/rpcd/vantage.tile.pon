@@ -1,0 +1,157 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+#
+# Vantage dashboard provider tile: PON uplink + FTTR downlink status.
+# rpcd protocol: `vantage.tile.pon list` and `... call status`.
+# Read-only; the dashboard validates the answer (docs/TILES.md in Vantage).
+# Keep this handler small and quick: it must not run the full overview aggregate.
+
+if [ "$1" = "list" ]; then
+	printf '%s\n' '{"status":{}}'
+	exit 0
+fi
+
+if [ "$1" != "call" ] || [ "$2" != "status" ]; then
+	exit 1
+fi
+
+UPSTREAM_RAW=""
+if [ -x /usr/sbin/zte-ponctl ]; then
+	UPSTREAM_RAW=$(/usr/sbin/zte-ponctl status-json 2>/dev/null)
+fi
+if [ -z "$UPSTREAM_RAW" ] || ! printf '%s' "$UPSTREAM_RAW" | jq -e . >/dev/null 2>&1; then
+	UPSTREAM_RAW=$(ubus call luci.zte-pon status_json 2>/dev/null | jq -r '.stdout // empty' 2>/dev/null)
+fi
+
+FTTR_RAW=$(ubus call luci.zte_fttr get_dashboard 2>/dev/null)
+if [ -z "$FTTR_RAW" ] || ! printf '%s' "$FTTR_RAW" | jq -e . >/dev/null 2>&1; then
+	FTTR_RAW=""
+fi
+
+UPSTREAM_JSON=""
+if [ -n "$UPSTREAM_RAW" ] && printf '%s' "$UPSTREAM_RAW" | jq -e . >/dev/null 2>&1; then
+	UPSTREAM_JSON=$(printf '%s' "$UPSTREAM_RAW" | jq -c '
+		def truthy: (. == true or . == 1 or . == "1" or . == "true");
+		def dbm: if type == "number" and . > -39.5 then . else null end;
+		(. as $r
+		 | ($r.driver // {}) as $d
+		 | ($r.optical // $r.ddm // {}) as $o
+		 | ($d.onu_state // "") as $state
+		 | (($d.onu_state_num == 5 or $d.onu_state_num == "5") or (($state | ascii_upcase) | (startswith("O5") or startswith("EPON_LINK_UP") or startswith("REGISTERED") or startswith("OPERATION")))) as $state_ok
+		 | (($d.rx_los // false) | truthy) as $rx_los
+		 | (($o.ddm_valid // false) | truthy) as $ddm
+		 | (($o.chip // $o.calib_chip // "") | if type == "string" and . != "unknown" then . else "" end) as $chip
+		 | {
+			present: ($d.present != false),
+			state: $state,
+			state_code: (($state | split(" ")[0]) // ""),
+			online: ($state_ok and ($rx_los | not)),
+			rx_los: $rx_los,
+			chip: $chip,
+			rx_dbm: (if $ddm then ($o.rx_power_dbm | dbm) else null end)
+		 })
+	' 2>/dev/null)
+fi
+
+if [ -z "$UPSTREAM_JSON" ] && [ -n "$FTTR_RAW" ]; then
+	UPSTREAM_JSON=$(printf '%s' "$FTTR_RAW" | jq -c '
+		def truthy: (. == true or . == 1 or . == "1" or . == "true");
+		def dbm: if type == "number" and . > -39.5 then . else null end;
+		(.upstream_pon // null) as $u
+		| if ($u | type) == "object" then {
+			present: ($u.present != false),
+			state: ($u.state // ""),
+			state_code: (($u.state // "") | split(" ")[0]),
+			online: (($u.online // false) | truthy),
+			rx_los: (($u.rx_los // false) | truthy),
+			chip: ($u.chip // ""),
+			rx_dbm: (($u.rx_dbm // -40) | dbm)
+		} else {
+			present: false, state: "", state_code: "", online: false, rx_los: false,
+			chip: "", rx_dbm: null
+		} end
+	' 2>/dev/null)
+fi
+[ -n "$UPSTREAM_JSON" ] || UPSTREAM_JSON='{"present":false,"state":"","state_code":"","online":false,"rx_los":false,"chip":"","rx_dbm":null}'
+
+FTTR_JSON=""
+if [ -n "$FTTR_RAW" ]; then
+	FTTR_JSON=$(printf '%s' "$FTTR_RAW" | jq -c '
+		def truthy: (. == true or . == 1 or . == "1" or . == "true");
+		def dbm: if type == "number" and . > -39.5 then . else null end;
+		def bounded($lo; $hi): if type == "number" and . >= $lo and . <= $hi then . else null end;
+		(. as $d
+		 | ($d.olt // {}) as $o
+		 | (($d.supported // false) | truthy) as $supported
+		 | (($d.config // {}).enabled | truthy) as $enabled
+		 | (($o.calibrated // false) | truthy) as $calibrated
+		 | ($d.onus // []) as $onus
+		 | ($supported and $enabled and $calibrated) as $active
+		 | {
+			supported: $supported,
+			enabled: $enabled,
+			tx_dbm: (if $active then ($o.tx_dbm | dbm) else null end),
+			temp_c: (if $active then ($o.temp_c | bounded(-40; 125)) else null end),
+			online_count: (($o.online_count // ($onus | map(select((.online // false) | truthy)) | length)) | if type == "number" then . else 0 end),
+			total_count: ($onus | length),
+			board_model: ($d.board_model // ""),
+			bob_chip: ($o.bob_chip // "")
+		 })
+	' 2>/dev/null)
+fi
+[ -n "$FTTR_JSON" ] || FTTR_JSON='{"supported":false,"enabled":false,"tx_dbm":null,"temp_c":null,"online_count":0,"total_count":0,"board_model":"","bob_chip":""}'
+
+OUT=$(jq -n --argjson upstream "$UPSTREAM_JSON" --argjson fttr "$FTTR_JSON" '
+	def num: if type == "number" then . else null end;
+	($upstream.rx_dbm | num) as $rx
+	| ($fttr.tx_dbm | num) as $ftx
+	| ($fttr.temp_c | num) as $ftemp
+	| {
+		v: 1,
+		title: "PON / FTTR",
+		icon: "signal",
+		state: (
+			if ($upstream.online == true) then "ok"
+			elif ($upstream.present == true or $fttr.supported == true) then "warn"
+			else "off" end
+		),
+		note: (
+			if ($upstream.rx_los == true) then "上联无光 · LOS"
+			elif ($upstream.online == true) then "上联已注册"
+			elif (($upstream.state_code // "") != "") then "上联 " + $upstream.state_code
+			elif ($fttr.enabled == true) then "FTTR 已启用"
+			else "PON 状态暂不可用" end
+		),
+		every: 10,
+		page: "admin/pon",
+		items: [
+			(if $rx != null then
+				{ label: "上联收光", value: $rx, unit: "dBm", level: (if ($upstream.online == true) then "ok" else "warn" end) }
+			else
+				{ label: "上联收光", text: (if ($upstream.rx_los == true) then "无光（LOS）" else "未读取" end) }
+			end),
+			{ label: "上联状态", text: (if ($upstream.state // "") != "" then ($upstream.state | .[0:48]) else "未读取" end) },
+			(if $ftx != null then
+				{ label: "FTTR 主机发光", value: $ftx, unit: "dBm", level: (if ($fttr.enabled == true) then "ok" else "warn" end) }
+			else
+				{ label: "FTTR 主机发光", text: (if ($fttr.enabled == true) then "未读取" elif ($fttr.supported == true) then "已关闭" else "不支持" end) }
+			end),
+			(if $ftemp != null then
+				{ label: "FTTR 模块温度", text: (((($ftemp * 10 | round) / 10) | tostring) + " °C") }
+			else
+				{ label: "FTTR 模块温度", text: (if ($fttr.enabled == true) then "未读取" elif ($fttr.supported == true) then "已关闭" else "不支持" end) }
+			end),
+			(if ($fttr.supported == true) then
+				{ label: "下挂从网关", value: $fttr.online_count, unit: "", max: (if ($fttr.total_count > 0) then $fttr.total_count else null end) }
+			else
+				{ label: "下挂从网关", text: "不支持" }
+			end),
+			{ label: "上联模块", text: (if ($upstream.chip // "") != "" then ($upstream.chip | .[0:48]) else "未读取" end) }
+		]
+	}
+' 2>/dev/null)
+if [ -z "$OUT" ] || ! printf '%s' "$OUT" | jq -e . >/dev/null 2>&1; then
+	OUT='{"v":1,"title":"PON / FTTR","icon":"signal","state":"off","note":"PON 状态暂不可用","items":[]}'
+fi
+
+printf '%s\n' "$OUT"

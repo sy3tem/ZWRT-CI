@@ -1,0 +1,29 @@
+diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
+--- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 14:35:01.831465800 +0800
++++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 14:42:35.737319500 +0800
+@@ -229,6 +229,7 @@
+ 	if (/overview|dashboard|home/.test(name)) return 'dashboard';
+ 	if (/^(status|system|network|services|vpn|statistics)$/.test(name)) return name;
+ 	if (/nas|storage|disk/.test(name)) return 'storage';
++	if (name === 'pon') return 'apnode';
+ 	return 'generic';
+ }
+ 
+@@ -1956,6 +1957,8 @@
+ 
+ 		const pin = document.getElementById('vt-rail-pin');
+ 		let pref = storageGet(RAIL_KEY);
++		/* Localized G7716V6 preset: start with labels visible instead of icons only. */
++		if (pref === null) pref = 'pinned';
+ 		const caption = E('span', { 'class': 'vt-rail-label' });
+ 		const sync = () => {
+ 			this.closeFlyout(false);
+@@ -1980,7 +1983,7 @@
+ 		if (pin) {
+ 			pin.appendChild(caption);
+ 			pin.addEventListener('click', () => {
+-				pref = this.isPinned() ? null : 'pinned';
++				pref = this.isPinned() ? 'collapsed' : 'pinned';
+ 				storageSet(RAIL_KEY, pref);
+ 				sync();
+ 			});

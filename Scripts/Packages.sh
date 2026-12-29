@@ -22,6 +22,54 @@ if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFI
 	echo "luci-app-pon injected for $WRT_CONFIG"
 fi
 
+# ---- luci-theme-vantage + luci-app-vantage（G7716V6 主题与仪表盘）---------
+# 上游 v1.5.1 固定 tag/commit；只取主题与自带仪表盘，不自动带流量/AP 等插件。
+# target-patch/vantage/vantage-ci.patch 以包根为工作目录，补上内置中文菜单图标
+# 和“默认展开侧栏”的本地化预设。
+if [ "${WRT_THEME:-}" = "vantage" ]; then
+	VANTAGE_REF="v1.5.1"
+	VANTAGE_COMMIT="85cc1f32feb2cb34b0cb4b101b30829301bade94"
+	VANTAGE_SRC="$TREE_ROOT/.vantage-src"
+	rm -rf "$VANTAGE_SRC" "$PKG_PATH/luci-theme-vantage" "$PKG_PATH/luci-app-vantage"
+	vantage_ok=0
+	for attempt in 1 2 3; do
+		echo "vantage: cloning $VANTAGE_REF (attempt $attempt/3)"
+		rm -rf "$VANTAGE_SRC"
+		if git clone -q --depth=1 --branch "$VANTAGE_REF" \
+			https://github.com/anothaDev/luci-theme-vantage.git "$VANTAGE_SRC"; then
+			vantage_ok=1
+			break
+		fi
+		sleep 10
+	done
+	if [ "$vantage_ok" != 1 ] || [ ! -d "$VANTAGE_SRC/luci-theme-vantage" ] || [ ! -d "$VANTAGE_SRC/luci-app-vantage" ]; then
+		echo "::error::vantage source clone failed"
+		rm -rf "$VANTAGE_SRC"
+		exit 1
+	fi
+	vantage_got="$(git -C "$VANTAGE_SRC" rev-parse HEAD 2>/dev/null)"
+	if [ "$vantage_got" != "$VANTAGE_COMMIT" ]; then
+		echo "::error::vantage commit mismatch: got $vantage_got expected $VANTAGE_COMMIT"
+		rm -rf "$VANTAGE_SRC"
+		exit 1
+	fi
+	cp -a "$VANTAGE_SRC/luci-theme-vantage" "$PKG_PATH/"
+	cp -a "$VANTAGE_SRC/luci-app-vantage" "$PKG_PATH/"
+	rm -rf "$VANTAGE_SRC"
+	VANTAGE_PATCH="$GITHUB_WORKSPACE/target-patch/vantage/vantage-ci.patch"
+	if [ ! -f "$VANTAGE_PATCH" ]; then
+		echo "::error::vantage localization patch missing: $VANTAGE_PATCH"
+		exit 1
+	fi
+	if ( cd "$PKG_PATH/luci-theme-vantage" && patch -p1 --forward < "$VANTAGE_PATCH" ); then
+		echo "vantage G7716V6 localization patch applied"
+	else
+		echo "::error::vantage localization patch failed"
+		exit 1
+	fi
+	echo "vantage packages injected: luci-theme-vantage + luci-app-vantage ($VANTAGE_REF)"
+fi
+
 # ---- luci-theme-maofan（全系统一主题）----------------------------------------
 # huladabang/luci-theme-maofan 的四个包：theme + dashboard + data + static stun.
 if [ "${WRT_THEME:-}" = "maofan" ]; then

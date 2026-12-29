@@ -507,7 +507,25 @@ jobs:
                 echo "::warning file=$MAN::$PKG missing from the image"
               fi
             done
-            if [ "$WRT_THEME" = "footstrap" ]; then
+            if [ "$WRT_THEME" = "vantage" ]; then
+              for PKG in luci-theme-vantage luci-app-vantage luci-i18n-base-zh-cn \
+                         luci-i18n-vantage-zh-cn luci-i18n-vantage-theme-zh-cn; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::error file=$MAN::selected Vantage package missing: $PKG"
+                  rc=1
+                fi
+              done
+              # 本机型已切 Vantage，旧的 MaoFan/Footstrap 主题包不应残留
+              for PKG in luci-theme-maofan luci-app-maofan maofan-data maofan-stun \
+                         luci-theme-footstrap; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::obsolete theme package in Vantage image: $PKG"
+                  rc=1
+                fi
+              done
+            elif [ "$WRT_THEME" = "footstrap" ]; then
               for PKG in luci-theme-footstrap; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
@@ -532,13 +550,15 @@ jobs:
                 fi
               done
             fi
-            # 旧的 Vantage 主题/仪表盘/流量统计不应再进镜像
-            for PKG in luci-theme-vantage luci-app-vantage luci-app-vantage-traffic; do
-              if grep -qE "^$PKG " "$MAN"; then
-                echo "::error file=$MAN::obsolete Vantage package in image: $PKG"
-                rc=1
-              fi
-            done
+            # 旧的 Vantage 主题/仪表盘/流量统计不应再进非 Vantage 镜像
+            if [ "$WRT_THEME" != "vantage" ]; then
+              for PKG in luci-theme-vantage luci-app-vantage luci-app-vantage-traffic; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::obsolete Vantage package in image: $PKG"
+                  rc=1
+                fi
+              done
+            fi
 
             # PON 概览首页按设备配置启用：任何选中它的机型都必须真正装进镜像
             if grep -q '^CONFIG_PACKAGE_luci-app-pon=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then

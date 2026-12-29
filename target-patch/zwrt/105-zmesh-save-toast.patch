@@ -54,12 +54,14 @@
  	line-height: 1.4;
  }
 +
-+/* ZWRT-CI: genuinely viewport-centered PON confirmation toast. */
++/* ZWRT-CI: centered save confirmation, using Vantage tokens when present. */
 +@keyframes zpon-save-toast-in {
 +	from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.96); }
 +	to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 +}
 +.zpon-save-toast {
++	--ztoast-ok-bg: var(--v-ok-soft, #059669);
++	--ztoast-ok-ink: var(--v-ok-text, #fff);
 +	position: fixed !important;
 +	left: 50% !important;
 +	top: 50% !important;
@@ -67,17 +69,17 @@
 +	z-index: 20000 !important;
 +	display: flex;
 +	align-items: center;
-+	gap: 14px;
++	gap: var(--v-sp-3, 14px);
 +	box-sizing: border-box;
 +	width: max-content;
 +	max-width: min(460px, calc(100vw - 32px));
-+	padding: 20px 24px 22px;
-+	border: 1px solid rgba(5, 150, 105, .28);
-+	border-radius: 16px;
-+	background: #fff;
-+	color: #0f172a;
-+	box-shadow: 0 24px 60px rgba(15, 23, 42, .22), 0 4px 16px rgba(15, 23, 42, .10);
-+	font-family: inherit;
++	padding: var(--v-sp-4, 20px) var(--v-sp-5, 24px);
++	border: 1px solid var(--v-line, rgba(5, 150, 105, .28));
++	border-radius: var(--v-r-lg, 16px);
++	background: var(--v-surface, #fff);
++	color: var(--v-text, #0f172a);
++	box-shadow: var(--v-shadow-pop, 0 24px 60px rgba(15, 23, 42, .22), 0 4px 16px rgba(15, 23, 42, .10));
++	font-family: var(--v-font, inherit);
 +	line-height: 1.45;
 +	overflow: hidden;
 +	cursor: pointer;
@@ -87,19 +89,23 @@
 +	display: inline-flex;
 +	align-items: center;
 +	justify-content: center;
-+	flex: 0 0 38px;
-+	width: 38px;
-+	height: 38px;
++	flex: 0 0 var(--v-ctl-h, 2.375rem);
++	width: var(--v-ctl-h, 2.375rem);
++	height: var(--v-ctl-h, 2.375rem);
 +	border-radius: 50%;
-+	background: #059669;
-+	color: #fff;
-+	font-size: 24px;
-+	font-weight: 700;
++	background: var(--ztoast-ok-bg);
++	color: var(--ztoast-ok-ink);
++	font-size: 1.5rem;
++	font-weight: var(--v-fw-bold, 700);
 +	line-height: 1;
-+	box-shadow: 0 6px 14px rgba(5, 150, 105, .26);
++	box-shadow: var(--v-shadow, 0 6px 14px rgba(5, 150, 105, .26));
 +}
 +.zpon-save-toast .zpon-save-msg {
-+	font-size: 15px;
-+	font-weight: 600;
++	font-size: var(--v-fs-lg, 15px);
++	font-weight: var(--v-fw-semibold, 600);
 +	text-align: left;
 +}
++@media (prefers-reduced-motion: reduce) {
++	.zpon-save-toast { animation: none; }
++}
++

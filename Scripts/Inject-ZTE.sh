@@ -8,7 +8,7 @@
 #   target-patch/zwrt/*.patch   按文件名顺序 git apply；补丁是上游对齐的增量
 #   target-patch/zwrt/<file>    同一个文件的副本，补丁打不上时做文件级兜底
 #
-# 目前主题相关：首启默认主题由 WRT_THEME 决定（G7716V6=Footstrap，其余=MaoFan）。
+# 目前主题相关：首启默认主题由 WRT_THEME 决定（G7716V6=Vantage，其余=MaoFan）。
 # 上游改了那个目录的写法时，补丁会失败，这里退回直接铺文件，并打 warning ——
 # 编译不因此中断，但日志里会明确提示去看一眼。
 #
@@ -151,16 +151,16 @@ if [ -d ./tmp ]; then
 	echo "[1] 清掉 tmp/.targetinfo + tmp/info（设备元数据会重新生成）"
 fi
 
-# ---- 2) 兜底 + 校验：首启默认主题（Footstrap / MaoFan）----
-# G7716V6 的 Footstrap 首启脚本使用独立文件名，保留配置升级时也会执行。
+# ---- 2) 兜底 + 校验：首启默认主题（Vantage / MaoFan）----
+# G7716V6 的 Vantage 首启脚本使用独立文件名，保留配置升级时也会执行。
 mkdir -p "$ZTE_UD"
-if [ "${WRT_THEME:-maofan}" = "footstrap" ]; then
-	THEME_NAME="footstrap"
-	THEME_MARKER="footstrap-v1"
-	THEME_TEMPLATE="$TPL/99-zx279133-theme-footstrap-ci"
-	THEME_TARGET="$ZTE_UD/99-zx279133-theme-footstrap"
-	# 不把旧的 MaoFan 首启脚本带进 Footstrap 镜像。
-	rm -f "$THEME_UD"
+if [ "${WRT_THEME:-maofan}" = "vantage" ]; then
+	THEME_NAME="vantage"
+	THEME_MARKER="vantage-v1"
+	THEME_TEMPLATE="$TPL/99-zx279133-theme-vantage-ci"
+	THEME_TARGET="$ZTE_UD/99-zx279133-theme-vantage"
+	# 同名的旧默认主题（MaoFan / Footstrap）不再带进 Vantage 镜像。
+	rm -f "$THEME_UD" "$ZTE_UD/99-zx279133-theme-footstrap"
 else
 	THEME_NAME="maofan"
 	THEME_MARKER="maofan-v1"
