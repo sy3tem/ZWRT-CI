@@ -1,10 +1,10 @@
---- a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js
-+++ b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js
-@@ -3,6 +3,25 @@
- 'require dom';
+diff -ruN a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js
+--- a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js	2026-12-29 15:02:34.709513900 +0800
++++ b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/view/zte-fttr/provision.js	2026-12-29 15:04:50.753799100 +0800
+@@ -4,6 +4,25 @@
  'require ui';
  'require zte-fttr.api as api';
-+
+ 
 +/* ZWRT-CI: PON-style centered success toast (no progress bar). */
 +var zwrtToastSeq = 0;
 +function zwrtNotify(message) {
@@ -23,10 +23,11 @@
 +		if (seq === zwrtToastSeq && toast.isConnected) toast.remove();
 +	}, 3000);
 +}
- 
++
  return view.extend({
  	load: function() {
-@@ -257,7 +276,7 @@
+ 		api.ensureCss();
+@@ -256,7 +275,7 @@
  							if (res && res.ok === false)
  								ui.addTimeLimitedNotification(null, E('p', {}, res.error || '重新认证失败'), 4500, 'danger');
  							else
@@ -35,7 +36,7 @@
  							self.reloadView(container);
  						});
  					}
-@@ -268,7 +287,7 @@
+@@ -267,7 +286,7 @@
  						api.confirmModal('移除白名单记录', '确认移除从光猫 [' + (o.display_name || o.alias || o.sn) + '] 的登记与白名单记录？', '确认移除', function() {
  							return api.deleteOnu({ sn: o.sn }).then(function(res) {
  								if (!res || res.ok !== false) {
@@ -44,7 +45,7 @@
  									self.reloadView(container);
  								}
  								return res;
-@@ -330,8 +349,8 @@
+@@ -327,8 +346,8 @@
  									if (res && res.ok === false)
  										ui.addTimeLimitedNotification(null, E('p', {}, [res.error || '配置保存失败']), 4500, 'danger');
  									else {
@@ -55,7 +56,7 @@
  										/* zte-fttrd reloads in the background; show the path it ends up with */
  										window.setTimeout(function() { self.reloadView(container); }, 3000);
  									}
-@@ -391,7 +410,7 @@
+@@ -388,7 +407,7 @@
  									if (res && res.ok === false)
  										ui.addTimeLimitedNotification(null, E('p', {}, res.error || 'LOID 认证设置保存失败'), 4500, 'danger');
  									else {
@@ -64,7 +65,7 @@
  										self.reloadView(container);
  									}
  								}).catch(function(err) {
-@@ -445,7 +464,7 @@
+@@ -442,7 +461,7 @@
  									if (res && res.ok === false)
  										ui.addTimeLimitedNotification(null, E('p', {}, [ res.error || '管理 VLAN 设置保存失败' ]), 4500, 'danger');
  									else {
@@ -73,7 +74,7 @@
  										self.reloadView(container);
  									}
  								}).catch(function(err) {
-@@ -493,7 +512,7 @@
+@@ -490,7 +509,7 @@
  								} else {
  									newSn.value = '';
  									newAlias.value = '';
@@ -82,9 +83,10 @@
  									self.reloadView(container);
  								}
  							}).catch(function(err) {
---- a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css
-+++ b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css
-@@ -147,3 +147,53 @@
+diff -ruN a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css
+--- a/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css	2026-12-29 15:02:35.599486800 +0800
++++ b/package/zte/luci-app-zte-fttr/htdocs/luci-static/resources/zte-fttr/zte-fttr.css	2026-12-29 15:04:50.772527000 +0800
+@@ -147,3 +147,59 @@
  	margin: 0 !important;
  	accent-color: var(--zfttr-accent);
  }

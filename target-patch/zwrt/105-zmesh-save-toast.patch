@@ -1,9 +1,10 @@
---- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js
-+++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js
-@@ -11,6 +11,46 @@
- var CSS_ID = 'zmesh-css-v8';
+diff -ruN a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js
+--- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js	2026-12-29 15:02:29.364956400 +0800
++++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/api.js	2026-12-29 15:05:01.623243100 +0800
+@@ -17,6 +17,47 @@
  var ouiPromise = null;
  var i18nPromise = null;
+ 
 +var zmeshSaveToastSeq = 0;
 +
 +/* ZWRT-CI: PON/FTTR-style centered success toast for Mesh save/action notices. */
@@ -44,16 +45,17 @@
 +	}
 +	return zmeshOrigAddTimeLimitedNotification.apply(ui, arguments);
 +};
- 
++
  var FALLBACK_ROUTER_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
  	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
---- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css
-+++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css
-@@ -740,3 +740,53 @@
- 	color: var(--zmesh-muted, #64748b);
- 	line-height: 1.4;
+ 	'<rect x="2.5" y="13" width="19" height="7" rx="2"/>' +
+diff -ruN a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css
+--- a/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css	2026-12-29 15:02:30.635209300 +0800
++++ b/package/fxfall/zmesh/luci-app-zmesh/htdocs/luci-static/resources/zmesh/zmesh.css	2026-12-29 15:05:01.624249600 +0800
+@@ -1754,3 +1754,58 @@
+ 	border-left: 4px solid #dc2626;
  }
-+
+ 
 +/* ZWRT-CI: centered save confirmation, using Vantage tokens when present. */
 +@keyframes zpon-save-toast-in {
 +	from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.96); }

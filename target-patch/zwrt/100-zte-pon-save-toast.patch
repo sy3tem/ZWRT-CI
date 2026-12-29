@@ -1,5 +1,18 @@
---- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
-+++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
+diff -ruN a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js
+--- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js	2026-12-29 15:02:32.758132600 +0800
++++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js	2026-12-29 15:04:50.696666300 +0800
+@@ -755,7 +755,7 @@
+ 		}).then(function() {
+ 			return api.execMgr('apply');
+ 		}).then(function() {
+-			api.notify('info', _('PON parameters saved and applied live.'));
++			api.notify('success', _('PON parameters saved and applied live.'));
+ 		}).catch(function(err) {
+ 			api.notify('error', _('Failed to apply PON parameters: %s').format(err && err.message ? err.message : String(err)));
+ 		});
+diff -ruN a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js
+--- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js	2026-12-29 15:02:31.631941700 +0800
++++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/api.js	2026-12-29 15:04:50.679261900 +0800
 @@ -277,13 +277,31 @@
  	});
  }
@@ -37,20 +50,10 @@
  }
  
  function flagOn(v) {
---- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js
-+++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/view/zte-pon/config.js
-@@ -744,7 +744,7 @@
- 		}).then(function() {
- 			return api.execMgr('apply');
- 		}).then(function() {
--			api.notify('info', _('PON parameters saved and applied live.'));
-+			api.notify('success', _('PON parameters saved and applied live.'));
- 		}).catch(function(err) {
- 			api.notify('error', _('Failed to apply PON parameters: %s').format(err && err.message ? err.message : String(err)));
- 		});
---- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
-+++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
-@@ -1030,3 +1030,53 @@
+diff -ruN a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css
+--- a/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css	2026-12-29 15:02:33.667664300 +0800
++++ b/package/zte/luci-app-zte-pon/htdocs/luci-static/resources/zte-pon/zte-pon.css	2026-12-29 15:04:50.719878300 +0800
+@@ -1035,3 +1035,59 @@
  	margin-left: auto;
  	float: none !important;
  }
