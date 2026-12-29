@@ -24,8 +24,8 @@ fi
 
 # ---- luci-theme-vantage + luci-app-vantage（G7716V6 主题与仪表盘）---------
 # 上游 v1.5.1 固定 tag/commit；只取主题与自带仪表盘，不自动带流量/AP 等插件。
-# target-patch/vantage/vantage-ci.patch 以包根为工作目录，补上内置中文菜单图标
-# 和“默认展开侧栏”的本地化预设。
+# target-patch/vantage/vantage-ci.patch 以包根为工作目录，补上 PON 图标、
+# “默认展开侧栏”的本地化预设，并隐藏 Vantage 的主题更新检查和更新提示。
 if [ "${WRT_THEME:-}" = "vantage" ]; then
 	VANTAGE_REF="v1.5.1"
 	VANTAGE_COMMIT="85cc1f32feb2cb34b0cb4b101b30829301bade94"
