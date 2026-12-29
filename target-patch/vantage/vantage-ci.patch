@@ -53,3 +53,23 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  	},
  
  	/* This browser's alone, so not through setLook: nothing of it is
+diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/vantage.css
+--- a/htdocs/luci-static/vantage/vantage.css
++++ b/htdocs/luci-static/vantage/vantage.css
+@@ -4518,11 +4518,11 @@
+ 		overflow-x: auto; overflow-y: hidden;
+ 		overscroll-behavior-x: contain;
+ 	}
+-	/* the buttons stay a centred group on wider screens. Centred with auto
+-	   margins, not justify-content: center, which would push an overflowing
+-	   list's first items past the scroll start where nothing reaches them;
+-	   auto margins drop to 0 when the list overflows. */
+-	.vt-rail-item { flex: 1 0 3.75rem; max-width: 6.5rem; padding: .375rem .125rem; }
++	/* the buttons stay a centred group on wider screens and shrink to fit a
++	   narrow one. Auto margins centre them while there is room and drop to 0
++	   once the row is full, instead of justify-content: center, which would
++	   push a row's first items past the start where nothing reaches them. */
++	.vt-rail-item { flex: 1 1 0; min-width: 0; max-width: 6.5rem; padding: .375rem .125rem; }
+ 	.vt-rail-item:first-child { margin-inline-start: auto; }
+ 	.vt-rail-item:last-child { margin-inline-end: auto; }
+ 	.vt-rail-link, html[data-rail="pinned"] .vt-rail-link {
