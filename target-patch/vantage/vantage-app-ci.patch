@@ -88,7 +88,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/fmt.js b/htdocs/luci-static/res
  		var s = String(mac == null ? '' : mac).trim();
 diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/resources/vantage/hero.js
 --- a/htdocs/luci-static/resources/vantage/hero.js	2026-12-29 18:45:30.827092000 +0800
-+++ b/htdocs/luci-static/resources/vantage/hero.js	2026-12-29 18:56:10.450055500 +0800
++++ b/htdocs/luci-static/resources/vantage/hero.js	2026-12-29 19:15:43.541807200 +0800
 @@ -3,6 +3,7 @@
  'require dom';
  'require vantage.fmt as fmt';
@@ -296,16 +296,38 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  
  		path.insertBefore(h.gw, this.el.wires);
  		path.insertBefore(h.link, this.el.wires);
-@@ -576,6 +690,8 @@
+@@ -567,6 +681,7 @@
+ 		}
+ 		var internet = up && (up.isWan || known);
+ 		var own = up && (h.lines.length || internet) ? lineAddr(up) : null;
++		var ponUplink = !!(m.pon && m.pon.upstream && m.pon.upstream.present === true);
+ 		var probe = up && up.dns.length ? _('DNS %s').format(up.dns[0]) : null;
+ 		txt(h.gwKicker, h.lines.length && up ? up.iface : internet ? _('Internet') : _('Gateway'));
+ 		txt(h.gwTitle, own || gwName || (up && up.gateway ? up.gateway : up && up.defaultRoute ? up.l3dev : _('No default route', 'vantage')));
+@@ -576,8 +691,12 @@
  		txt(h.gwSub, gwSub || _('Reachability not probed'));
  		if (own && up.gateway) setTitle(h.gw, _('Gateway %s').format(up.gateway));
  		else if (h.gw.getAttribute('title') != null) h.gw.removeAttribute('title');
 +		/* PON replaces the gateway's face and fills the FTTR master block */
 +		this.paintPon(h);
  
- 		paintLinkLabel(h, up, upR);
+-		paintLinkLabel(h, up, upR);
++		/* a PON-only router has no netifd uplink: keep its link label from
++		   saying "no uplink", the PON meta beside it carries the optical state */
++		paintLinkLabel(h, up || (ponUplink ? { dev: '' } : null), upR);
  		var tun = up && up.tunnel, tunR = tun ? st.devRates[tun.dev] : null;
-@@ -621,6 +737,7 @@
+ 		if (h.tunnel.hidden !== !tun) h.tunnel.hidden = !tun;
+ 		txt(h.tunName, tun ? tun.iface : '');
+@@ -592,7 +711,7 @@
+ 		txt(h.apTitle, d.model);
+ 		/* beside a line that shows its own address, this device shows the
+ 		   one its own network reaches it at; else the uplink's, as before */
+-		var here = (own ? lanAddr(m.networks, m) : up ? lineAddr(up) : null) || null;
++		var here = (own ? lanAddr(m.networks, m) : up ? lineAddr(up) : ponUplink ? lanAddr(m.networks, m) : null) || null;
+ 		txt(h.apAddr, here || fmt.DASH);
+ 		this.paintOwnAddrs(h, otherAddrs(m.addrNets, [ here, own ].concat(this.extraLines().map(lineAddr))));
+ 		txt(h.apUp, d.uptime != null ? _('up %s').format(fmt.duration(d.uptime)) : '');
+@@ -621,6 +740,7 @@
  			var nets = Object.create(null);
  			m.networks.forEach(function(n) { if (n.up && !nets[n.name]) nets[n.name] = n; });
  			h.radios.forEach(function(b) {
@@ -313,7 +335,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  				if (b.wired) { self.updateWiredBranch(b); return; }
  				if (b.ap) { self.updateApBranch(b); return; }
  				var n = nets[b.id];
-@@ -644,6 +761,7 @@
+@@ -644,6 +764,7 @@
  		m.radios.forEach(function(r) { radios[r.id] = r; });
  		m.ssids.forEach(function(s) { ssids[s.id] = s; });
  		h.radios.forEach(function(b) {
@@ -321,7 +343,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  			if (b.wired) { self.updateWiredBranch(b); return; }
  			if (b.ap) { self.updateApBranch(b); return; }
  			var r = radios[b.id], rr = st.radioRates[b.id];
-@@ -693,6 +811,82 @@
+@@ -693,6 +814,82 @@
  		});
  	},
  
@@ -340,7 +362,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
 +			var rxText = rx === fmt.DASH ? (noLight ? '无光' : rx) : rx;
 +			var title = noLight ? '无光（LOS）' : online ? '已注册' + (stateCode ? ' ' + stateCode : '') : '未注册';
 +			if (h.gwIco.vtPon !== 'fiber') {
-+				h.gwIco.replaceChildren(icon('fiber'));
++				dom.content(h.gwIco, [ icon('fiber') ]);
 +				h.gwIco.vtPon = 'fiber';
 +			}
 +			setClass(h.gw, 'vt-node vt-node-gw' + (!online ? ' vt-pon-gw-err' : ''));
@@ -356,7 +378,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
 +			setTitle(h.gw, 'PON 上联 · ' + [ title, chip, stateCode, '模块温度 ' + temp, '收光 ' + rxText ].filter(Boolean).join(' · '));
 +		} else {
 +			if (h.gwIco.vtPon !== 'globe') {
-+				h.gwIco.replaceChildren(icon('globe'));
++				dom.content(h.gwIco, [ icon('globe') ]);
 +				h.gwIco.vtPon = 'globe';
 +			}
 +			setClass(h.gw, 'vt-node vt-node-gw');
@@ -404,7 +426,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  	/* the Wired branch of the path: its hosts, and per port (paintPortNodes) */
  	updateWiredBranch: function(b) {
  		var t = this.paintPortNodes(b.ssids);
-@@ -710,7 +904,7 @@
+@@ -710,7 +907,7 @@
  	   branch, not here; the access point itself goes by its pairing name.
  	   -> their hosts and traffic together, { n, rx, tx, seen } */
  	paintPortNodes: function(list) {
@@ -413,7 +435,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  		var apHosts = this.m.apHosts || {};
  		list.forEach(function(sn) {
  			var on = hosts.filter(function(c) { return c.port === sn.port; }), r = st.devRates[sn.port], one = on.length === 1 ? on[0] : null;
-@@ -847,6 +1041,14 @@
+@@ -847,6 +1044,14 @@
  			dom.content(x.el, [ x.cname, x.cnum, x.dn, x.up ]);
  		}
  		h.radios.forEach(function(b) {
@@ -430,7 +452,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  				oneLine(b, [ icon('ap', 'vt-ico-sm'), b.title, ' ', b.cstate ], []);
 diff -ruN a/htdocs/luci-static/resources/vantage/insight.js b/htdocs/luci-static/resources/vantage/insight.js
 --- a/htdocs/luci-static/resources/vantage/insight.js	2026-12-29 18:45:30.827092000 +0800
-+++ b/htdocs/luci-static/resources/vantage/insight.js	2026-12-29 18:50:40.972089800 +0800
++++ b/htdocs/luci-static/resources/vantage/insight.js	2026-12-29 19:15:38.272124100 +0800
 @@ -10,6 +10,7 @@
  
  var PAGES = {
@@ -439,31 +461,35 @@ diff -ruN a/htdocs/luci-static/resources/vantage/insight.js b/htdocs/luci-static
  	wireless: [ 'admin', 'network', 'wireless' ],
  	processes: [ 'admin', 'status', 'processes' ],
  	mounts: [ 'admin', 'system', 'mounts' ],
-@@ -47,7 +48,30 @@
+@@ -47,7 +48,34 @@
  		var out = [], dev = model.device || {}, up = model.uplink;
  
  		/* uplink: live traffic is the value, the negotiated link the context */
 -		if (!up) out.push({ id: 'uplink', level: 'err', title: _('Uplink', 'vantage'), value: _('Down', 'vantage'), reason: _('No interface with a route'),
 +		var pon = model.pon && model.pon.upstream;
-+		if (pon && pon.present === true && (pon.rx_los === true || pon.online !== true)) {
++		if (pon && pon.present === true) {
 +			var noLight = pon.rx_los === true;
++			var online = pon.online === true && !noLight;
 +			var temp = finite(pon.temp_c) ? fmt.optTemp(pon.temp_c) : null;
++			var rxText = online && finite(pon.rx_dbm) ? '收光 ' + fmt.optDbm(pon.rx_dbm) : null;
 +			var parts = [];
++			if (rxText) parts.push(rxText);
 +			if (pon.state_code) parts.push(pon.state_code);
 +			if (pon.chip) parts.push(pon.chip);
 +			if (temp) parts.push('温度 ' + temp);
 +			out.push({
-+				id: 'uplink', level: 'err',
++				id: 'uplink', level: online ? 'ok' : 'err',
 +				title: 'PON 上联',
-+				value: noLight ? '无光（LOS）' : '未注册',
-+				reason: parts.length ? parts.join(' · ') : (noLight ? 'LOS' : '未注册'),
++				value: online ? '已注册' + (pon.state_code ? ' ' + pon.state_code : '') : noLight ? '无光（LOS）' : '未注册',
++				reason: parts.length ? parts.join(' · ') : online ? '已注册' : (noLight ? 'LOS' : '未注册'),
 +				detail: [
-+					noLight ? 'PON 上联无光' : 'PON 上联未注册',
++					noLight ? 'PON 上联无光' : online ? 'PON 上联已注册' : 'PON 上联未注册',
 +					pon.state ? '状态 ' + pon.state : null,
++					rxText,
 +					pon.chip ? '模块 ' + pon.chip : null,
 +					temp ? '模块温度 ' + temp : null
 +				].filter(Boolean).join('；'),
-+				page: PAGES.pon, icon: 'fiber', headline: noLight ? 'PON 上联无光' : 'PON 上联未注册',
++				page: PAGES.pon, icon: 'fiber', headline: online ? null : noLight ? 'PON 上联无光' : 'PON 上联未注册',
 +				noPicture: true
 +			});
 +		}
@@ -471,7 +497,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/insight.js b/htdocs/luci-static
  			detail: _('No network interface with a route is up'), page: PAGES.network });
  		else if (up.carrier === false) out.push({ id: 'uplink', level: 'err', title: _('Uplink', 'vantage'), value: _('No link'), reason: _('%s: no carrier').format(up.dev),
  			detail: _('%s has no carrier: cable unplugged or switch port down').format(up.dev), page: PAGES.network });
-@@ -191,6 +215,14 @@
+@@ -191,6 +219,14 @@
  			if (c.level === 'warn' || c.level === 'err') n++;
  		});
  		var headline = n === 0 ? _('Everything looks healthy') : n === 1 ? _('1 thing needs attention') : _('%d things need attention').format(n);
