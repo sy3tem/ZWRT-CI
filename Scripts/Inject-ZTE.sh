@@ -185,6 +185,19 @@ else
 	exit 1
 fi
 
+# ---- 2c) G7716V6：Docker 在 overlay/UBIFS 根上使用 VFS 存储驱动 ------------
+# 保留用户已自行选择的 storage_driver；没有设置时首启（含保留配置升级）写入 vfs。
+if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ] && \
+   grep -q '^CONFIG_PACKAGE_dockerd=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
+	if [ -f "$TPL/98-g7716v6-docker-vfs" ]; then
+		install -D -m 755 "$TPL/98-g7716v6-docker-vfs" "$UDIR/98-g7716v6-docker-vfs"
+		echo "[2c] 98-g7716v6-docker-vfs installed (Docker VFS default)"
+	else
+		echo "::error::98-g7716v6-docker-vfs 缺失，无法保证 G7716V6 Docker 可用"
+		exit 1
+	fi
+fi
+
 # ---- 2b) 默认 LAN IP 兜底：把板级默认 192.168.1.1 统一成 CI 基线 ----------
 # 镜像里的 config_generate 已经是 WRT_IP（实测 16.41.39 里确实是 192.168.5.1），
 # 但上游 package/zte/zte-pon-tools/files/99-zte-onu-network 会在首启**再写一次**

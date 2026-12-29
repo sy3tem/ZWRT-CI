@@ -1,0 +1,13 @@
+#!/bin/sh
+# G7716V6: the root filesystem is overlayfs over UBIFS. Docker's default
+# overlay/overlayfs storage cannot create nested overlay mounts on this root,
+# so use VFS unless the admin has already chosen a storage driver.
+if [ -f /etc/config/dockerd ]; then
+	case "$(uci -q get dockerd.globals.storage_driver)" in
+		"")
+			uci -q set dockerd.globals.storage_driver='vfs'
+			uci -q commit dockerd
+			;;
+	esac
+fi
+exit 0
