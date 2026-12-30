@@ -38,6 +38,18 @@ if [ -f "$TPL/g100s/devices.mk" ] && ! grep -q 'Device/zte_g100s-17n3' target/li
 	rm -f tmp/.targetinfo tmp/.config-target.in
 	echo "[0] G100S/G100P 设备定义已追加到 pon-onus.mk"
 fi
+if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
+	# 上游 next 已自带另一份 G7716V6 DTS/mk；其 CPU OPP、PON I2C、GPIO6 和
+	# LED 定义与本机实测配置不同。先保留已上机验证的本地 DTS/mk，待硬件
+	# 差异逐项确认后再改用上游版本。
+	if [ -d "$TPL/g7716v6/tree" ]; then
+		cp -a "$TPL/g7716v6/tree/." ./
+		echo "[0] G7716V6 已验证的 DTS/mk 已铺入（覆盖上游同名文件）"
+	else
+		echo "::error::G7716V6 已验证的 DTS/mk 缺失，拒绝改用未经本机验证的上游硬件配置"
+		exit 1
+	fi
+fi
 
 echo "===== Inject ZWRT (ZTE ZX279133) ====="
 
