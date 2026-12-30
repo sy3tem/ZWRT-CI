@@ -1,6 +1,6 @@
 diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
---- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 19:05:20.998736799 +0800
-+++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 19:05:20.933566254 +0800
+--- a/htdocs/luci-static/resources/menu-vantage.js
++++ b/htdocs/luci-static/resources/menu-vantage.js
 @@ -1956,6 +1956,8 @@
  
  		const pin = document.getElementById('vt-rail-pin');
@@ -46,9 +46,25 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  
  	/* This browser's alone, so not through setLook: nothing of it is
 diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/vantage.css
---- a/htdocs/luci-static/vantage/vantage.css	2026-12-29 19:05:21.001832327 +0800
-+++ b/htdocs/luci-static/vantage/vantage.css	2026-12-29 19:05:20.925238679 +0800
-@@ -4518,11 +4518,11 @@
+--- a/htdocs/luci-static/vantage/vantage.css
++++ b/htdocs/luci-static/vantage/vantage.css
+@@ -4490,13 +4490,14 @@
+ 	/* the bar is one of its links and that link's item's padding high
+ 	   (60 px at the default); the link is the finger's: 44 px at least,
+ 	   in a browser with small text of its own too */
+-	:root { --top-h: calc(3.125rem + env(safe-area-inset-top, 0px)); --bar-h: calc(max(44px, 3rem) + .75rem); }
++	:root { --top-h: calc(3.125rem + env(safe-area-inset-top, 0px)); --bar-h: calc(max(44px, 3rem) + .75rem + 1px); }
+ 
+ 	/* rail -> bottom bar; flyout -> bottom sheet */
+ 	.vt-rail, html[data-rail="pinned"] .vt-rail {
+ 		top: auto; right: 0; bottom: 0;
+ 		width: auto; height: calc(var(--bar-h) + env(safe-area-inset-bottom));
+ 		padding-bottom: env(safe-area-inset-bottom);
++		padding-right: env(safe-area-inset-right, 0px);
+ 		flex-direction: row;
+ 		border-right: 0; border-top: 1px solid var(--line);
+ 		background: color-mix(in srgb, var(--bg-rail) 94%, transparent);
+@@ -4518,11 +4519,11 @@
  		overflow-x: auto; overflow-y: hidden;
  		overscroll-behavior-x: contain;
  	}
@@ -61,7 +77,7 @@ diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/
 +	   narrow one. Auto margins centre them while there is room and drop to 0
 +	   once the row is full, instead of justify-content: center, which would
 +	   push a row's first items past the start where nothing reaches them. */
-+	.vt-rail-item { flex: 1 1 0; min-width: 0; max-width: 6.5rem; padding: .375rem .125rem; }
++	.vt-rail-list > .vt-rail-item { flex: 1 1 0px; min-width: 0; max-width: 6.5rem; padding: .375rem .125rem; }
  	.vt-rail-item:first-child { margin-inline-start: auto; }
  	.vt-rail-item:last-child { margin-inline-end: auto; }
  	.vt-rail-link, html[data-rail="pinned"] .vt-rail-link {
