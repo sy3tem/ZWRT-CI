@@ -115,19 +115,21 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 		echo "post-defconfig: G7716V6 无 coremark；cpufreq 页面与 jq 已保留"
 	fi
 
-	# ---- G100P：Vantage 主题 + Passwall（内置 xray-core；取代 OpenClash）-----
+	# ---- G100P：Vantage 主题 + LXC + HomeProxy（内置 sing-box；取代 Passwall）----
 	if [ "${WRT_CONFIG^^}" = "ZWRT-G100P-MT76" ] && [ "${WRT_TEST:-}" != "true" ]; then
-		for sym in luci-theme-vantage luci-app-vantage luci-app-passwall luci-i18n-passwall-zh-cn xray-core jq; do
+		for sym in luci-theme-vantage luci-app-vantage luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn jq; do
 			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
 				echo "::error::G100P 缺少必要包: $sym"
 				exit 1
 			fi
 		done
-		if grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config; then
-			echo "::error::G100P 仍选中了旧代理 luci-app-openclash"
-			exit 1
-		fi
-		echo "post-defconfig: G100P 使用 Vantage 主题与 Passwall（内置 xray-core）"
+		for sym in luci-app-passwall xray-core luci-app-openclash; do
+			if grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
+				echo "::error::G100P 仍选中了旧代理: $sym"
+				exit 1
+			fi
+		done
+		echo "post-defconfig: G100P 使用 Vantage 主题 + LXC + HomeProxy（内置 sing-box）"
 	fi
 
 	# ---- 内置组件（Nikki/Mihomo、Tailscale 按机型配置开关）---------------

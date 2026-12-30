@@ -203,7 +203,7 @@ CONFIG_PACKAGE_tcpdump=y
 
 
 #--- firewall4 / ucode helpers ---
-# 代理套件按机型加入：G100P 的设备配置选择 Passwall（内置 xray-core），
+# 代理套件按机型加入：G100P 的设备配置选择 HomeProxy（内置 sing-box）并带 LXC，
 # G7716V6 等其他机型不加任何代理包。这里只保留 firewall4 自身运行时需要的项；
 # kmod-tun / kmod-inet-diag 仍在上面的 kernel 段里（它们本来就独立于代理）。
 CONFIG_PACKAGE_firewall4=y
@@ -212,7 +212,7 @@ CONFIG_PACKAGE_ucode-mod-math=y
 
 #--- DNS ---
 # dnsmasq-full 为 DNS 能力（DNS-over-TLS / nftset / ipset 查询）以及 G100P 的
-# Passwall 依赖显式保留，避免 DNS 能力静默退化。
+# HomeProxy 运行时显式保留，避免 DNS 能力静默退化。
 # kconfig 会自动处理 dnsmasq <-> dnsmasq-full 的互斥。
 CONFIG_PACKAGE_dnsmasq-full=y
 

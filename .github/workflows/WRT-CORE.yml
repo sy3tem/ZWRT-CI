@@ -572,10 +572,10 @@ jobs:
                 fi
               done
               for PKG in nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo \
-                         luci-app-passwall xray-core \
+                         luci-app-passwall xray-core luci-app-homeproxy sing-box \
                          tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
-                  echo "::error file=$MAN::G7716V6 should not ship Nikki/Mihomo/Tailscale/Passwall/Xray: $PKG"
+                  echo "::error file=$MAN::G7716V6 should not ship Nikki/Mihomo/Tailscale/Passwall/Xray/HomeProxy/Sing-box: $PKG"
                   rc=1
                 fi
               done
@@ -597,9 +597,9 @@ jobs:
               done
             fi
 
-            # G100P：Vantage 主题 + Passwall（内置 xray-core）取代 OpenClash/Nikki/Mihomo（按机型验收）
+            # G100P：Vantage 主题 + LXC + HomeProxy（内置 sing-box）取代 Passwall/OpenClash/Nikki/Mihomo（按机型验收）
             if [ "$WRT_CONFIG" = "ZWRT-G100P-MT76" ]; then
-              for PKG in jq luci-app-passwall luci-i18n-passwall-zh-cn xray-core; do
+              for PKG in jq luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else
@@ -607,10 +607,10 @@ jobs:
                   rc=1
                 fi
               done
-              for PKG in luci-app-openclash nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo \
+              for PKG in luci-app-openclash luci-app-passwall xray-core nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo \
                          tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
-                  echo "::error file=$MAN::G100P should not ship OpenClash/Nikki/Mihomo/Tailscale: $PKG"
+                  echo "::error file=$MAN::G100P should not ship OpenClash/Passwall/Xray/Nikki/Mihomo/Tailscale: $PKG"
                   rc=1
                 fi
               done
