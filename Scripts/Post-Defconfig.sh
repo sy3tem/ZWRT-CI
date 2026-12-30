@@ -115,15 +115,19 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 		echo "post-defconfig: G7716V6 无 coremark；cpufreq 页面与 jq 已保留"
 	fi
 
-	# ---- G100P：Vantage 主题 + OpenClash（取代 Nikki）------------------------
+	# ---- G100P：Vantage 主题 + Passwall（内置 xray-core；取代 OpenClash）-----
 	if [ "${WRT_CONFIG^^}" = "ZWRT-G100P-MT76" ] && [ "${WRT_TEST:-}" != "true" ]; then
-		for sym in luci-theme-vantage luci-app-vantage luci-app-openclash jq; do
+		for sym in luci-theme-vantage luci-app-vantage luci-app-passwall luci-i18n-passwall-zh-cn xray-core jq; do
 			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
 				echo "::error::G100P 缺少必要包: $sym"
 				exit 1
 			fi
 		done
-		echo "post-defconfig: G100P 使用 Vantage 主题与 OpenClash"
+		if grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config; then
+			echo "::error::G100P 仍选中了旧代理 luci-app-openclash"
+			exit 1
+		fi
+		echo "post-defconfig: G100P 使用 Vantage 主题与 Passwall（内置 xray-core）"
 	fi
 
 	# ---- 内置组件（Nikki/Mihomo、Tailscale 按机型配置开关）---------------

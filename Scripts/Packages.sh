@@ -216,50 +216,6 @@ if [ -f "$MIHOMO_MK" ]; then
 fi
 fi
 
-# ---- OpenClash：内置 ZTE arm64 mihomo 内核（luci-app-openclash 自身不带核）--
-# OpenClash 期望的内核路径是 /etc/openclash/core/clash_meta；这里复用和 Nikki
-# 相同的预编译 ZTE 优化版 mihomo（v1.19.34-zxsec.5，sha256 固定）装进它的
-# package root，随固件打包；不需要运行时联网下载内核。
-if grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
-	OPENCLASH_PKG="$TREE_ROOT/feeds/luci/applications/luci-app-openclash"
-	if [ ! -d "$OPENCLASH_PKG/root" ]; then
-		echo "::error::OpenClash 包目录缺失: $OPENCLASH_PKG"
-		exit 1
-	fi
-	OC_CORE_VER="1.19.34-zxsec.5"
-	OC_CORE_ASSET="mihomo-linux-arm64-v${OC_CORE_VER}.gz"
-	OC_CORE_SHA="7ec63a1d8c813b3fea314e4a2080713f8868135aefe3d3be314cb9f0031c907c"
-	OC_CORE_TMP="$TREE_ROOT/.mihomo-openclash-src"
-	rm -rf "$OC_CORE_TMP"
-	mkdir -p "$OC_CORE_TMP"
-	oc_core_ok=0
-	for url in \
-		"https://github.com/v62p7w24s9-pixel/mihomo-zte/releases/download/v${OC_CORE_VER}/${OC_CORE_ASSET}" \
-		"https://gh-proxy.com/https://github.com/v62p7w24s9-pixel/mihomo-zte/releases/download/v${OC_CORE_VER}/${OC_CORE_ASSET}" \
-		"https://ghfast.top/https://github.com/v62p7w24s9-pixel/mihomo-zte/releases/download/v${OC_CORE_VER}/${OC_CORE_ASSET}"; do
-		rm -f "$OC_CORE_TMP/$OC_CORE_ASSET"
-		echo "OpenClash core: downloading $url"
-		if curl -fsSL --connect-timeout 20 --max-time 300 -o "$OC_CORE_TMP/$OC_CORE_ASSET" "$url"; then
-			got_sha="$(sha256sum "$OC_CORE_TMP/$OC_CORE_ASSET" | awk '{print $1}')"
-			if [ "$got_sha" = "$OC_CORE_SHA" ]; then
-				oc_core_ok=1
-				break
-			fi
-			echo "OpenClash core: sha256 mismatch ($got_sha)"
-		fi
-	done
-	if [ "$oc_core_ok" != 1 ]; then
-		echo "::error::OpenClash mihomo core download/verify failed"
-		rm -rf "$OC_CORE_TMP"
-		exit 1
-	fi
-	mkdir -p "$OPENCLASH_PKG/root/etc/openclash/core"
-	gzip -dc "$OC_CORE_TMP/$OC_CORE_ASSET" > "$OPENCLASH_PKG/root/etc/openclash/core/clash_meta"
-	chmod 0755 "$OPENCLASH_PKG/root/etc/openclash/core/clash_meta"
-	rm -rf "$OC_CORE_TMP"
-	echo "OpenClash mihomo core injected ($(stat -c %s "$OPENCLASH_PKG/root/etc/openclash/core/clash_meta") bytes at /etc/openclash/core/clash_meta)"
-fi
-
 # ---- rust: disable ci-llvm (avoids the llvm-bpf host toolchain) -------------
 RUST_FILE=$(find "$TREE_ROOT/feeds/packages/" -maxdepth 3 -type f -wholename "*/rust/Makefile" 2>/dev/null | head -1)
 if [ -n "$RUST_FILE" ] && [ -f "$RUST_FILE" ]; then
