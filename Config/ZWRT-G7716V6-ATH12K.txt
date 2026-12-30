@@ -3,8 +3,8 @@
 # 实验性新机型：G7716V6 为 1 GiB DDR 的 G7715V5 同族 FTTR 主网关，
 # 外置 2.5G RTL8221B 在 MDIO1；保留 3 MiB boot 内原厂镜像（3m-mirror）。
 # 初版先验证 RAM 启动/有线，再跑 Wi-Fi 7 与 2.5G 持久化。
-# 主题：luci-theme-vantage v1.5.1（仅本机型，默认浅色、125% 字号、展开侧栏）；启用 Docker；移除 Nikki/Mihomo/Tailscale。
-# 首页：Vantage 自带仪表盘（luci-app-vantage）整合 PON 上联与 FTTR 光路，无额外 PON 概览页/卡片。
+# 主题：luci-theme-vantage v1.5.1（G7716V6 / G100P，默认浅色、OLED 蓝、125% 字号、展开侧栏）；启用 Docker；移除 Nikki/Mihomo/Tailscale。
+# 首页：Vantage 自带仪表盘（luci-app-vantage）整合 PON 上联、WAN 连接与 FTTR 光路；默认布局去重（上网信息/网关状态/吞吐量/无线网络）。
 
 #--- target ---
 CONFIG_TARGET_zte=y

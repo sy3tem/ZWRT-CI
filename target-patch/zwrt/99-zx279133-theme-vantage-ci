@@ -1,8 +1,8 @@
 #!/bin/sh
-# ZWRT-CI: G7716V6 default theme = luci-theme-vantage.
+# ZWRT-CI: G7716V6 / G100P default theme = luci-theme-vantage (OLED blue).
 #
 # 独立文件名：从 Footstrap / MaoFan 保留配置升级时，本脚本仍会在首启执行。
-# 外观只补空值；已由用户保存的主题、字号、品牌、系统语言不覆盖。
+# 外观只补空值（浅色 / OLED 蓝 / 125% 字号 / 型号品牌）；已保存的设置不覆盖。
 
 if [ -f /etc/config/vantage_theme ]; then
 	wrote=0
@@ -10,7 +10,7 @@ if [ -f /etc/config/vantage_theme ]; then
 		uci -q set vantage_theme.appearance='appearance' || exit 1
 		wrote=1
 	}
-	for pair in theme:light text:125 brand:model; do
+	for pair in theme:light palette:oled text:125 brand:model; do
 		key="${pair%%:*}"
 		value="${pair#*:}"
 		if [ -z "$(uci -q get "vantage_theme.appearance.$key")" ]; then

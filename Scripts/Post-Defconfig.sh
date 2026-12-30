@@ -115,8 +115,19 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 		echo "post-defconfig: G7716V6 无 coremark；cpufreq 页面与 jq 已保留"
 	fi
 
+	# ---- G100P：Vantage 主题 + OpenClash（取代 Nikki）------------------------
+	if [ "${WRT_CONFIG^^}" = "ZWRT-G100P-MT76" ] && [ "${WRT_TEST:-}" != "true" ]; then
+		for sym in luci-theme-vantage luci-app-vantage luci-app-openclash jq; do
+			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
+				echo "::error::G100P 缺少必要包: $sym"
+				exit 1
+			fi
+		done
+		echo "post-defconfig: G100P 使用 Vantage 主题与 OpenClash"
+	fi
+
 	# ---- 内置组件（Nikki/Mihomo、Tailscale 按机型配置开关）---------------
-	# 设备配置显式关闭时（目前 G7716V6 全关），还要确认这些包没有进镜像。
+	# 设备配置显式关闭时（目前 G7716V6 与 G100P 关闭 Nikki），还要确认这些包没有进镜像。
 	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。
 	if [ "${WRT_TEST:-}" != "true" ]; then
 		nikki_off=0

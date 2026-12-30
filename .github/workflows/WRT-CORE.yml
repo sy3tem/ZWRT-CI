@@ -596,6 +596,24 @@ jobs:
               done
             fi
 
+            # G100P：Vantage 主题 + OpenClash 取代 Nikki/Mihomo（按机型验收）
+            if [ "$WRT_CONFIG" = "ZWRT-G100P-MT76" ]; then
+              for PKG in jq luci-app-openclash; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::error file=$MAN::G100P expected package missing: $PKG"
+                  rc=1
+                fi
+              done
+              for PKG in nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::G100P should not ship Nikki/Mihomo: $PKG"
+                  rc=1
+                fi
+              done
+            fi
+
             # Wi-Fi 隔离（2026-12-03 反馈）：不带 Wi-Fi 的 ZTE 机型（HX5 这类
             # 光猫没有无线）镜像里绝不能出现无线驱动/服务 —— 无线栈会去碰
             # PCIe 根复合体，在没有 Wi-Fi 的板子上探测就是挂死。有 Wi-Fi 的机型

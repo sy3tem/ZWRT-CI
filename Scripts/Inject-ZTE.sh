@@ -8,7 +8,7 @@
 #   target-patch/zwrt/*.patch   按文件名顺序 git apply；补丁是上游对齐的增量
 #   target-patch/zwrt/<file>    同一个文件的副本，补丁打不上时做文件级兜底
 #
-# 目前主题相关：首启默认主题由 WRT_THEME 决定（G7716V6=Vantage，其余=MaoFan）。
+# 目前主题相关：首启默认主题由 WRT_THEME 决定（G7716V6 / G100P=Vantage，其余=MaoFan）。
 # 上游改了那个目录的写法时，补丁会失败，这里退回直接铺文件，并打 warning ——
 # 编译不因此中断，但日志里会明确提示去看一眼。
 #
@@ -266,6 +266,7 @@ board="$(cat /tmp/sysinfo/board_name 2>/dev/null)"
 case "$board" in
 zte,g7615v2) product="ZXHN G7615V2" ;;
 zte,g7716v6) product="ZXHN G7716V6" ;;
+zte,g100p-17n3-256m) product="ZTE ZXEN G100P-17N3" ;;
 zte,g7615*)  product="ZXHN G7615" ;;
 *) exit 0 ;;
 esac

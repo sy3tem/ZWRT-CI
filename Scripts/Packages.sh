@@ -9,7 +9,7 @@ TREE_ROOT="$GITHUB_WORKSPACE/wrt"
 
 echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 
-# ---- luci-theme-vantage + luci-app-vantage（G7716V6 主题与仪表盘）---------
+# ---- luci-theme-vantage + luci-app-vantage（G7716V6 / G100P 主题与仪表盘）---
 # 上游 v1.5.1 固定 tag/commit；只取主题与自带仪表盘，不自动带流量/AP 等插件。
 # 两个补丁都以包根为工作目录：主题补丁设默认展开侧栏并隐藏主题更新检查；
 # 应用补丁在自带仪表盘的网络路径中整合 PON 上联与 FTTR 从光猫（不再新增
@@ -104,7 +104,7 @@ if [ "${WRT_THEME:-}" = "maofan" ]; then
 	fi
 fi
 
-# 设备配置显式关闭 Nikki 时跳过 clone/内核下载（目前为 G7716V6）。
+# 设备配置显式关闭 Nikki 时跳过 clone/内核下载（目前为 G7716V6 / G100P）。
 if grep -q '^CONFIG_PACKAGE_luci-app-nikki=n' "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" 2>/dev/null; then
 	echo "nikki + mihomo skipped for $WRT_CONFIG (disabled in config)"
 else
