@@ -9,6 +9,23 @@ TREE_ROOT="$GITHUB_WORKSPACE/wrt"
 
 echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 
+# ---- 给 CSS/JS 的 URL 带上固件版本号，升级后浏览器不会继续吃旧缓存 --------
+# LuCI 把 luci.js?v=<resource_version> 作为所有 L.require 模块的版本参数；
+# Vantage 主题模板里的静态 CSS/JS 链接由下面注入的 __ZWRT_VER__ 替换。
+if [ -z "${WRT_VER:-}" ]; then
+	echo "::error::WRT_VER 为空，无法给静态资源加版本号"
+	exit 1
+fi
+LUCI_HEADER="$TREE_ROOT/feeds/luci/modules/luci-base/ucode/template/header.ut"
+if [ ! -f "$LUCI_HEADER" ]; then
+	echo "::error::找不到 LuCI header 模板: $LUCI_HEADER"
+	exit 1
+fi
+if ! grep -q "pkgs_update_time }}-${WRT_VER}" "$LUCI_HEADER"; then
+	sed -i "s/{{ pkgs_update_time }}/{{ pkgs_update_time }}-${WRT_VER}/" "$LUCI_HEADER"
+fi
+echo "LuCI resource_version now includes ZWRT ${WRT_VER}"
+
 # ---- luci-theme-vantage + luci-app-vantage（G7716V6 / G100P 主题与仪表盘）---
 # 上游 v1.5.1 固定 tag/commit；只取主题与自带仪表盘，不自动带流量/AP 等插件。
 # 两个补丁都以包根为工作目录：主题补丁设默认展开侧栏并隐藏主题更新检查；
@@ -55,6 +72,19 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 		echo "::error::vantage localization patch failed"
 		exit 1
 	fi
+	for f in "$PKG_PATH/luci-theme-vantage/ucode/template/themes/vantage/header.ut" \
+		"$PKG_PATH/luci-theme-vantage/ucode/template/themes/vantage/sysauth.ut"; do
+		if [ ! -f "$f" ]; then
+			echo "::error::Vantage 模板缺失: $f"
+			exit 1
+		fi
+		sed -i "s/__ZWRT_VER__/${WRT_VER}/g" "$f"
+		if grep -q '__ZWRT_VER__' "$f"; then
+			echo "::error::Vantage 模板里仍有未替换的 __ZWRT_VER__: $f"
+			exit 1
+		fi
+	done
+	echo "vantage static CSS/JS URLs versioned: ${WRT_VER}"
 	VANTAGE_APP_PATCH="$GITHUB_WORKSPACE/target-patch/vantage/vantage-app-ci.patch"
 	if [ ! -f "$VANTAGE_APP_PATCH" ]; then
 		echo "::error::vantage dashboard patch missing: $VANTAGE_APP_PATCH"

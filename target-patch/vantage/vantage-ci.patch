@@ -1,6 +1,6 @@
 diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
---- a/htdocs/luci-static/resources/menu-vantage.js
-+++ b/htdocs/luci-static/resources/menu-vantage.js
+--- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-30 15:18:17.547549400 +0800
++++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-30 16:47:50.135839400 +0800
 @@ -1956,6 +1956,8 @@
  
  		const pin = document.getElementById('vt-rail-pin');
@@ -46,8 +46,8 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  
  	/* This browser's alone, so not through setLook: nothing of it is
 diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/vantage.css
---- a/htdocs/luci-static/vantage/vantage.css
-+++ b/htdocs/luci-static/vantage/vantage.css
+--- a/htdocs/luci-static/vantage/vantage.css	2026-12-30 15:18:17.614642900 +0800
++++ b/htdocs/luci-static/vantage/vantage.css	2026-12-30 16:47:50.136848900 +0800
 @@ -4490,13 +4490,14 @@
  	/* the bar is one of its links and that link's item's padding high
  	   (60 px at the default); the link is the finger's: 44 px at least,
@@ -81,3 +81,50 @@ diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/
  	.vt-rail-item:first-child { margin-inline-start: auto; }
  	.vt-rail-item:last-child { margin-inline-end: auto; }
  	.vt-rail-link, html[data-rail="pinned"] .vt-rail-link {
+diff -ruN a/ucode/template/themes/vantage/header.ut b/ucode/template/themes/vantage/header.ut
+--- a/ucode/template/themes/vantage/header.ut	2026-12-30 15:18:17.634235800 +0800
++++ b/ucode/template/themes/vantage/header.ut	2026-12-30 17:33:56.091929900 +0800
+@@ -167,13 +167,13 @@
+ :root { view-transition-name: none; }
+ </style>
+ {% endif %}
+-<link rel="stylesheet" href="{{ media }}/vantage.css">
+-<link rel="stylesheet" href="{{ media }}/icons.css">
+-<script src="{{ media }}/text.js"></script>
+-<script src="{{ media }}/palette.js"></script>
++<link rel="stylesheet" href="{{ media }}/vantage.css?v=__ZWRT_VER__">
++<link rel="stylesheet" href="{{ media }}/icons.css?v=__ZWRT_VER__">
++<script src="{{ media }}/text.js?v=__ZWRT_VER__"></script>
++<script src="{{ media }}/palette.js?v=__ZWRT_VER__"></script>
+ <link rel="icon" href="{{ media }}/logo.svg" type="image/svg+xml">
+ <script src="{{ entityencode(dispatcher.build_url('admin/translations', dispatcher.lang), true) }}"></script>
+-<script src="{{ resource }}/cbi.js"></script>
++<script src="{{ resource }}/cbi.js?v=__ZWRT_VER__"></script>
+ </head>
+ <body class="lang_{{ lang }}{{ authed ? ' vt-auth' : ' vt-anon' }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+ {% if (blank_page): %}
+diff -ruN a/ucode/template/themes/vantage/sysauth.ut b/ucode/template/themes/vantage/sysauth.ut
+--- a/ucode/template/themes/vantage/sysauth.ut	2026-12-30 15:18:17.634235800 +0800
++++ b/ucode/template/themes/vantage/sysauth.ut	2026-12-30 17:33:56.116177800 +0800
+@@ -93,9 +93,9 @@
+ 	r.setAttribute('data-vt-text', p);
+ })(document.documentElement);
+ </script>
+-<link rel="stylesheet" href="{{ media }}/vantage.css">
+-<script src="{{ media }}/text.js"></script>
+-<script src="{{ media }}/palette.js"></script>
++<link rel="stylesheet" href="{{ media }}/vantage.css?v=__ZWRT_VER__">
++<script src="{{ media }}/text.js?v=__ZWRT_VER__"></script>
++<script src="{{ media }}/palette.js?v=__ZWRT_VER__"></script>
+ <link rel="icon" href="{{ media }}/logo.svg" type="image/svg+xml">
+ </head>
+ <body class="vt-login-page" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+@@ -161,7 +161,7 @@
+ 	});
+ })(document.querySelector('form.vt-login-form'));
+ </script>
+-<script src="{{ media }}/login.js"></script>
++<script src="{{ media }}/login.js?v=__ZWRT_VER__"></script>
+ {% for (let asset in auth_assets ?? []): %}
+ {% if (asset?.type == 'script'): %}
+ <script src="{{ entityencode(asset.src, true) }}"></script>
