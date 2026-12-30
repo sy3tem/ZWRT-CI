@@ -1232,8 +1232,8 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  	buildSystem: function() {
 diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.vantage.pon
 --- a/root/usr/libexec/rpcd/luci.vantage.pon	1970-01-01 08:00:00.000000000 +0800
-+++ b/root/usr/libexec/rpcd/luci.vantage.pon	2026-12-30 16:59:07.860796100 +0800
-@@ -0,0 +1,352 @@
++++ b/root/usr/libexec/rpcd/luci.vantage.pon	2026-12-30 21:07:18.682944400 +0800
+@@ -0,0 +1,358 @@
 +#!/bin/sh
 +# SPDX-License-Identifier: GPL-2.0-only
 +#
@@ -1454,7 +1454,13 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +		// ((.interface // []) | map(select(.up == true and .proto == "pppoe")) | .[0])
 +		// ((.interface // []) | map(select(.up == true and (((.interface // "") == "wan") or ((.name // "") == "wan")))) | .[0])
 +		// {};
-+	(pick) as $w
++	(.interface // []) as $ifs
++	| (pick) as $w
++	# PPPoE keeps its IPv6 address and delegated prefix on a companion
++	# dhcpv6 interface (wan_6 in the default config), not on $w.
++	| (($ifs | map(select(.up == true and ((.proto // "") == "dhcpv6") and ((((.["l3_device"] // .device) // "") == (($w["l3_device"] // $w.device) // "")) or ((.interface // "") == "wan_6")))) | .[0]) // {}) as $v6
++	| (($v6["ipv6-address"] // []) + ($w["ipv6-address"] // [])) as $v6a
++	| (($v6["ipv6-prefix"] // []) + ($w["ipv6-prefix"] // [])) as $v6p
 +	| {
 +		up: (($w.up // false) == true),
 +		pending: (($w.pending // false) == true),
@@ -1463,8 +1469,8 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +		ipv4: (((($w["ipv4-address"] // []) | .[0] | .address) // "") | tostring),
 +		gateway: (((((($w.route // []) | map(select(.target == "0.0.0.0" and .mask == 0)) | .[0] | .nexthop) // ""))) | tostring),
 +		dns: (($w["dns-server"] // []) | if type == "array" then .[0:3] else [] end),
-+		ipv6: (((($w["ipv6-address"] // []) | .[0] | .address) // "") | tostring),
-+		pd: (((($w["ipv6-prefix"] // []) | .[0]) as $p | if ($p | type) == "object" then ((($p.address // "") | tostring) + (if (($p.mask // null) | type) == "number" then "/" + ($p.mask | tostring) else "" end)) else "" end))
++		ipv6: ((((($v6a | map(.address // "") | map(tostring) | map(select(length > 0 and (startswith("fe80:") | not))) | .[0]) // ""))) | tostring),
++		pd: ((($v6p // []) | .[0]) as $p | if ($p | type) == "object" then ((($p.address // "") | tostring) + (if (($p.mask // null) | type) == "number" then "/" + ($p.mask | tostring) else "" end)) else "" end)
 +	}
 +' 2>/dev/null)
 +[ -n "$WAN_JSON" ] || WAN_JSON='{"up":false,"pending":false,"proto":"","ifname":"","ipv4":"","gateway":"","dns":[],"ipv6":"","pd":""}'

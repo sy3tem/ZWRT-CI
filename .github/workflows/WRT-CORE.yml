@@ -606,9 +606,10 @@ jobs:
                   rc=1
                 fi
               done
-              for PKG in nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo; do
+              for PKG in nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo \
+                         tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
-                  echo "::error file=$MAN::G100P should not ship Nikki/Mihomo: $PKG"
+                  echo "::error file=$MAN::G100P should not ship Nikki/Mihomo/Tailscale: $PKG"
                   rc=1
                 fi
               done
