@@ -138,3 +138,34 @@ zwrt-*)
 	exit 1
 	;;
 esac
+
+# ---- G100P：代理栈切换后的首启清理（OpenClash/Passwall -> HomeProxy）----
+# 旧固件可能把 firewall.openclash/firewall.passwall、dnsmasq 的 127.0.0.1#7874
+# 或旧代理 cron 带进保留配置。zz- 前缀排在 HomeProxy 的 luci-homeproxy 之后，
+# 清掉这些运行时残留并启用 HomeProxy，之后在 HomeProxy 里添加节点即可使用。
+if [ "${WRT_CONFIG^^}" = "ZWRT-G100P-MT76" ] && [ "${WRT_TEST:-}" != "true" ]; then
+cat > "$UDIR/zz-g100p-proxy-migrate" <<'EOF'
+#!/bin/sh
+for s in openclash passwall nikki; do
+	[ -x "/etc/init.d/$s" ] && "/etc/init.d/$s" stop >/dev/null 2>&1
+done
+for sec in openclash passwall nikki; do
+	uci -q delete "firewall.$sec"
+done
+uci -q commit firewall
+uci -q del_list dhcp.@dnsmasq[0].server='127.0.0.1#7874'
+uci -q del_list dhcp.@dnsmasq[0].server='127.0.0.1#11400'
+uci -q set dhcp.@dnsmasq[0].noresolv='0'
+uci -q set dhcp.@dnsmasq[0].localuse='1'
+uci -q commit dhcp
+if [ -f /etc/crontabs/root ]; then
+	sed -i -e '/openclash/d' -e '/passwall/d' -e '/nikki/d' /etc/crontabs/root
+	[ -x /etc/init.d/cron ] && /etc/init.d/cron restart >/dev/null 2>&1
+fi
+[ -x /etc/init.d/homeproxy ] && /etc/init.d/homeproxy enable
+rm -rf /etc/openclash /etc/config/openclash /etc/passwall /etc/config/passwall /etc/nikki /etc/config/nikki
+exit 0
+EOF
+chmod +x "$UDIR/zz-g100p-proxy-migrate"
+echo "G100P proxy migration uci-defaults installed"
+fi
