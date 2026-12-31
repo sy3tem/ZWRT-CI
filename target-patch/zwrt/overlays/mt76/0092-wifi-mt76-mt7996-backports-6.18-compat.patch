@@ -2,24 +2,24 @@ From: ZWRT Maintainers <maintainers@immortalwrt.org>
 Subject: [PATCH] wifi: mt76: mt7996: add backports 6.18 compatibility shims
 
 mt76 2026-12-09 uses APIs that OpenWrt only provides with its backports 7.2
-patches (SCS/MSCS, advanced TTLM, EPCS, EMLSR, Broadcast TWT, beacon
-critical-update notifications and the new WED flow callback types).
-ZWRT master still builds mt76 against backports 6.18.67, so mt7996 fails
-to compile with kmod-mt7996e.
+patches (SCS/MSCS, advanced TTLM, EPCS, Broadcast TWT, beacon critical-update
+notifications and WED flow stats; EMLSR parameters come from the existing
+371 backports patch). ZWRT master still builds mt76 against backports 6.18.67,
+so mt7996 fails to compile with kmod-mt7996e.
 
 Add a local compatibility header that supplies the missing types, constants
-and no-op helpers, and drop the SCS feature (its mac80211 QRTR plumbing is
-not present in 6.18). The new driver ops fields exist in a companion
-mac80211 backports-6.18 header patch; the 6.18 core never calls them, so
-the affected features stay inactive and basic MT7996 Wi-Fi is unaffected.
+and no-op helpers, drop the SCS feature, and avoid struct fields not present
+in backports 6.18.67. New driver ops callback slots come from the companion
+mac80211 backports-6.18 header patch; the 6.18 core never calls them, so the
+affected features stay inactive and basic MT7996 Wi-Fi is unaffected.
 
 ---
 diff --git a/mt7996/backports-6.18.h b/mt7996/backports-6.18.h
 new file mode 100644
-index 0000000..a6d9825
+index 0000000..dfa94de
 --- /dev/null
 +++ b/mt7996/backports-6.18.h
-@@ -0,0 +1,195 @@
+@@ -0,0 +1,186 @@
 +/* SPDX-License-Identifier: BSD-3-Clause-Clear */
 +/*
 + * ZWRT: compatibility shims for mac80211 backports 6.18.67.
@@ -42,15 +42,6 @@ index 0000000..a6d9825
 +	bool edca_valid;
 +	struct ieee80211_tx_queue_params edca[IEEE80211_NUM_ACS];
 +};
-+
-+struct ieee80211_eml_params {
-+	u8 link_id;
-+	u32 control;
-+	unsigned long link_bitmap;
-+};
-+
-+#define IEEE80211_EML_CTRL_EMLSR_MODE		BIT(0)
-+#define IEEE80211_EML_CTRL_EMLSR_PARAM_UPDATE	BIT(1)
 +
 +struct cfg80211_broadcast_twt_settings {
 +	u8 recommendation;
