@@ -35,12 +35,18 @@ if [ -f "$G100P_HYF_PATCH" ]; then
 	install -D -m 644 "$G100P_HYF_PATCH" ./target/linux/zte/patches-7.3/191-mtd-g100p-hyf2gq4utacae-readonly.patch
 	echo "[0] G100P HYF2GQ4UTACAE 只读补丁已铺入"
 fi
-# mt76 2026-12-09 的 mt7996 SCS 代码依赖 backports 7.2 的 QoS/SCS API，
-# 而 ZWRT master 的 mac80211 仍是 backports 6.18.67：铺入禁用 SCS 的兼容补丁。
-MT76_SCS_PATCH="$TPL/mt76/0092-wifi-mt76-mt7996-disable-SCS-on-backports-6.18.patch"
-if [ -f "$MT76_SCS_PATCH" ] && [ -d ./package/kernel/mt76/patches ]; then
-	install -D -m 644 "$MT76_SCS_PATCH" ./package/kernel/mt76/patches/0092-wifi-mt76-mt7996-disable-SCS-on-backports-6.18.patch
-	echo "[0] mt76 backports-6.18 SCS 兼容补丁已铺入"
+# mt76 2026-12-09 的 mt7996 使用 backports 7.2 的 SCS/MSCS、TTLM/EMLSR、
+# EPCS、广播 TWT 和 beacon critical-update API，而 ZWRT master 的 mac80211
+# 仍是 backports 6.18.67：铺入 mt7996 兼容层和 mac80211_ops 尾部兼容字段。
+MT76_COMPAT_PATCH="$TPL/mt76/0092-wifi-mt76-mt7996-backports-6.18-compat.patch"
+if [ -f "$MT76_COMPAT_PATCH" ] && [ -d ./package/kernel/mt76/patches ]; then
+	install -D -m 644 "$MT76_COMPAT_PATCH" ./package/kernel/mt76/patches/0092-wifi-mt76-mt7996-backports-6.18-compat.patch
+	echo "[0] mt76 backports-6.18 兼容补丁已铺入"
+fi
+MAC80211_COMPAT_PATCH="$TPL/mac80211/800-backports-6.18-mt76-7.2-api-compat.patch"
+if [ -f "$MAC80211_COMPAT_PATCH" ] && [ -d ./package/kernel/mac80211/patches/subsys ]; then
+	install -D -m 644 "$MAC80211_COMPAT_PATCH" ./package/kernel/mac80211/patches/subsys/800-backports-6.18-mt76-7.2-api-compat.patch
+	echo "[0] mac80211 backports-6.18 ops 兼容补丁已铺入"
 fi
 
 echo "===== Inject ZWRT (ZTE ZX279133) ====="

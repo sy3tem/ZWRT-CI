@@ -1,0 +1,82 @@
+From: ZWRT Maintainers <maintainers@immortalwrt.org>
+Subject: [PATCH] wifi: mac80211: backports 6.18 compat slots for mt76 2026-12-09
+
+mt76 2026-12-09's mt7996e driver registers callbacks that OpenWrt adds to
+struct ieee80211_ops with the backports 7.2 SCS/EMLSR/EPCS/TTLM/WED flow
+series. Add trailing compatibility slots so the driver compiles on the
+backports 6.18.67 core used by ZWRT; the 6.18 core never invokes them.
+
+---
+diff --git a/include/net/mac80211.h b/include/net/mac80211.h
+index df5dc39..44b9a2a 100644
+--- a/include/net/mac80211.h
++++ b/include/net/mac80211.h
+@@ -4515,6 +4515,17 @@ struct ieee80211_prep_tx_info {
+  *      implement this callback need to handle such cases. The type is the full
+  *      &enum nl80211_iftype.
+  */
++/* ZWRT: mt76 2026-12-09 arrives with callbacks that backports 6.18.67 has
++ * no fields for. Keep them as trailing compatibility slots so its mt7996
++ * driver still compiles; the 6.18 core simply never calls them.
++ */
++struct ieee80211_flow_match;
++struct ieee80211_flow_stats;
++struct ieee80211_btwt_sched;
++struct ieee80211_eml_params;
++struct ieee80211_sta_epcs;
++struct cfg80211_adv_ttlm_params;
++
+ struct ieee80211_ops {
+ 	void (*tx)(struct ieee80211_hw *hw,
+ 		   struct ieee80211_tx_control *control,
+@@ -4909,6 +4920,50 @@ struct ieee80211_ops {
+ 			struct ieee80211_neg_ttlm *ttlm);
+ 	void (*prep_add_interface)(struct ieee80211_hw *hw,
+ 				   enum nl80211_iftype type);
++	u64 (*get_link_tsf)(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
++			    unsigned int link_id);
++	void (*sta_set_airtime_weight)(struct ieee80211_hw *hw,
++				       struct ieee80211_vif *vif,
++				       struct ieee80211_sta *sta, u16 weight);
++	int (*add_btwt)(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
++			struct ieee80211_bss_conf *link_conf,
++			struct ieee80211_btwt_sched *sched);
++	void (*del_btwt)(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
++			 struct ieee80211_bss_conf *link_conf, u8 id);
++	int (*btwt_sta_add)(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
++			    struct ieee80211_link_sta *link_sta, u8 id,
++			    u8 dl_tids, u8 ul_tids);
++	void (*btwt_sta_remove)(struct ieee80211_hw *hw,
++				struct ieee80211_vif *vif,
++				struct ieee80211_link_sta *link_sta, u8 id);
++	void (*flow_offload_flush)(struct ieee80211_hw *hw,
++				   struct ieee80211_vif *vif,
++				   struct ieee80211_sta *sta,
++				   const struct ieee80211_flow_match *match);
++	int (*flow_offload_stats)(struct ieee80211_hw *hw,
++				  struct ieee80211_vif *vif,
++				  struct ieee80211_sta *sta,
++				  const struct ieee80211_flow_match *match,
++				  struct ieee80211_flow_stats *stats);
++	bool (*can_start_ap_removal)(struct ieee80211_hw *hw,
++				     struct ieee80211_vif *vif, u16 links);
++	int (*set_eml_op_mode)(struct ieee80211_hw *hw,
++			       struct ieee80211_vif *vif,
++			       struct ieee80211_sta *sta,
++			       struct ieee80211_eml_params *eml_params);
++	int (*adv_ttlm_request)(struct ieee80211_hw *hw,
++				struct ieee80211_vif *vif,
++				struct cfg80211_adv_ttlm_params *params);
++	void (*adv_ttlm_cancel)(struct ieee80211_hw *hw,
++				struct ieee80211_vif *vif, u64 cookie);
++	int (*set_sta_ttlm)(struct ieee80211_hw *hw,
++			    struct ieee80211_vif *vif,
++			    struct ieee80211_sta *sta,
++			    const struct ieee80211_neg_ttlm *ttlm);
++	int (*sta_set_epcs)(struct ieee80211_hw *hw,
++			    struct ieee80211_vif *vif,
++			    struct ieee80211_link_sta *link_sta,
++			    const struct ieee80211_sta_epcs *epcs);
+ };
+ 
+ /**

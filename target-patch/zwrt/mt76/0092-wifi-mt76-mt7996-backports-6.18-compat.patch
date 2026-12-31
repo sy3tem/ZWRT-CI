@@ -1,29 +1,268 @@
 From: ZWRT Maintainers <maintainers@immortalwrt.org>
-Subject: [PATCH] wifi: mt76: mt7996: disable SCS/QoS characteristics on backports 6.18
+Subject: [PATCH] wifi: mt76: mt7996: add backports 6.18 compatibility shims
 
-backports-6.18.67 does not expose the SCS/MSCS driver API added for the
-QoS Characteristics element (struct ieee80211_qos_char_elem, the
-ieee80211_qos_char_* helpers, struct cfg80211_scs_desc, the SCS/MSCS
-NL80211_EXT_FEATURE bits and ieee80211_ops.sta_set_scs). Building
-mt76 2026-12-09 with kmod-mt7996e therefore fails. Drop the mt7996
-SCS feature until the mac80211 backport carries it; basic MT7996 Wi-Fi
-is unaffected.
+mt76 2026-12-09 uses APIs that OpenWrt only provides with its backports 7.2
+patches (SCS/MSCS, advanced TTLM, EPCS, EMLSR, Broadcast TWT, beacon
+critical-update notifications and the new WED flow callback types).
+ZWRT master still builds mt76 against backports 6.18.67, so mt7996 fails
+to compile with kmod-mt7996e.
+
+Add a local compatibility header that supplies the missing types, constants
+and no-op helpers, and drop the SCS feature (its mac80211 QRTR plumbing is
+not present in 6.18). The new driver ops fields exist in a companion
+mac80211 backports-6.18 header patch; the 6.18 core never calls them, so
+the affected features stay inactive and basic MT7996 Wi-Fi is unaffected.
 
 ---
+diff --git a/mt7996/backports-6.18.h b/mt7996/backports-6.18.h
+new file mode 100644
+index 0000000..a6d9825
+--- /dev/null
++++ b/mt7996/backports-6.18.h
+@@ -0,0 +1,195 @@
++/* SPDX-License-Identifier: BSD-3-Clause-Clear */
++/*
++ * ZWRT: compatibility shims for mac80211 backports 6.18.67.
++ *
++ * mt76 2026-12-09 uses APIs that OpenWrt only adds with its backports 7.2
++ * patches (SCS/MSCS, advanced TTLM, EPCS, EMLSR, Broadcast TWT and the
++ * beacon critical-update notifications). The ZWRT kernel target still
++ * builds against backports 6.18.67, so provide the types and no-op
++ * helpers needed to compile mt7996; the 6.18 mac80211 core never calls
++ * the matching driver ops.
++ */
++#ifndef __MT7996_BACKPORTS_6_18_H
++#define __MT7996_BACKPORTS_6_18_H
++
++#include <linux/gfp.h>
++#include <net/cfg80211.h>
++#include <net/mac80211.h>
++
++struct ieee80211_sta_epcs {
++	bool edca_valid;
++	struct ieee80211_tx_queue_params edca[IEEE80211_NUM_ACS];
++};
++
++struct ieee80211_eml_params {
++	u8 link_id;
++	u32 control;
++	unsigned long link_bitmap;
++};
++
++#define IEEE80211_EML_CTRL_EMLSR_MODE		BIT(0)
++#define IEEE80211_EML_CTRL_EMLSR_PARAM_UPDATE	BIT(1)
++
++struct cfg80211_broadcast_twt_settings {
++	u8 recommendation;
++	u8 id;
++	u8 dl_tids;
++	u8 ul_tids;
++	u16 min_wake_dur;
++	u8 mantissa;
++	u8 exp;
++	u8 trigger;
++	bool unannounced;
++};
++
++struct ieee80211_btwt_sched {
++	struct cfg80211_broadcast_twt_settings params;
++	u64 start_tsf;
++};
++
++#define IEEE80211_TWT_BCAST_RECOMM_RTWT	1
++
++struct cfg80211_adv_ttlm_event {
++	u16 cmd;
++	u64 cookie;
++	u8 link_id;
++	u16 switch_tsf;
++	u64 tbtt_boottime;
++};
++
++struct cfg80211_adv_ttlm_params {
++	u16 links;
++	u64 duration;
++	u64 switch_time;
++	u64 cookie;
++};
++
++#define NL80211_CMD_ADV_TTLM_STARTED		200
++#define NL80211_CMD_ADV_TTLM_ESTABLISHED	201
++#define NL80211_CMD_ADV_TTLM_ENDED		202
++
++struct cfg80211_ap_removal_timer_event {
++	u64 tbtt_boottime;
++	u64 link_tbtt_boottime[IEEE80211_MLD_MAX_NUM_LINKS];
++	u8 link_id;
++	u32 count;
++	u64 tsf;
++};
++
++#define IEEE80211_MAX_MBSSID_CRIT_UPDATE	16
++
++enum cfg80211_flow_dir {
++	CFG80211_FLOW_AS_IS = 0,
++	CFG80211_FLOW_MIRRORED = 1,
++};
++
++struct cfg80211_flow_key {
++	u8 data[32];
++};
++
++struct cfg80211_flow_info {
++	struct cfg80211_flow_key key;
++	u32 present;
++};
++
++struct ieee80211_flow_match {
++	const struct cfg80211_flow_key *key;
++	u32 fields;
++};
++
++struct ieee80211_flow_stats {
++	unsigned long lastused;
++};
++
++static inline bool
++cfg80211_flow_key_build(const struct cfg80211_flow_info *info, u32 fields,
++			enum cfg80211_flow_dir dir, struct cfg80211_flow_key *key)
++{
++	return false;
++}
++
++static inline void
++ieee80211_adv_ttlm_notify(struct ieee80211_vif *vif,
++			  const struct cfg80211_adv_ttlm_event *event, gfp_t gfp)
++{
++}
++
++static inline void
++ieee80211_ap_removal_timer_started(struct ieee80211_vif *vif,
++				    const struct cfg80211_ap_removal_timer_event *event,
++				    gfp_t gfp)
++{
++}
++
++static inline void
++ieee80211_crit_update_done(struct ieee80211_vif *vif, unsigned int link_id,
++			   u32 id)
++{
++}
++
++static inline void
++ieee80211_links_removed(struct ieee80211_vif *vif, u16 links)
++{
++}
++
++static inline unsigned int
++cfg80211_dscp_to_up(unsigned int dscp, const struct cfg80211_qos_map *qos_map)
++{
++	unsigned int ret;
++
++	if (qos_map) {
++		unsigned int i;
++
++		for (i = 0; i < qos_map->num_des; i++) {
++			if (dscp == qos_map->dscp_exception[i].dscp) {
++				ret = qos_map->dscp_exception[i].up;
++				goto out;
++			}
++		}
++
++		for (i = 0; i < 8; i++) {
++			if (dscp >= qos_map->up[i].low &&
++			    dscp <= qos_map->up[i].high) {
++				ret = i;
++				goto out;
++			}
++		}
++	}
++
++	ret = dscp >> 3;
++	switch (dscp) {
++	case 10:
++	case 12:
++	case 14:
++	case 16:
++		ret = 0;
++		break;
++	case 18:
++	case 20:
++	case 22:
++		ret = 3;
++		break;
++	case 24:
++		ret = 4;
++		break;
++	case 26:
++	case 28:
++	case 30:
++		ret = 4;
++		break;
++	case 44:
++	case 46:
++		ret = 6;
++		break;
++	case 48:
++		ret = 7;
++		break;
++	}
++out:
++	return ret;
++}
++
++/* Never set by the 6.18 core; keep the SDO test compiling. */
++#define IEEE80211_TX_CTRL_EXPLICIT_UP	0
++
++#endif /* __MT7996_BACKPORTS_6_18_H */
 diff --git a/mt7996/init.c b/mt7996/init.c
-index 8111314..af903aa 100644
+index 8111314..af3a8bd 100644
 --- a/mt7996/init.c
 +++ b/mt7996/init.c
-@@ -537,8 +537,6 @@ mt7996_init_wiphy(struct ieee80211_hw *hw, struct mtk_wed_device *wed)
+@@ -95,8 +95,6 @@ static const struct wiphy_iftype_ext_capab iftypes_ext_capa[] = {
+ 					 IEEE80211_MLD_CAP_OP_TID_TO_LINK_MAP_NEG_SUPP_SAME) |
+ 			FIELD_PREP_CONST(IEEE80211_MLD_CAP_OP_MAX_SIMUL_LINKS,
+ 					 MT7996_MAX_RADIOS - 1),
+-		.ext_mld_capa_and_ops =
+-			IEEE80211_EHT_ML_EXT_MLD_CAPA_EMLSR_ENA_ON_ONE_LINK,
+ 	}, {
+ 		.iftype = NL80211_IFTYPE_STATION,
+ 		.extended_capabilities = if_types_ext_capa_ap,
+@@ -537,21 +535,6 @@ mt7996_init_wiphy(struct ieee80211_hw *hw, struct mtk_wed_device *wed)
  	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_MU_MIMO_AIR_SNIFFER);
  	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_SET_SCAN_DWELL);
  	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_PUNCT);
 -	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_SCS);
 -	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_MSCS);
- 	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_BEACON_CRIT_UPDATE);
- 	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_MBSSID_CRIT_UPDATE);
- 	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_AP_ADV_TTLM);
-@@ -1653,7 +1651,6 @@ mt7996_init_eht_caps(struct mt7996_phy *phy, enum nl80211_band band,
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_BEACON_CRIT_UPDATE);
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_MBSSID_CRIT_UPDATE);
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_AP_ADV_TTLM);
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_MBSSID_ADV_TTLM);
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_AP_NEG_TTLM);
+-	wiphy_ext_feature_set(wiphy,
+-			      NL80211_EXT_FEATURE_AP_REMOVAL_TIMER_OFFLOAD);
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_CSA_BEACON_UPDATE);
+-	if (mt7996_has_sta_prof_cntdwn(dev))
+-		wiphy_ext_feature_set(wiphy,
+-				      NL80211_EXT_FEATURE_STA_PROF_CNTDWN);
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_AP_BCAST_TWT);
+-	wiphy_ext_feature_set(wiphy, NL80211_EXT_FEATURE_AP_EPCS);
+ 
+ 	if (mt7996_eeprom_has_background_radar(dev) &&
+ 	    (!mdev->dev->of_node ||
+@@ -568,11 +551,8 @@ mt7996_init_wiphy(struct ieee80211_hw *hw, struct mtk_wed_device *wed)
+ 	ieee80211_hw_set(hw, CHANCTX_STA_CSA);
+ 	ieee80211_hw_set(hw, CONNECTION_MONITOR);
+ 	ieee80211_hw_set(hw, SINGLE_SCAN_ON_ALL_BANDS);
+-	ieee80211_hw_set(hw, DEFERRED_AIRTIME_REPORT);
+-	ieee80211_hw_set(hw, AP_REMOVAL_BEACON_HOLD);
+ 
+ 	hw->max_tx_fragments = 4;
+-	hw->beacon_lead = MT7996_PRE_TBTT_US;
+ 	wiphy->txq_memory_limit = 32 << 20; /* 32 MiB */
+ 
+ 	/* init led callbacks */
+@@ -1653,7 +1633,6 @@ mt7996_init_eht_caps(struct mt7996_phy *phy, enum nl80211_band band,
  
  	eht_cap_elem->mac_cap_info[0] =
  		IEEE80211_EHT_MAC_CAP0_OM_CONTROL |
@@ -406,9 +645,27 @@ index 63ce196..18cccad 100644
  	.sta_set_airtime_weight = mt7996_sta_set_airtime_weight,
  	.add_twt_setup = mt7996_mac_add_twt_setup,
 diff --git a/mt7996/mcu.c b/mt7996/mcu.c
-index db02a07..95c6bc3 100644
+index db02a07..f1cf6c6 100644
 --- a/mt7996/mcu.c
 +++ b/mt7996/mcu.c
+@@ -1433,7 +1433,7 @@ mt7996_mcu_rx_bss_event(struct mt7996_dev *dev, struct sk_buff *skb)
+ struct mt7996_mld_attlm_data {
+ 	struct mt7996_dev *dev;
+ 	const u8 *mld_addr;
+-	enum nl80211_commands cmd;
++	u16 cmd;
+ 	u8 idx;
+ };
+ 
+@@ -1573,7 +1573,7 @@ static u64 mt7996_mcu_mld_attlm_cookie_take(struct mt7996_vif *mvif)
+ 
+ static void
+ mt7996_mcu_mld_attlm_step(struct mt7996_dev *dev, struct ieee80211_vif *vif,
+-			  enum nl80211_commands cmd)
++			  u16 cmd)
+ {
+ 	struct mt7996_vif *mvif = (struct mt7996_vif *)vif->drv_priv;
+ 	struct cfg80211_adv_ttlm_event event = {
 @@ -4469,102 +4469,6 @@ int mt7996_mcu_set_vow_feature_ctrl(struct mt7996_phy *phy)
  				 sizeof(req), true);
  }
@@ -512,11 +769,32 @@ index db02a07..95c6bc3 100644
  int mt7996_mcu_sta_init_vow(struct mt7996_dev *dev, struct mt76_vif_link *mvif,
  			    struct mt76_wcid *wcid, u16 weight)
  {
+@@ -6465,10 +6369,8 @@ mt7996_mcu_beacon_partner_csa(struct mt7996_dev *dev, struct sk_buff *rskb,
+ 	unsigned int link_id, i;
+ 	int n = 0;
+ 
+-	if ((!ieee80211_vif_is_mld(vif) && !link_conf->bssid_indicator) ||
+-	    !wiphy_ext_feature_isset(mt76_hw(dev)->wiphy,
+-				     NL80211_EXT_FEATURE_STA_PROF_CNTDWN))
+-		return;
++	/* ZWRT: backports 6.18.67 has no STA_PROF_CNTDWN feature */
++	return;
+ 
+ 	pcsa->tlv = (struct bss_bcn_partner_csa_tlv *)
+ 		mt7996_mcu_add_uni_tlv(rskb, UNI_BSS_INFO_BCN_PARTNER_CSA,
 diff --git a/mt7996/mt7996.h b/mt7996/mt7996.h
-index e0c9730..5b028e9 100644
+index e0c9730..0a79d9d 100644
 --- a/mt7996/mt7996.h
 +++ b/mt7996/mt7996.h
-@@ -342,45 +342,6 @@ struct mt7996_sta_ba {
+@@ -10,6 +10,7 @@
+ #include <linux/ktime.h>
+ #include "../mt76_connac.h"
+ #include "regs.h"
++#include "backports-6.18.h"
+ 
+ #define MT7996_MAX_RADIOS		3
+ #define MT7996_MAX_INTERFACES		19	/* per-band */
+@@ -342,45 +343,6 @@ struct mt7996_sta_ba {
  	bool amsdu;
  };
  
@@ -562,7 +840,7 @@ index e0c9730..5b028e9 100644
  enum mt7996_sta_flags {
  	MT7996_STA_FLAG_DISCONNECT_QUEUED,
  };
-@@ -419,8 +380,6 @@ struct mt7996_sta {
+@@ -419,8 +381,6 @@ struct mt7996_sta {
  	struct mt7996_sta_ba ba_tx[IEEE80211_NUM_TIDS];
  	struct mt7996_sta_ba ba_rx[IEEE80211_NUM_TIDS];
  
@@ -571,7 +849,7 @@ index e0c9730..5b028e9 100644
  	struct ieee80211_neg_ttlm neg_ttlm;
  
  	/* the firmware clears the EPCS priority of the whole MLD at a link
-@@ -803,9 +762,6 @@ struct mt7996_dev {
+@@ -803,9 +763,6 @@ struct mt7996_dev {
  		struct mt7996_btwt btwt[MT7996_MAX_BTWT_AGRT];
  	} twt;
  
@@ -581,7 +859,7 @@ index e0c9730..5b028e9 100644
  	/* the firmware holds one EPCS slot table for all bands */
  	struct {
  		struct mt7996_epcs_set set;
-@@ -1144,9 +1100,6 @@ int mt7996_mcu_set_fixed_rate_ctrl(struct mt7996_dev *dev,
+@@ -1144,9 +1101,6 @@ int mt7996_mcu_set_fixed_rate_ctrl(struct mt7996_dev *dev,
  				   void *data, u16 version);
  int mt7996_mcu_set_fixed_field(struct mt7996_dev *dev, struct mt7996_sta *msta,
  			       void *data, u8 link_id, u32 field);
@@ -591,7 +869,7 @@ index e0c9730..5b028e9 100644
  int mt7996_mcu_set_epcs(struct mt7996_dev *dev, u16 wcid, u8 slot,
  			bool enable, const struct mt7996_epcs_set *set);
  int mt7996_mcu_get_epcs(struct mt7996_dev *dev, u16 wcid,
-@@ -1342,7 +1295,6 @@ void mt7996_mac_twt_teardown_flow(struct mt7996_dev *dev,
+@@ -1342,7 +1296,6 @@ void mt7996_mac_twt_teardown_flow(struct mt7996_dev *dev,
  void mt7996_mac_sta_remove_link(struct mt7996_dev *dev,
  				struct ieee80211_sta *sta,
  				unsigned int link_id, bool flush);
