@@ -35,6 +35,13 @@ if [ -f "$G100P_HYF_PATCH" ]; then
 	install -D -m 644 "$G100P_HYF_PATCH" ./target/linux/zte/patches-7.3/191-mtd-g100p-hyf2gq4utacae-readonly.patch
 	echo "[0] G100P HYF2GQ4UTACAE 只读补丁已铺入"
 fi
+# mt76 2026-12-09 的 mt7996 SCS 代码依赖 backports 7.2 的 QoS/SCS API，
+# 而 ZWRT master 的 mac80211 仍是 backports 6.18.67：铺入禁用 SCS 的兼容补丁。
+MT76_SCS_PATCH="$TPL/mt76/0092-wifi-mt76-mt7996-disable-SCS-on-backports-6.18.patch"
+if [ -f "$MT76_SCS_PATCH" ] && [ -d ./package/kernel/mt76/patches ]; then
+	install -D -m 644 "$MT76_SCS_PATCH" ./package/kernel/mt76/patches/0092-wifi-mt76-mt7996-disable-SCS-on-backports-6.18.patch
+	echo "[0] mt76 backports-6.18 SCS 兼容补丁已铺入"
+fi
 
 echo "===== Inject ZWRT (ZTE ZX279133) ====="
 

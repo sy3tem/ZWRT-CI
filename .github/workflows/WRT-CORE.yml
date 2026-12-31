@@ -511,7 +511,7 @@ jobs:
             done
             if [ "$WRT_THEME" = "vantage" ]; then
               for PKG in luci-theme-vantage luci-app-vantage luci-i18n-base-zh-cn \
-                         luci-i18n-vantage-zh-cn luci-i18n-vantage-theme-zh-cn; do
+                         luci-i18n-vantage-zh-cn luci-i18n-vantage-theme-zh-cn maofan-stun; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else
@@ -519,8 +519,9 @@ jobs:
                   rc=1
                 fi
               done
-              # 本机型已切 Vantage，旧的 MaoFan/Footstrap 主题包不应残留
-              for PKG in luci-theme-maofan luci-app-maofan maofan-data maofan-stun \
+              # 本机型已切 Vantage，旧的 MaoFan/Footstrap 主题包不应残留；
+              # maofan-stun 现在是 Vantage 的 NAT 类型检测依赖，不在清理清单里
+              for PKG in luci-theme-maofan luci-app-maofan maofan-data \
                          luci-theme-footstrap; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "::error file=$MAN::obsolete theme package in Vantage image: $PKG"
