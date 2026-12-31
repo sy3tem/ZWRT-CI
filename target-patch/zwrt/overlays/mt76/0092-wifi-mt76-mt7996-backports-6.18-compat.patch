@@ -3,23 +3,25 @@ Subject: [PATCH] wifi: mt76: mt7996: add backports 6.18 compatibility shims
 
 mt76 2026-12-09 uses APIs that OpenWrt only provides with its backports 7.2
 patches (SCS/MSCS, advanced TTLM, EPCS, Broadcast TWT, beacon critical-update
-notifications and WED flow stats; EMLSR parameters come from the existing
-371 backports patch). ZWRT master still builds mt76 against backports 6.18.67,
+notifications, WED flow stats; EMLSR parameters come from the existing 371
+backports patch). ZWRT master still builds mt76 against backports 6.18.67,
 so mt7996 fails to compile with kmod-mt7996e.
 
 Add a local compatibility header that supplies the missing types, constants
-and no-op helpers, drop the SCS feature, and avoid struct fields not present
-in backports 6.18.67. New driver ops callback slots come from the companion
-mac80211 backports-6.18 header patch; the 6.18 core never calls them, so the
-affected features stay inactive and basic MT7996 Wi-Fi is unaffected.
+and no-op helpers, drop the SCS feature and the WED flow callbacks (their
+mtk_wed_device_flow_* kernel API is not present either), and avoid struct
+fields not present in backports 6.18.67. New driver ops callback slots come
+from the companion mac80211 backports-6.18 header patch; the 6.18 core never
+calls them, so the affected features stay inactive and basic MT7996 Wi-Fi is
+unaffected.
 
 ---
 diff --git a/mt7996/backports-6.18.h b/mt7996/backports-6.18.h
 new file mode 100644
-index 0000000..dfa94de
+index 0000000..5227a33
 --- /dev/null
 +++ b/mt7996/backports-6.18.h
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,156 @@
 +/* SPDX-License-Identifier: BSD-3-Clause-Clear */
 +/*
 + * ZWRT: compatibility shims for mac80211 backports 6.18.67.
@@ -90,36 +92,6 @@ index 0000000..dfa94de
 +};
 +
 +#define IEEE80211_MAX_MBSSID_CRIT_UPDATE	16
-+
-+enum cfg80211_flow_dir {
-+	CFG80211_FLOW_AS_IS = 0,
-+	CFG80211_FLOW_MIRRORED = 1,
-+};
-+
-+struct cfg80211_flow_key {
-+	u8 data[32];
-+};
-+
-+struct cfg80211_flow_info {
-+	struct cfg80211_flow_key key;
-+	u32 present;
-+};
-+
-+struct ieee80211_flow_match {
-+	const struct cfg80211_flow_key *key;
-+	u32 fields;
-+};
-+
-+struct ieee80211_flow_stats {
-+	unsigned long lastused;
-+};
-+
-+static inline bool
-+cfg80211_flow_key_build(const struct cfg80211_flow_info *info, u32 fields,
-+			enum cfg80211_flow_dir dir, struct cfg80211_flow_key *key)
-+{
-+	return false;
-+}
 +
 +static inline void
 +ieee80211_adv_ttlm_notify(struct ieee80211_vif *vif,
@@ -276,7 +248,7 @@ index c916310..7c62933 100644
  
  void mt7996_mac_sta_ps_update(struct mt7996_dev *dev, struct mt7996_sta *msta)
 diff --git a/mt7996/main.c b/mt7996/main.c
-index 63ce196..18cccad 100644
+index 63ce196..ee62f0c 100644
 --- a/mt7996/main.c
 +++ b/mt7996/main.c
 @@ -2248,7 +2248,6 @@ mt7996_mac_sta_add(struct mt7996_dev *dev, struct ieee80211_vif *vif,
@@ -619,7 +591,148 @@ index 63ce196..18cccad 100644
  static void mt7996_sta_set_decap_offload(struct ieee80211_hw *hw,
  					 struct ieee80211_vif *vif,
  					 struct ieee80211_sta *sta,
-@@ -4824,7 +4533,6 @@ mt7996_set_sta_ttlm(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+@@ -4412,140 +4121,6 @@ mt7996_sta_wed(struct mt7996_dev *dev, struct mt7996_sta_link *msta_link)
+ 	return &dev->mt76.mmio.wed;
+ }
+ 
+-struct mt7996_flow_wcid {
+-	struct mtk_wed_device *wed;
+-	u16 idx;
+-};
+-
+-/*
+- * The forward path fills the entries with the index of the default link at
+- * that time, so look at every link of the station.
+- */
+-static int
+-mt7996_sta_flow_wcids(struct mt7996_dev *dev, struct ieee80211_sta *sta,
+-		      struct mt7996_flow_wcid *wcid)
+-{
+-	struct mt7996_sta *msta = (struct mt7996_sta *)sta->drv_priv;
+-	int i, n = 0;
+-
+-	rcu_read_lock();
+-	for (i = 0; i < ARRAY_SIZE(msta->link); i++) {
+-		struct mt7996_sta_link *msta_link;
+-		struct mtk_wed_device *wed;
+-
+-		msta_link = mt7996_sta_link(msta, i);
+-		if (!msta_link)
+-			continue;
+-
+-		wed = mt7996_sta_wed(dev, msta_link);
+-		if (!mtk_wed_device_active(wed))
+-			continue;
+-
+-		wcid[n].wed = wed;
+-		wcid[n].idx = msta_link->wcid.idx;
+-		n++;
+-	}
+-	rcu_read_unlock();
+-
+-	return n;
+-}
+-
+-/*
+- * The key describes the frames to the station, so an entry that carries the
+- * frames of the station is compared in the mirrored direction. A routed entry
+- * of that direction holds the MAC addresses of the next hop and reports none,
+- * so the comparison skips the fields that the entry does not carry.
+- */
+-static bool
+-mt7996_flow_match(const struct cfg80211_flow_info *info, bool rx,
+-		  const void *arg)
+-{
+-	const struct ieee80211_flow_match *m = arg;
+-	struct cfg80211_flow_info ref = {
+-		.key = *m->key,
+-		.present = m->fields,
+-	};
+-	enum cfg80211_flow_dir dir = CFG80211_FLOW_AS_IS;
+-	struct cfg80211_flow_key key, want;
+-	u32 fields = m->fields;
+-
+-	if (rx) {
+-		dir = CFG80211_FLOW_MIRRORED;
+-		fields &= info->present;
+-	}
+-
+-	if (!cfg80211_flow_key_build(info, fields, dir, &key))
+-		return false;
+-
+-	cfg80211_flow_key_build(&ref, fields, CFG80211_FLOW_AS_IS, &want);
+-
+-	return !memcmp(&key, &want, sizeof(key));
+-}
+-
+-static void
+-mt7996_flow_offload_flush(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+-			  struct ieee80211_sta *sta,
+-			  const struct ieee80211_flow_match *match)
+-{
+-	bool (*fn)(const struct cfg80211_flow_info *info, bool rx,
+-		   const void *arg) = match ? mt7996_flow_match : NULL;
+-	struct mt7996_flow_wcid wcid[IEEE80211_MLD_MAX_NUM_LINKS];
+-	struct mt7996_dev *dev = mt7996_hw_dev(hw);
+-	struct mtk_wed_device *rx_wed = &dev->mt76.mmio.wed;
+-	int i, n;
+-
+-	n = mt7996_sta_flow_wcids(dev, sta, wcid);
+-	for (i = 0; i < n; i++) {
+-		mtk_wed_device_flow_flush(wcid[i].wed, wcid[i].idx, fn, match);
+-
+-		/* uplink entries belong to the RX WED */
+-		if (wcid[i].wed != rx_wed && mtk_wed_device_active(rx_wed))
+-			mtk_wed_device_flow_flush(rx_wed, wcid[i].idx, fn,
+-						  match);
+-	}
+-}
+-
+-static void
+-mt7996_flow_stats_merge(struct mtk_wed_device *wed, u16 idx,
+-			const struct ieee80211_flow_match *match,
+-			struct ieee80211_flow_stats *stats, int *ret)
+-{
+-	unsigned long lastused;
+-
+-	if (mtk_wed_device_flow_stats(wed, idx, mt7996_flow_match, match,
+-				      &lastused))
+-		return;
+-
+-	if (*ret || time_after(lastused, stats->lastused))
+-		stats->lastused = lastused;
+-
+-	*ret = 0;
+-}
+-
+-static int
+-mt7996_flow_offload_stats(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+-			  struct ieee80211_sta *sta,
+-			  const struct ieee80211_flow_match *match,
+-			  struct ieee80211_flow_stats *stats)
+-{
+-	struct mt7996_flow_wcid wcid[IEEE80211_MLD_MAX_NUM_LINKS];
+-	struct mt7996_dev *dev = mt7996_hw_dev(hw);
+-	struct mtk_wed_device *rx_wed = &dev->mt76.mmio.wed;
+-	int i, n, ret = -ENOENT;
+-
+-	n = mt7996_sta_flow_wcids(dev, sta, wcid);
+-	for (i = 0; i < n; i++) {
+-		mt7996_flow_stats_merge(wcid[i].wed, wcid[i].idx, match, stats,
+-					&ret);
+-
+-		/* uplink entries belong to the RX WED */
+-		if (wcid[i].wed != rx_wed && mtk_wed_device_active(rx_wed))
+-			mt7996_flow_stats_merge(rx_wed, wcid[i].idx, match,
+-						stats, &ret);
+-	}
+-
+-	return ret;
+-}
+ 
+ static int
+ mt7996_net_fill_forward_path(struct ieee80211_hw *hw,
+@@ -4824,7 +4399,6 @@ mt7996_set_sta_ttlm(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
  		WRITE_ONCE(msta->neg_ttlm.uplink[tid], ttlm->uplink[tid]);
  	}
  	WRITE_ONCE(msta->neg_ttlm.valid, ttlm->valid);
@@ -627,7 +740,7 @@ index 63ce196..18cccad 100644
  
  out:
  	mutex_unlock(&dev->mt76.mutex);
-@@ -4910,7 +4618,6 @@ const struct ieee80211_ops mt7996_ops = {
+@@ -4910,7 +4484,6 @@ const struct ieee80211_ops mt7996_ops = {
  	.sta_statistics = mt7996_sta_statistics,
  	.link_sta_statistics = mt7996_link_sta_statistics,
  	.sta_set_4addr = mt7996_sta_set_4addr,
@@ -635,6 +748,15 @@ index 63ce196..18cccad 100644
  	.sta_set_decap_offload = mt7996_sta_set_decap_offload,
  	.sta_set_airtime_weight = mt7996_sta_set_airtime_weight,
  	.add_twt_setup = mt7996_mac_add_twt_setup,
+@@ -4925,8 +4498,6 @@ const struct ieee80211_ops mt7996_ops = {
+ #endif
+ 	.set_radar_background = mt7996_set_radar_background,
+ 	.net_fill_forward_path = mt7996_net_fill_forward_path,
+-	.flow_offload_flush = mt7996_flow_offload_flush,
+-	.flow_offload_stats = mt7996_flow_offload_stats,
+ #if defined(CONFIG_NET_MEDIATEK_SOC_WED) || defined(CONFIG_MT7996_NPU)
+ 	.net_setup_tc = mt7996_net_setup_tc,
+ #endif
 diff --git a/mt7996/mcu.c b/mt7996/mcu.c
 index db02a07..f1cf6c6 100644
 --- a/mt7996/mcu.c
