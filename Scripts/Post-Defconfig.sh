@@ -87,8 +87,8 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	# CONFIG_TARGET_DEVICE_PACKAGES_<target>_<sub>_DEVICE_<dev>="..." 里（装机时
 	# 照样强制安装）。两种写法都认，避免误判。
 	devpkgs="$(grep -h '^CONFIG_TARGET_DEVICE_PACKAGES_' .config 2>/dev/null | tr '\n' ' ')"
-	for sym in kmod-zte-npu kmod-zte-fnoffload zte-core \
-		kmod-zte-direct-ge kmod-zte-npu-pon zte-pon-tools; do
+	# 上游 master 已统一为原生 NNP 栈（旧内核 NPU 包不再存在）。
+	for sym in kmod-nnp nnp-firmware zte-core npu-qos zte-pon-tools; do
 		grep -q "^CONFIG_PACKAGE_${sym}=y" .config && continue
 		printf '%s' "$devpkgs" | grep -qE "(^|[ \"])${sym}([ \"\$]|$)" && continue
 		missing="$missing $sym"
@@ -102,7 +102,7 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	# ---- G7716V6：coremark 关闭；CPU 调频页与光路 RPC 的 jq 必须保留 -------
 	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。
 	if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ] && [ "${WRT_TEST:-}" != "true" ]; then
-		for sym in cpufreq luci-app-cpufreq luci-i18n-cpufreq-zh-cn jq; do
+		for sym in cpufreq luci-app-cpufreq luci-i18n-cpufreq-zh-cn jq luci-app-vantage maofan-stun; do
 			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
 				echo "::error::G7716V6 缺少必要包: $sym"
 				exit 1
@@ -117,7 +117,7 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 
 	# ---- G100P：Vantage 主题 + LXC + HomeProxy（内置 sing-box；取代 Passwall）----
 	if [ "${WRT_CONFIG^^}" = "ZWRT-G100P-MT76" ] && [ "${WRT_TEST:-}" != "true" ]; then
-		for sym in luci-theme-vantage luci-app-vantage luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn jq; do
+		for sym in luci-theme-vantage luci-app-vantage maofan-stun luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn jq; do
 			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
 				echo "::error::G100P 缺少必要包: $sym"
 				exit 1

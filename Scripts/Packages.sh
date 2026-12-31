@@ -30,7 +30,8 @@ echo "LuCI resource_version now includes ZWRT ${WRT_VER}"
 # 上游 v1.5.1 固定 tag/commit；只取主题与自带仪表盘，不自动带流量/AP 等插件。
 # 两个补丁都以包根为工作目录：主题补丁设默认展开侧栏并隐藏主题更新检查；
 # 应用补丁在自带仪表盘的网络路径中整合 PON 上联与 FTTR 从光猫（不再新增
-# 独立 PON 概览页/卡片），并把只读 RPC 脚本安装为可执行。
+# 独立 PON 概览页/卡片），上网信息里加入 NAT 类型（maofan-stun 按需探测），
+# 并让代理状态显示实际在跑的内核；把 RPC 脚本安装为可执行。
 if [ "${WRT_THEME:-}" = "vantage" ]; then
 	VANTAGE_REF="v1.5.1"
 	VANTAGE_COMMIT="85cc1f32feb2cb34b0cb4b101b30829301bade94"
@@ -95,6 +96,18 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 		echo "vantage G7716V6 PON/FTTR dashboard patch applied"
 	else
 		echo "::error::vantage dashboard patch failed"
+		exit 1
+	fi
+	# NAT 类型探测复用猫饭主题的 maofan-stun（RFC 5780 分类器）；
+	# Vantage 只用这一个包，不把 maofan 的仪表盘/采集器带进镜像。
+	MAOFAN_STUN_SRC="$TREE_ROOT/.maofan-stun-src"
+	rm -rf "$MAOFAN_STUN_SRC" "$PKG_PATH/maofan-stun"
+	if git clone -q --depth=1 https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_STUN_SRC"; then
+		cp -a "$MAOFAN_STUN_SRC/packages/maofan-stun" "$PKG_PATH/"
+		rm -rf "$MAOFAN_STUN_SRC"
+		echo "maofan-stun injected for Vantage NAT detection"
+	else
+		echo "::error::maofan-stun clone failed"
 		exit 1
 	fi
 	echo "vantage packages injected: luci-theme-vantage + luci-app-vantage ($VANTAGE_REF)"

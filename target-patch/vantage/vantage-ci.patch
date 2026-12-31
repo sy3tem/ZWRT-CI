@@ -1,6 +1,6 @@
 diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
---- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-30 15:18:17.547549400 +0800
-+++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-30 16:47:50.135839400 +0800
+--- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 14:35:01.831465800 +0800
++++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-31 15:56:10.416682400 +0800
 @@ -1956,6 +1956,8 @@
  
  		const pin = document.getElementById('vt-rail-pin');
@@ -46,8 +46,8 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  
  	/* This browser's alone, so not through setLook: nothing of it is
 diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/vantage.css
---- a/htdocs/luci-static/vantage/vantage.css	2026-12-30 15:18:17.614642900 +0800
-+++ b/htdocs/luci-static/vantage/vantage.css	2026-12-30 21:38:24.030414000 +0800
+--- a/htdocs/luci-static/vantage/vantage.css	2026-12-29 14:35:01.875528400 +0800
++++ b/htdocs/luci-static/vantage/vantage.css	2026-12-31 16:06:55.099647300 +0800
 @@ -2374,6 +2374,17 @@
  	opacity: .45; cursor: not-allowed; pointer-events: none;
  }
@@ -66,7 +66,129 @@ diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/
  .cbi-button-up, .cbi-button-down { min-width: var(--ctl-h); padding: 0 .375rem; }
  
  .button-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-4); }
-@@ -4490,13 +4501,14 @@
+@@ -3730,17 +3741,62 @@
+ }
+ /* the backdrop (login.js: packets or starfield), between the grid and the card */
+ .vt-login-sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+-.vt-login { position: relative; width: min(23.75rem, 100%); }
++.vt-login { position: relative; width: min(54rem, 100%); }
+ .vt-login-card {
+-	padding: var(--sp-6);
++	display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(21rem, .95fr);
++	padding: 0; overflow: hidden;
+ 	background: var(--s1);
+ 	border: 1px solid var(--line-2);
+-	border-radius: var(--r-lg);
++	border-radius: var(--r-xl);
+ 	box-shadow: var(--shadow-pop);
+ }
+-.vt-login-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-6); }
++.vt-login-aside {
++	position: relative; isolation: isolate; overflow: hidden;
++	display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-6);
++	min-height: 30rem; padding: 2rem;
++	color: #eef5fb;
++	background:
++		radial-gradient(120% 95% at 0% 0%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 58%),
++		linear-gradient(155deg, #071522 0%, #0a1928 52%, #0d2235 100%);
++}
++.vt-login-aside::before {
++	content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
++	background:
++		linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
++		linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem;
++	-webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 82%);
++	mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 82%);
++}
++.vt-login-brand { display: flex; align-items: center; gap: .75rem; }
++.vt-login-brandname { font-size: 1.0625rem; font-weight: 700; letter-spacing: .02em; color: #f4f8fc; }
+ .vt-login-mark { flex: none; }
+-.vt-login-title { margin: 0; font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
++.vt-login-aside .vt-login-mark { width: 2.25rem; height: 2.25rem; }
++.vt-login-aside .vt-login-mark .vt-brand-tile { fill: #eef5fb; stroke: transparent; }
++.vt-login-aside .vt-login-mark .vt-brand-l { stroke: #08131f; }
++.vt-login-aside .vt-login-mark .vt-brand-r { stroke: #0a6ea8; }
++.vt-login-aside .vt-login-mark .vt-brand-dot { fill: #0a6ea8; }
++.vt-login-art { display: block; width: 100%; max-width: 22rem; height: auto; margin: var(--sp-3) auto; align-self: center; }
++.vt-art-wire { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 1.4; stroke-linecap: round; }
++.vt-art-wire-on { fill: none; stroke: color-mix(in srgb, var(--accent) 58%, #ffffff); stroke-width: 1.5; stroke-linecap: round; }
++.vt-art-node { fill: rgba(255, 255, 255, .055); stroke: rgba(255, 255, 255, .17); stroke-width: 1; }
++.vt-art-node-on { fill: color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, .06)); stroke: color-mix(in srgb, var(--accent) 58%, #ffffff); }
++.vt-art-ico { fill: none; stroke: rgba(255, 255, 255, .52); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
++.vt-art-ico-on { stroke: color-mix(in srgb, var(--accent) 58%, #ffffff); }
++.vt-art-dot { fill: color-mix(in srgb, var(--accent) 58%, #ffffff); }
++.vt-art-pulse { fill: none; stroke: color-mix(in srgb, var(--accent) 52%, #ffffff); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 6 82; animation: vt-login-run 5.2s linear infinite; }
++.vt-art-pulse-slow { animation-duration: 7.6s; animation-delay: 1.3s; }
++@keyframes vt-login-run { from { stroke-dashoffset: 88; } to { stroke-dashoffset: -88; } }
++.vt-login-aside-foot { font-size: var(--fs-micro); letter-spacing: .04em; color: rgba(238, 245, 251, .58); }
++.vt-login-main {
++	display: flex; flex-direction: column; justify-content: center;
++	padding: 2.25rem 2.5rem; min-width: 0;
++}
++.vt-login-mobile { display: none; align-items: center; gap: .625rem; margin-bottom: var(--sp-6); }
++.vt-login-mobile .vt-login-brandname { color: var(--text); }
++.vt-login-head { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; margin-bottom: var(--sp-6); }
++.vt-login-kicker { color: var(--text-3); font-size: var(--fs-sm); font-weight: 600; }
++.vt-login-title { margin: 0; font-size: var(--fs-2xl); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
++.vt-login-foot { display: none; margin-top: var(--sp-6); color: var(--text-3); font-size: var(--fs-micro); letter-spacing: .04em; text-align: center; }
+ .vt-login-error, .vt-login-info {
+ 	margin: 0 0 var(--sp-4);
+ 	padding: var(--sp-2) var(--sp-3);
+@@ -3758,19 +3814,46 @@
+ .vt-login-form { display: flex; flex-direction: column; gap: var(--sp-4); }
+ /* a plugin's guidance (sysauth.ut) sits in the form, spaced by its gap */
+ .vt-login-form > :is(.vt-login-error, .vt-login-info) { margin: 0; }
+-.vt-field { display: flex; flex-direction: column; gap: .375rem; }
+-.vt-field-label { color: var(--text-3); font-size: var(--fs-micro); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
++.vt-field { display: flex; flex-direction: column; gap: .4375rem; }
++.vt-login .vt-field-label { color: var(--text-2); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; text-transform: none; }
+ .vt-field input {
+-	width: 100%; height: var(--ctl-h);
+-	padding: 0 .75rem;
+-	background: var(--s2);
++	width: 100%; height: 2.75rem;
++	padding: 0 .875rem;
++	background: var(--s3);
+ 	color: var(--text);
+-	border: 1px solid var(--line-2);
++	border: 1px solid transparent;
+ 	border-radius: var(--r);
+ 	font-size: var(--fs-md);
++	transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+ }
++.vt-field input:hover { border-color: var(--line-2); }
++.vt-login .vt-field input:focus { outline: none; border-color: var(--focus); background: var(--s2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 18%, transparent); }
+ .vt-field input[name="luci_username"] { font-family: var(--mono); }
+-.vt-login-submit { height: var(--ctl-h); margin-top: var(--sp-2); font-size: var(--fs-md) !important; width: 100%; }
++.vt-login .vt-login-form { gap: 1.125rem; }
++.vt-login .vt-login-submit {
++	height: 2.75rem; margin-top: var(--sp-2); width: 100%;
++	border: 0; border-radius: var(--r);
++	background: var(--accent); color: var(--accent-ink);
++	font-size: var(--fs-md) !important; font-weight: 700;
++	box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 .375rem 1rem color-mix(in srgb, var(--accent) 22%, transparent);
++	transition: background-color .15s ease, transform .1s ease;
++}
++.vt-login .vt-login-submit:hover { background: var(--accent-hover); border-color: transparent; }
++.vt-login .vt-login-submit:active { transform: translateY(1px); }
++.vt-login .vt-login-submit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
++@media (max-width: 46rem) {
++	.vt-login { width: min(26rem, 100%); }
++	.vt-login-card { grid-template-columns: minmax(0, 1fr); }
++	.vt-login-aside { display: none; }
++	.vt-login-main { padding: 1.75rem 1.375rem 1.5rem; }
++	.vt-login-mobile { display: flex; }
++	.vt-login-head { margin-bottom: 1.25rem; }
++	.vt-login-foot { display: block; }
++}
++@media (prefers-reduced-motion: reduce) {
++	.vt-login-art .vt-art-pulse { animation: none; opacity: .55; }
++	.vt-login .vt-field input, .vt-login .vt-login-submit { transition: none; }
++}
+ 
+ /* ------------------------------------------------ 9. stock page layouts */
+ 
+@@ -4490,13 +4573,14 @@
  	/* the bar is one of its links and that link's item's padding high
  	   (60 px at the default); the link is the finger's: 44 px at least,
  	   in a browser with small text of its own too */
@@ -82,7 +204,7 @@ diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/
  		flex-direction: row;
  		border-right: 0; border-top: 1px solid var(--line);
  		background: color-mix(in srgb, var(--bg-rail) 94%, transparent);
-@@ -4518,11 +4530,11 @@
+@@ -4518,11 +4602,11 @@
  		overflow-x: auto; overflow-y: hidden;
  		overscroll-behavior-x: contain;
  	}
@@ -100,8 +222,8 @@ diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/
  	.vt-rail-item:last-child { margin-inline-end: auto; }
  	.vt-rail-link, html[data-rail="pinned"] .vt-rail-link {
 diff -ruN a/ucode/template/themes/vantage/header.ut b/ucode/template/themes/vantage/header.ut
---- a/ucode/template/themes/vantage/header.ut	2026-12-30 15:18:17.634235800 +0800
-+++ b/ucode/template/themes/vantage/header.ut	2026-12-30 17:33:56.091929900 +0800
+--- a/ucode/template/themes/vantage/header.ut	2026-12-29 14:35:01.892072700 +0800
++++ b/ucode/template/themes/vantage/header.ut	2026-12-31 15:56:10.418191700 +0800
 @@ -167,13 +167,13 @@
  :root { view-transition-name: none; }
  </style>
@@ -122,9 +244,9 @@ diff -ruN a/ucode/template/themes/vantage/header.ut b/ucode/template/themes/vant
  <body class="lang_{{ lang }}{{ authed ? ' vt-auth' : ' vt-anon' }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
  {% if (blank_page): %}
 diff -ruN a/ucode/template/themes/vantage/sysauth.ut b/ucode/template/themes/vantage/sysauth.ut
---- a/ucode/template/themes/vantage/sysauth.ut	2026-12-30 15:18:17.634235800 +0800
-+++ b/ucode/template/themes/vantage/sysauth.ut	2026-12-30 17:33:56.116177800 +0800
-@@ -93,9 +93,9 @@
+--- a/ucode/template/themes/vantage/sysauth.ut	2026-12-29 14:35:01.892072700 +0800
++++ b/ucode/template/themes/vantage/sysauth.ut	2026-12-31 15:58:21.726550200 +0800
+@@ -93,16 +93,49 @@
  	r.setAttribute('data-vt-text', p);
  })(document.documentElement);
  </script>
@@ -137,7 +259,57 @@ diff -ruN a/ucode/template/themes/vantage/sysauth.ut b/ucode/template/themes/van
  <link rel="icon" href="{{ media }}/logo.svg" type="image/svg+xml">
  </head>
  <body class="vt-login-page" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
-@@ -161,7 +161,7 @@
+ <main class="vt-login">
+ 	<div class="vt-login-card">
++		<aside class="vt-login-aside" aria-hidden="true">
++			<div class="vt-login-brand">
++				<svg class="vt-login-mark vt-svg" viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" class="vt-brand-tile"/><path d="M9 10.5 16 22" class="vt-brand-l"/><path d="M16 22 23 10.5" class="vt-brand-r"/><circle cx="23" cy="10.5" r="1.9" class="vt-brand-dot"/></svg>
++				<span class="vt-login-brandname">Vantage</span>
++			</div>
++			<svg class="vt-login-art vt-svg" viewBox="0 0 320 220" aria-hidden="true">
++				<path class="vt-art-wire" d="M108 112H140"/>
++				<path class="vt-art-wire vt-art-wire-on" d="M188 112H216"/>
++				<path class="vt-art-wire" d="M216 56V168"/>
++				<path class="vt-art-wire" d="M216 56H238M216 112H238M216 168H238"/>
++				<path class="vt-art-pulse" d="M108 112H140"/>
++				<path class="vt-art-pulse vt-art-pulse-slow" d="M188 112H216"/>
++				<rect class="vt-art-node" x="16" y="88" width="92" height="48" rx="12"/>
++				<circle class="vt-art-ico" cx="42" cy="112" r="9"/>
++				<path class="vt-art-ico" d="M33 112H51M42 103c4 4.5 4 13.5 0 18M42 103c-4 4.5-4 13.5 0 18"/>
++				<path class="vt-art-wire-on" d="M60 104H94M60 112H86M60 120H78"/>
++				<rect class="vt-art-node vt-art-node-on" x="140" y="92" width="48" height="40" rx="11"/>
++				<path class="vt-art-ico vt-art-ico-on" d="M152 116h24M152 109h24M152 102h24"/>
++				<rect class="vt-art-node" x="238" y="34" width="68" height="44" rx="11"/>
++				<path class="vt-art-ico" d="M252 61l5-5 5 5M259 56v13"/>
++				<rect class="vt-art-node vt-art-node-on" x="238" y="90" width="68" height="44" rx="11"/>
++				<circle class="vt-art-dot" cx="250" cy="112" r="4"/>
++				<path class="vt-art-ico vt-art-ico-on" d="M262 107H294M262 112H288M262 117H278"/>
++				<rect class="vt-art-node" x="238" y="146" width="68" height="44" rx="11"/>
++				<path class="vt-art-ico" d="M258 163v10M266 160v13M274 166v7"/>
++			</svg>
++			<div class="vt-login-aside-foot">ImmortalWrt <span aria-hidden="true">·</span> LuCI</div>
++		</aside>
++		<div class="vt-login-main">
++			<div class="vt-login-mobile" aria-hidden="true">
++				<svg class="vt-login-mark vt-svg" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" class="vt-brand-tile"/><path d="M9 10.5 16 22" class="vt-brand-l"/><path d="M16 22 23 10.5" class="vt-brand-r"/><circle cx="23" cy="10.5" r="1.9" class="vt-brand-dot"/></svg>
++				<span class="vt-login-brandname">Vantage</span>
++			</div>
+ 		<div class="vt-login-head">
+-			<svg class="vt-login-mark vt-svg" viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" class="vt-brand-tile"/><path d="M9 10.5 16 22" class="vt-brand-l"/><path d="M16 22 23 10.5" class="vt-brand-r"/><circle cx="23" cy="10.5" r="1.9" class="vt-brand-dot"/></svg>
++			<span class="vt-login-kicker">{{ entityencode(_('Log in'), true) }}</span>
+ 			<h1 class="vt-login-title">{{ entityencode(host ?? _('Authorization Required'), true) }}</h1>
+ 		</div>
+ 
+@@ -141,6 +174,8 @@
+ {% endif %}
+ 			<button type="submit" class="btn cbi-button cbi-button-apply vt-login-submit">{{ entityencode(_('Log in'), true) }}</button>
+ 		</form>
++			<div class="vt-login-foot">ImmortalWrt <span aria-hidden="true">·</span> LuCI</div>
++		</div>
+ 	</div>
+ </main>
+ <script>
+@@ -161,7 +196,7 @@
  	});
  })(document.querySelector('form.vt-login-form'));
  </script>

@@ -46,7 +46,7 @@ CONFIG_PACKAGE_tini=n
 CONFIG_PACKAGE_libnetwork=n
 CONFIG_PACKAGE_open-box=n
 
-#--- LXC 容器（next 分支）：CLI + 自动启动 + LuCI 管理 + 中文界面 ----------------
+#--- LXC 容器（master 分支）：CLI + 自动启动 + LuCI 管理 + 中文界面 ---------------
 CONFIG_PACKAGE_lxc=y
 CONFIG_PACKAGE_lxc-auto=y
 CONFIG_PACKAGE_lxc-templates=y

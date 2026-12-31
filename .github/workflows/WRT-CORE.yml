@@ -491,8 +491,10 @@ jobs:
           rc=0
           for MAN in "${MANS[@]}"; do
             echo "checking $MAN"
-            for PKG in kmod-zte-npu kmod-zte-fnoffload zte-core \
-                       kmod-zte-direct-ge kmod-zte-npu-pon zte-pon-tools; do
+            # master 的原生 NNP 栈（旧内核 NPU 包 kmod-zte-npu / kmod-zte-fnoffload
+            # / kmod-zte-direct-ge / kmod-zte-npu-pon 已并入 nnp）
+            for PKG in kmod-nnp nnp-firmware zte-core \
+                       npu-qos zte-pon-tools; do
               if grep -qE "^$PKG " "$MAN"; then
                 echo "  ok    $PKG"
               else
@@ -581,7 +583,7 @@ jobs:
               done
               # Vantage 仪表盘直接读 PON/FTTR（jq）；CPU 调频页可选全部 OPP；
               # 独立 PON 概览与 coremark 跑分不得再回到镜像。
-              for PKG in jq luci-app-cpufreq luci-i18n-cpufreq-zh-cn; do
+              for PKG in jq luci-app-cpufreq luci-i18n-cpufreq-zh-cn maofan-stun; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else
@@ -599,7 +601,7 @@ jobs:
 
             # G100P：Vantage 主题 + LXC + HomeProxy（内置 sing-box）取代 Passwall/OpenClash/Nikki/Mihomo（按机型验收）
             if [ "$WRT_CONFIG" = "ZWRT-G100P-MT76" ]; then
-              for PKG in jq luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn; do
+              for PKG in jq maofan-stun luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else

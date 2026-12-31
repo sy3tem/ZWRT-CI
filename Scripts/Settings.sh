@@ -51,6 +51,8 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 	echo "CONFIG_PACKAGE_luci-app-vantage=y" >> ./.config
 	echo "CONFIG_PACKAGE_luci-i18n-vantage-zh-cn=y" >> ./.config
 	echo "CONFIG_PACKAGE_luci-i18n-vantage-theme-zh-cn=y" >> ./.config
+	# NAT 类型检测使用猫饭主题的 maofan-stun 分类器（Vantage 仪表盘调用）。
+	echo "CONFIG_PACKAGE_maofan-stun=y" >> ./.config
 fi
 
 # ---- apk feed = official (snapshots) ----

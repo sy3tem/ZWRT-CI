@@ -1,19 +1,83 @@
 diff -ruN a/Makefile b/Makefile
---- a/Makefile	2026-12-30 15:18:17.485703200 +0800
-+++ b/Makefile	2026-12-30 16:47:50.326004700 +0800
+--- a/Makefile	2026-12-29 14:35:01.788141700 +0800
++++ b/Makefile	2026-12-31 16:00:56.559069400 +0800
 @@ -35,7 +35,7 @@
  # capabilities), ethtool (a DSA switch's own port counters, #156: the
  # executable rpcd plugin /usr/libexec/rpcd/luci.vantage.ports runs
  # /usr/sbin/ethtool -S on each DSA port, and nothing without it).
 -LUCI_DEPENDS:=+luci-base +rpcd +rpcd-mod-iwinfo +rpcd-mod-ucode +ucode-mod-uci +ucode-mod-ubus +ucode-mod-fs +ucode-mod-rtnl +ucode-mod-nl80211
-+LUCI_DEPENDS:=+luci-base +rpcd +rpcd-mod-iwinfo +rpcd-mod-ucode +ucode-mod-uci +ucode-mod-ubus +ucode-mod-fs +ucode-mod-rtnl +ucode-mod-nl80211 +jq
++LUCI_DEPENDS:=+luci-base +rpcd +rpcd-mod-iwinfo +rpcd-mod-ucode +ucode-mod-uci +ucode-mod-ubus +ucode-mod-fs +ucode-mod-rtnl +ucode-mod-nl80211 +jq +maofan-stun
  LUCI_PKGARCH:=all
  LUCI_MAINTAINER:=anothaDev <10740588+anothaDev@users.noreply.github.com>
  LUCI_URL:=https://github.com/anothaDev/luci-theme-vantage
 diff -ruN a/htdocs/luci-static/resources/vantage/app.css b/htdocs/luci-static/resources/vantage/app.css
---- a/htdocs/luci-static/resources/vantage/app.css	2026-12-30 15:18:17.489024300 +0800
-+++ b/htdocs/luci-static/resources/vantage/app.css	2026-12-30 16:57:57.553370800 +0800
-@@ -2271,3 +2271,146 @@
+--- a/htdocs/luci-static/resources/vantage/app.css	2026-12-29 14:35:01.790141700 +0800
++++ b/htdocs/luci-static/resources/vantage/app.css	2026-12-31 15:59:40.538883300 +0800
+@@ -787,41 +787,12 @@
+ 	overflow: hidden; background: var(--vt-line);
+ }
+ .vt-app .vt-connection-track > span { display: block; height: 100%; background: var(--vt-accent-line); }
+-.vt-app .vt-upstreams {
+-	position: relative; border-top: 1px solid var(--vt-line);
+-	margin-top: .5rem; padding-top: .75rem; color: var(--vt-text-2);
+-	font-size: var(--vt-fs-sm); line-height: 1.5;
+-}
+-.vt-app .vt-upstream {
+-	display: grid; align-items: baseline; gap: .25rem 1rem;
+-	grid-template-columns: minmax(4rem, .45fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.3fr);
+-	overflow-wrap: anywhere;
+-}
+-.vt-app .vt-upstream + .vt-upstream { margin-top: .5rem; }
+-.vt-app .vt-up-family { font-weight: var(--vt-fw-semibold); color: var(--vt-text); }
+-.vt-app .vt-up-family .vt-sens { display: block; font-weight: var(--vt-fw-regular); color: var(--vt-text-2); }
+-.vt-app .vt-up-address > span { display: block; }
+-.vt-app .vt-up-address > .vt-sens { color: var(--vt-text); font-weight: var(--vt-fw-medium); }
+-.vt-app .vt-upstream .vt-sens { unicode-bidi: isolate; direction: ltr; }
+-@container vthero (width <= 57rem) {
+-	.vt-app .vt-upstream { grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr); }
+-	.vt-app .vt-up-family { grid-row: span 2; }
+-	.vt-app .vt-up-method { text-align: end; }
+-	.vt-app .vt-up-dns { text-align: end; }
+-}
+ @container vthero (width <= 36rem) {
+ 	.vt-app .vt-hero > .vt-tile-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+ 	.vt-app .vt-hero > .vt-tile-head .vt-tile-extra { display: contents; }
+ 	.vt-app .vt-hero .vt-fold-btn { grid-column: 2; grid-row: 1; }
+ 	.vt-app .vt-connections { grid-column: 1 / -1; }
+ 	.vt-app .vt-connection-track { flex: 1 1 2rem; }
+-	.vt-app .vt-upstream { grid-template-columns: minmax(0, auto) minmax(0, 1fr); row-gap: .125rem; }
+-	.vt-app .vt-up-family { grid-row: 1; }
+-	.vt-app .vt-up-family .vt-sens { display: inline; margin-inline-start: .5rem; }
+-	.vt-app .vt-up-method { grid-column: 2; grid-row: 1; }
+-	.vt-app .vt-up-address, .vt-app .vt-up-gateway, .vt-app .vt-up-dns { grid-column: 1 / -1; text-align: start; }
+-	.vt-app .vt-upstream > :empty { display: none; }
+-	.vt-app .vt-upstream + .vt-upstream { margin-top: .875rem; }
+ }
+ 
+ .vt-app .vt-hero::before {
+@@ -1018,17 +989,17 @@
+ }
+ .vt-app .vt-link-proxies[hidden] { display: none; }
+ .vt-app .vt-link-proxy {
+-	display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; min-width: 0; padding: 1px .4375rem;
++	display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px .25rem; max-width: 100%; min-width: 0; padding: 2px .4375rem;
+ 	border: 1px solid var(--vt-line-2); border-radius: .375rem;
+-	background: var(--vt-surface); color: var(--vt-text-2); font-size: var(--vt-fs-micro); white-space: nowrap; text-decoration: none;
++	background: var(--vt-surface); color: var(--vt-text-2); font-size: var(--vt-fs-micro); white-space: normal; text-decoration: none;
+ }
+ .vt-app a.vt-link-proxy:hover { border-color: var(--vt-text-3); color: var(--vt-text); background: var(--vt-surface-2); text-decoration: none; }
+ .vt-app .vt-link-proxy-on { border-color: color-mix(in oklab, var(--vt-ok) 55%, var(--vt-line)); }
+ .vt-app .vt-link-proxy-dot { width: .375rem; height: .375rem; border-radius: 50%; flex: none; background: var(--vt-text-3); }
+ .vt-app .vt-link-proxy-on .vt-link-proxy-dot { background: var(--vt-ok); }
+-.vt-app .vt-link-proxy-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: var(--vt-fw-semibold); color: var(--vt-text); }
++.vt-app .vt-link-proxy-name { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--vt-fw-semibold); color: var(--vt-text); }
+ .vt-app .vt-link-proxy-off .vt-link-proxy-name { color: var(--vt-text-2); }
+-.vt-app .vt-link-proxy-state { flex: none; color: var(--vt-text-3); }
++.vt-app .vt-link-proxy-state { flex: none; white-space: nowrap; color: var(--vt-text-3); }
+ .vt-app .vt-dproxy { display: flex; flex-wrap: wrap; align-items: baseline; gap: .375rem; }
+ .vt-app .vt-dproxy .vt-btn { height: auto; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--vt-accent-text); font-weight: var(--vt-fw-semibold); }
+ .vt-app .vt-dproxy .vt-btn:hover { text-decoration: underline; background: transparent; }
+@@ -2271,3 +2242,142 @@
  	}
  	.vt-app .vt-sort-group.vt-sort-group-on { background: Highlight; color: HighlightText; border-color: Highlight; }
  }
@@ -105,7 +169,20 @@ diff -ruN a/htdocs/luci-static/resources/vantage/app.css b/htdocs/luci-static/re
 +.vt-app .vt-netinfo-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .16rem .55rem; border-radius: 999px; background: var(--vt-ok-soft); color: var(--vt-ok-text); font-size: var(--vt-fs-micro); font-weight: var(--vt-fw-semibold); line-height: 1.4; }
 +.vt-app .vt-netinfo-pill::before { content: ""; width: .34rem; height: .34rem; border-radius: 50%; background: currentColor; flex: none; }
 +.vt-app .vt-netinfo-pill.is-off { background: var(--vt-surface-3); color: var(--vt-text-3); }
++.vt-app .vt-netinfo-pill.is-ok { background: var(--vt-ok-soft); color: var(--vt-ok-text); }
++.vt-app .vt-netinfo-pill.is-info { background: var(--vt-info-soft); color: var(--vt-info-text); }
 +.vt-app .vt-netinfo-pill.is-warn { background: var(--vt-warn-soft); color: var(--vt-warn-text); }
++.vt-app .vt-netinfo-pill.is-err { background: var(--vt-err-soft); color: var(--vt-err-text); }
++.vt-app .vt-ni-nat { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .375rem; min-width: 0; }
++.vt-app .vt-ni-btn {
++	display: inline-flex; align-items: center; justify-content: center;
++	min-height: 1.625rem; padding: 0 .5rem; border-radius: 999px;
++	border: 1px solid var(--vt-line); background: var(--vt-surface); color: var(--vt-text-2);
++	font-size: var(--vt-fs-micro); font-weight: var(--vt-fw-semibold); line-height: 1.4; cursor: pointer;
++}
++.vt-app .vt-ni-btn:hover { color: var(--vt-text); border-color: var(--vt-text-3); background: var(--vt-surface-2); }
++.vt-app .vt-ni-btn:disabled { opacity: .55; cursor: default; }
++.vt-app .vt-ni-btn[hidden] { display: none; }
 +.vt-app .vt-netinfo-dns { display: flex; justify-content: flex-end; gap: .35rem; flex-wrap: wrap; min-width: 0; }
 +.vt-app .vt-ni-chip { display: inline-flex; align-items: center; padding: .1rem .48rem; border-radius: 999px; border: 1px solid var(--vt-line); background: var(--vt-surface-3); color: var(--vt-text); font-size: var(--vt-fs-sm); font-weight: var(--vt-fw-semibold); line-height: 1.5; white-space: nowrap; }
 +.vt-app .vt-ni-empty { color: var(--vt-text-3); font-weight: var(--vt-fw-medium); }
@@ -135,22 +212,6 @@ diff -ruN a/htdocs/luci-static/resources/vantage/app.css b/htdocs/luci-static/re
 +.vt-app .vt-gwstate .vt-accel-k { font-size: var(--vt-fs-micro); }
 +.vt-app .vt-gwstate .vt-accel-v { font-size: var(--vt-fs-sm); }
 +
-+/* the WAN connection under the PON uplink in the network path */
-+.vt-app .vt-path.vt-path-wan { grid-template-columns: minmax(8.5rem, 1fr) minmax(5.5rem, .55fr) minmax(8.5rem, .85fr) minmax(11rem, 1.2fr) minmax(0, 2.4fr); }
-+.vt-app .vt-node-wan { justify-self: stretch; align-self: center; cursor: default; border-color: color-mix(in oklab, var(--vt-ok) 30%, var(--vt-line)); }
-+.vt-app .vt-node-wan:hover { transform: none; box-shadow: var(--vt-shadow); background: var(--vt-surface); border-color: color-mix(in oklab, var(--vt-ok) 30%, var(--vt-line)); }
-+.vt-app .vt-node-wan .vt-node-ico { background: var(--vt-ok-soft); color: var(--vt-ok-text); }
-+.vt-app .vt-node-wan .vt-node-title { color: var(--vt-ok-text); }
-+.vt-app .vt-node-wan.vt-node-wan-err { border-color: color-mix(in oklab, var(--vt-err) 35%, var(--vt-line)); }
-+.vt-app .vt-node-wan.vt-node-wan-err .vt-node-ico { background: var(--vt-err-soft); color: var(--vt-err); }
-+.vt-app .vt-node-wan.vt-node-wan-err .vt-node-title { color: var(--vt-err-text); }
-+@container vthero (width <= 63.75rem) {
-+	.vt-app .vt-path.vt-path-wan { grid-template-columns: minmax(7rem, 1fr) minmax(4.5rem, .55fr) minmax(7rem, .85fr) minmax(9.5rem, 1.2fr) minmax(10rem, 2fr); }
-+}
-+@container vthero (width <= 43.75rem) {
-+	.vt-app .vt-path.vt-path-wan { grid-template-columns: minmax(0, 1fr); }
-+	.vt-app .vt-path-wan .vt-node-wan { justify-self: start; min-width: min(13.75rem, 100%); max-width: 100%; }
-+}
 +@container vt (width < 43.75rem) {
 +	.vt-app .vt-ni-row { grid-template-columns: 4.6rem minmax(0, 1fr); gap: .45rem; padding: .5rem 0; }
 +	.vt-app .vt-ni-label { font-size: var(--vt-fs-sm); }
@@ -159,10 +220,9 @@ diff -ruN a/htdocs/luci-static/resources/vantage/app.css b/htdocs/luci-static/re
 +	.vt-app .vt-gws-row { grid-template-columns: 2.25rem 2.25rem minmax(2.4rem, 1fr) auto; gap: .4rem; }
 +	.vt-app .vt-gws-detail { font-size: var(--vt-fs-micro); }
 +}
-+
 diff -ruN a/htdocs/luci-static/resources/vantage/fmt.js b/htdocs/luci-static/resources/vantage/fmt.js
---- a/htdocs/luci-static/resources/vantage/fmt.js	2026-12-30 15:18:17.493545200 +0800
-+++ b/htdocs/luci-static/resources/vantage/fmt.js	2026-12-30 16:47:50.327147700 +0800
+--- a/htdocs/luci-static/resources/vantage/fmt.js	2026-12-29 14:35:01.793726500 +0800
++++ b/htdocs/luci-static/resources/vantage/fmt.js	2026-12-31 15:56:10.587556800 +0800
 @@ -180,6 +180,27 @@
  		return c == null ? DASH : Math.round(c) + '\u00a0°C';
  	},
@@ -192,8 +252,8 @@ diff -ruN a/htdocs/luci-static/resources/vantage/fmt.js b/htdocs/luci-static/res
  	mac: function(mac) {
  		var s = String(mac == null ? '' : mac).trim();
 diff -ruN a/htdocs/luci-static/resources/vantage/grid.js b/htdocs/luci-static/resources/vantage/grid.js
---- a/htdocs/luci-static/resources/vantage/grid.js	2026-12-30 15:18:17.494548100 +0800
-+++ b/htdocs/luci-static/resources/vantage/grid.js	2026-12-30 16:53:47.770901200 +0800
+--- a/htdocs/luci-static/resources/vantage/grid.js	2026-12-29 14:35:01.794730100 +0800
++++ b/htdocs/luci-static/resources/vantage/grid.js	2026-12-31 15:56:10.588559300 +0800
 @@ -75,13 +75,14 @@
  	buildTiles: function() {
  		var self = this;
@@ -212,8 +272,8 @@ diff -ruN a/htdocs/luci-static/resources/vantage/grid.js b/htdocs/luci-static/re
  			upnp: _('UPnP'),
  			sys: _('System'), talk: _('Top talkers', 'vantage'), ssids: _('Wireless networks', 'vantage'), wg: _('WireGuard')
 diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/resources/vantage/hero.js
---- a/htdocs/luci-static/resources/vantage/hero.js	2026-12-30 15:18:17.496060100 +0800
-+++ b/htdocs/luci-static/resources/vantage/hero.js	2026-12-30 16:56:47.147174600 +0800
+--- a/htdocs/luci-static/resources/vantage/hero.js	2026-12-29 14:35:01.795729200 +0800
++++ b/htdocs/luci-static/resources/vantage/hero.js	2026-12-31 15:58:43.164937200 +0800
 @@ -3,6 +3,7 @@
  'require dom';
  'require vantage.fmt as fmt';
@@ -261,7 +321,24 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  /* The same label straddles every uplink wire; only the main one can have a tunnel or proxies. */
  function linkLabel(line, extra) {
  	line.dnVal = E('b'); line.dnUnit = E('small');
-@@ -139,7 +172,17 @@
+@@ -112,7 +145,6 @@
+ 		el.flows = E('div', { 'class': 'vt-flows', 'aria-hidden': 'true' });
+ 		el.path.appendChild(el.wires);
+ 		el.path.appendChild(el.flows);
+-		el.upstream = E('div', { 'class': 'vt-upstreams', 'hidden': '' });
+ 		el.connectionBar = E('span');
+ 		el.connectionValue = E('strong', { 'class': 'vt-tn' });
+ 		el.connections = E('span', { 'class': 'vt-connections', 'hidden': '' }, [
+@@ -123,7 +155,7 @@
+ 		this.hero = null;
+ 		var tile = this.foldable('hero', E('section', { 'class': 'vt-tile vt-hero', 'aria-label': _('Network path') }, [
+ 			tileHead('pulse', _('Network path'), [ el.connections, this.foldButton('hero', _('Show or hide the network path')) ]),
+-			el.path, el.upstream
++			el.path
+ 		]));
+ 		/* packets or stars behind the path, moved by the uplink's rate */
+ 		this.backdrop = backdrop.mount(tile, el.path, lowPower() ? 'none' : this.backdropStyle, { external: true, unfocused: movesUnfocused, unit: unitPx });
+@@ -139,7 +171,17 @@
  		   and the others from the gateway, so both mode and port presence key the path */
  		var m = this.m, sib = !(m.uplink && m.uplink.isWan);
  		var aps = this.aps().map(function(a) { return a.id + (a.parent ? '<' + a.parent.id : '') + (sib && a.port ? '!' : '') + '=' + a.nodes.map(function(n) { return 's:' + n.id; }).concat(a.wired ? [ 'w' ] : []).join(','); }).join(';');
@@ -276,11 +353,11 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
 +					(o.clients || []).map(function(c) { return [ c.mac || '', fttrClientName(c), fttrClientSub(c) ].join('~'); }).join(',');
 +			}).join(';');
 +		}
-+		var tail = (this.pathForm === 'compact' ? '\ncompact' : '') + '\nwired=' + this.wiredPorts().join(',') + '\nlines=' + this.extraLines().map(function(x) { return x.iface; }).join(',') + (aps ? '\naps=' + aps + (sib ? '\nsib' : '') : '') + this.portIconKey() + fttrSig + '\nwan=' + (m.pon && m.pon.wan ? '1' : '0');
++		var tail = (this.pathForm === 'compact' ? '\ncompact' : '') + '\nwired=' + this.wiredPorts().join(',') + '\nlines=' + this.extraLines().map(function(x) { return x.iface; }).join(',') + (aps ? '\naps=' + aps + (sib ? '\nsib' : '') : '') + this.portIconKey() + fttrSig;
  		/* a network that leads to its own port (ownPorts) is another tree */
  		var own = m.wired ? this.ownPorts() : null;
  		if (m.wired) return 'w\n' + this.pathNets().map(function(n) { return n.name + (own[n.name] ? '>' + own[n.name] : ''); }).join('\n') + tail;
-@@ -244,11 +287,24 @@
+@@ -244,11 +286,24 @@
  	   hosts on a line's port are the way to its gateway, not clients
  	   (on a bridge with several ports whose gateway port is unknown, only
  	   the gateway is left out) */
@@ -307,7 +384,54 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  			if (out.indexOf(c.port) < 0) out.push(c.port);
  		});
  		return out.sort().slice(0, 8);
-@@ -340,13 +396,15 @@
+@@ -290,40 +345,21 @@
+ 		var key = this.heroKey();
+ 		if (!this.hero || this.hero.key !== key) this.buildHeroNodes(key);
+ 		this.updateHero();
+-		this.paintUpstreams();
++		this.paintConnections();
+ 		this.paintWireState();
+ 	},
+ 
+ 	/* Global connection usage belongs in the heading, once even with
+-	   multiple uplinks. Keep routing details on their own family. */
+-	paintUpstreams: function() {
+-		var el = this.el, counts = this.connections, rows = [];
+-		if (!el || !el.upstream) return;
+-		var links = this.m.uplinks || [];
++	   multiple uplinks. The per-family addresses, protocols and gateways are
++	   in the WAN info tile below, so the path carries only the count. */
++	paintConnections: function() {
++		var el = this.el, counts = this.connections;
++		if (!el) return;
+ 		el.connections.hidden = !counts;
+ 		if (counts) {
+ 			txt(el.connectionValue, fmt.count(counts.count) + ' / ' + fmt.count(counts.max));
+ 			kit.setW(el.connectionBar, 100 * counts.count / counts.max);
+ 		}
+-		links.forEach(function(line) {
+-			(line.families || []).forEach(function(f) {
+-				var proto = f.proto && f.proto !== 'none' ? f.proto : '';
+-				var up = f.uptime != null ? _('up %s').format(fmt.duration(f.uptime)) : '';
+-				rows.push(E('div', { 'class': 'vt-upstream vt-tn' }, [
+-					E('strong', { 'class': 'vt-up-family' }, [ f.family === 6 ? _('IPv6') : _('IPv4'),
+-						links.length > 1 ? kit.sens(f.iface) : '' ]),
+-					E('span', { 'class': 'vt-up-address' }, [
+-						f.addresses.length ? kit.sens(f.addresses.join(', ')) : '',
+-						f.prefixes.length ? E('span', {}, [ _('IPv6 prefix'), ' ', kit.sens(f.prefixes.join(', ')) ]) : ''
+-					]),
+-					E('span', { 'class': 'vt-up-method' }, [ proto, proto && up ? ' · ' : '', up ]),
+-					E('span', { 'class': 'vt-up-gateway' }, f.gateway ? [ _('Gateway'), ' ', kit.sens(f.gateway) ] : []),
+-					E('span', { 'class': 'vt-up-dns' }, f.dns.length ? [ _('DNS'), ' ', kit.sens(f.dns.join(', ')) ] : [])
+-				]));
+-			});
+-		});
+-		el.upstream.hidden = !rows.length;
+-		kit.patch(el.upstream, rows);
+ 	},
+ 
+ 	buildHeroNodes: function(key) {
+@@ -340,13 +376,15 @@
  		   main one (the default route the kernel takes) marked */
  		var extra = this.extraLines();
  		h.gwKicker = span(extra.length ? 'vt-node-name' : 'vt-node-kicker'); h.gwTitle = span('vt-node-title vt-sens'); h.gwSub = span('vt-node-sub');
@@ -325,7 +449,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  			])
  		]);
  		h.lines = extra.map(function(x) {
-@@ -374,8 +432,19 @@
+@@ -374,8 +412,9 @@
  		h.tunName = span('vt-link-tunnel-name'); h.tunProto = span('vt-link-tunnel-proto');
  		h.tunnel = E('span', { 'class': 'vt-link-tunnel', 'hidden': '' }, [ icon('lock'), h.tunName, h.tunProto ]);
  		h.proxies = E('span', { 'class': 'vt-link-proxies', 'hidden': '' });
@@ -333,20 +457,10 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  		h.proxySig = '';
 -		h.link = linkLabel(h, [ h.tunnel, h.proxies ]);
 +		h.link = linkLabel(h, [ h.ponMeta, h.tunnel, h.proxies ]);
-+		/* the WAN connection below the PON uplink: protocol and state, never
-+		   a second copy of the addresses */
-+		if (m.pon && m.pon.wan && typeof m.pon.wan === 'object') {
-+			h.wanKicker = span('vt-node-kicker'); h.wanTitle = span('vt-node-title'); h.wanSub = span('vt-node-sub');
-+			h.wan = E('div', { 'class': 'vt-node vt-node-wan' }, [
-+				E('span', { 'class': 'vt-node-ico' }, [ icon('globe') ]),
-+				E('span', { 'class': 'vt-node-body' }, [ h.wanKicker, h.wanTitle, h.wanSub ])
-+			]);
-+			path.classList.add('vt-path-wan');
-+		}
  
  		h.apKicker = span('vt-node-kicker'); h.apTitle = span('vt-node-title'); h.apAddr = span('vt-node-addr vt-mono vt-sens'); h.apUp = span('vt-node-sub');
  		/* its other addresses: a label that counts them and opens to list
-@@ -392,9 +461,16 @@
+@@ -392,6 +431,12 @@
  			E('span', { 'class': 'vt-node-ico' }, [ icon('ap') ]),
  			E('span', { 'class': 'vt-node-body' }, [ h.apKicker, h.apTitle, E('span', { 'class': 'vt-node-sub vt-node-own' }, [ h.apAddr, h.apMore ]), h.apNets, h.apUp ])
  		]);
@@ -359,11 +473,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  
  		h.branches = E('div', { 'class': 'vt-branches' });
  		h.watch = [ path, h.gw, h.link, h.ap, h.branches ];
-+		if (h.wan) h.watch.push(h.wan);
- 		h.lines.forEach(function(ln) { h.watch.push(ln.el, ln.link); });
- 		/* a port with wired hosts: the Wired node's, or a network's own,
- 		   whose traffic is the network's, on the node it hangs from */
-@@ -504,6 +580,45 @@
+@@ -504,6 +549,45 @@
  			ab.wrap = E('div', { 'class': 'vt-branch vt-branch-peer' + (a.parent ? ' vt-branch-d' + Math.min(a.depth, 3) : '') }, [ ab.el, acol ]);
  			h.radios.push(ab);
  		});
@@ -409,7 +519,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  		if (h.compact) this.lineNodes(h);
  		/* the paired access points after this device's own branches,
  		   under a label of their own: in a row of their own under the
-@@ -511,8 +626,13 @@
+@@ -511,8 +595,13 @@
  		   .vt-peers); in the compact path lines among the branches */
  		h.peers = mesh && !h.compact ? E('div', { 'class': 'vt-peers' }) : null;
  		var firstPeer = true;
@@ -423,7 +533,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  			if (b.ap && firstPeer) {
  				firstPeer = false;
  				box.appendChild(E('div', { 'class': 'vt-branches-label' }, [ m.uplink && m.uplink.isWan ? _('Access points') : _('Other access points') ]));
-@@ -521,9 +641,15 @@
+@@ -521,6 +610,11 @@
  			h.watch.push(b.wrap, b.el);
  			b.ssids.forEach(function(sn) { h.watch.push(sn.el); });
  		});
@@ -435,11 +545,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  
  		path.insertBefore(h.gw, this.el.wires);
  		path.insertBefore(h.link, this.el.wires);
-+		if (h.wan) path.insertBefore(h.wan, this.el.wires);
- 		/* after the main line's rates: on a phone they stay with it */
- 		if (h.linesEl) path.insertBefore(h.linesEl, this.el.wires);
- 		path.insertBefore(h.ap, this.el.wires);
-@@ -567,6 +693,7 @@
+@@ -567,6 +661,7 @@
  		}
  		var internet = up && (up.isWan || known);
  		var own = up && (h.lines.length || internet) ? lineAddr(up) : null;
@@ -447,23 +553,21 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  		var probe = up && up.dns.length ? _('DNS %s').format(up.dns[0]) : null;
  		txt(h.gwKicker, h.lines.length && up ? up.iface : internet ? _('Internet') : _('Gateway'));
  		txt(h.gwTitle, own || gwName || (up && up.gateway ? up.gateway : up && up.defaultRoute ? up.l3dev : _('No default route', 'vantage')));
-@@ -576,8 +703,13 @@
+@@ -576,8 +671,12 @@
  		txt(h.gwSub, gwSub || _('Reachability not probed'));
  		if (own && up.gateway) setTitle(h.gw, _('Gateway %s').format(up.gateway));
  		else if (h.gw.getAttribute('title') != null) h.gw.removeAttribute('title');
--
--		paintLinkLabel(h, up, upR);
 +		/* PON replaces the gateway's face and fills the FTTR master block */
 +		this.paintPon(h);
-+		this.paintWan(h);
-+
+ 
+-		paintLinkLabel(h, up, upR);
 +		/* a PON-only router has no netifd uplink: keep its link label from
 +		   saying "no uplink", the PON meta beside it carries the optical state */
 +		paintLinkLabel(h, up || (ponUplink ? { dev: '' } : null), upR);
  		var tun = up && up.tunnel, tunR = tun ? st.devRates[tun.dev] : null;
  		if (h.tunnel.hidden !== !tun) h.tunnel.hidden = !tun;
  		txt(h.tunName, tun ? tun.iface : '');
-@@ -592,7 +724,7 @@
+@@ -592,7 +691,7 @@
  		txt(h.apTitle, d.model);
  		/* beside a line that shows its own address, this device shows the
  		   one its own network reaches it at; else the uplink's, as before */
@@ -472,7 +576,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  		txt(h.apAddr, here || fmt.DASH);
  		this.paintOwnAddrs(h, otherAddrs(m.addrNets, [ here, own ].concat(this.extraLines().map(lineAddr))));
  		txt(h.apUp, d.uptime != null ? _('up %s').format(fmt.duration(d.uptime)) : '');
-@@ -621,6 +753,7 @@
+@@ -621,6 +720,7 @@
  			var nets = Object.create(null);
  			m.networks.forEach(function(n) { if (n.up && !nets[n.name]) nets[n.name] = n; });
  			h.radios.forEach(function(b) {
@@ -480,7 +584,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  				if (b.wired) { self.updateWiredBranch(b); return; }
  				if (b.ap) { self.updateApBranch(b); return; }
  				var n = nets[b.id];
-@@ -644,6 +777,7 @@
+@@ -644,6 +744,7 @@
  		m.radios.forEach(function(r) { radios[r.id] = r; });
  		m.ssids.forEach(function(s) { ssids[s.id] = s; });
  		h.radios.forEach(function(b) {
@@ -488,7 +592,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  			if (b.wired) { self.updateWiredBranch(b); return; }
  			if (b.ap) { self.updateApBranch(b); return; }
  			var r = radios[b.id], rr = st.radioRates[b.id];
-@@ -693,6 +827,98 @@
+@@ -693,6 +794,82 @@
  		});
  	},
  
@@ -544,22 +648,6 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
 +		}
 +	},
 +
-+	/* the WAN connection under the PON uplink: protocol and link state only */
-+	paintWan: function(h) {
-+		if (!h || !h.wan) return;
-+		var w = this.m && this.m.pon && this.m.pon.wan;
-+		if (!w || typeof w !== 'object') return;
-+		var up = w.up === true, pending = w.pending === true;
-+		var proto = typeof w.proto === 'string' ? w.proto.toLowerCase() : '';
-+		var protoLabel = proto === 'pppoe' ? 'PPPoE' : proto ? proto.toUpperCase() : 'WAN';
-+		var state = pending ? '拨号中' : up ? protoLabel + ' 已连接' : '未连接';
-+		txt(h.wanKicker, 'WAN 连接');
-+		txt(h.wanTitle, state);
-+		txt(h.wanSub, typeof w.ifname === 'string' && w.ifname ? fmt.safeText(w.ifname, 48) : '');
-+		setClass(h.wan, 'vt-node vt-node-wan' + (up ? '' : ' vt-node-wan-err'));
-+		setTitle(h.wan, up ? protoLabel + (w.ifname ? ' · ' + w.ifname : '') + (w.ipv4 ? ' · 已获取地址' : '') : 'WAN ' + state);
-+	},
-+
 +	/* an FTTR ONU's branch: its optical readings and the number/state of
 +	   the clients behind it. The clients themselves are rebuilt by the
 +	   hero key when the fttr-fdb set changes. In the compact path form the
@@ -587,7 +675,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  	/* the Wired branch of the path: its hosts, and per port (paintPortNodes) */
  	updateWiredBranch: function(b) {
  		var t = this.paintPortNodes(b.ssids);
-@@ -710,7 +936,7 @@
+@@ -710,7 +887,7 @@
  	   branch, not here; the access point itself goes by its pairing name.
  	   -> their hosts and traffic together, { n, rx, tx, seen } */
  	paintPortNodes: function(list) {
@@ -596,7 +684,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  		var apHosts = this.m.apHosts || {};
  		list.forEach(function(sn) {
  			var on = hosts.filter(function(c) { return c.port === sn.port; }), r = st.devRates[sn.port], one = on.length === 1 ? on[0] : null;
-@@ -847,6 +1073,14 @@
+@@ -847,6 +1024,14 @@
  			dom.content(x.el, [ x.cname, x.cnum, x.dn, x.up ]);
  		}
  		h.radios.forEach(function(b) {
@@ -611,7 +699,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  			if (b.ap) {
  				b.cstate = span('vt-cl-state');
  				oneLine(b, [ icon('ap', 'vt-ico-sm'), b.title, ' ', b.cstate ], []);
-@@ -978,7 +1212,12 @@
+@@ -978,7 +1163,12 @@
  		var self = this, h = this.hero, out = [], peer = Object.create(null), at = Object.create(null), n = 0;
  		if (!h) return out;
  		h.radios.forEach(function(b) { if (b.ap) { peer[b.apId] = b.el; at[b.apId] = n++; } });
@@ -626,8 +714,8 @@ diff -ruN a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/re
  		h.radios.forEach(function(b) {
  			/* one plugged into another paired one: from that one, down its
 diff -ruN a/htdocs/luci-static/resources/vantage/insight.js b/htdocs/luci-static/resources/vantage/insight.js
---- a/htdocs/luci-static/resources/vantage/insight.js	2026-12-30 15:18:17.498069400 +0800
-+++ b/htdocs/luci-static/resources/vantage/insight.js	2026-12-30 16:54:04.027036300 +0800
+--- a/htdocs/luci-static/resources/vantage/insight.js	2026-12-29 14:35:01.796727600 +0800
++++ b/htdocs/luci-static/resources/vantage/insight.js	2026-12-31 15:56:10.589557000 +0800
 @@ -10,6 +10,7 @@
  
  var PAGES = {
@@ -691,8 +779,8 @@ diff -ruN a/htdocs/luci-static/resources/vantage/insight.js b/htdocs/luci-static
  	},
  
 diff -ruN a/htdocs/luci-static/resources/vantage/kit.js b/htdocs/luci-static/resources/vantage/kit.js
---- a/htdocs/luci-static/resources/vantage/kit.js	2026-12-30 15:18:17.499075500 +0800
-+++ b/htdocs/luci-static/resources/vantage/kit.js	2026-12-30 16:47:50.329660700 +0800
+--- a/htdocs/luci-static/resources/vantage/kit.js	2026-12-29 14:35:01.796727600 +0800
++++ b/htdocs/luci-static/resources/vantage/kit.js	2026-12-31 15:56:10.589557000 +0800
 @@ -54,6 +54,8 @@
  	/* an Ethernet jack, front on */
  	port: [ 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-3v2.5h-8V16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5Z', 'M8 9v2.5M10.67 9v2.5M13.33 9v2.5M16 9v2.5' ],
@@ -703,8 +791,8 @@ diff -ruN a/htdocs/luci-static/resources/vantage/kit.js b/htdocs/luci-static/res
  	up: [ 'M12 19V5', 'M6.5 10.5 12 5l5.5 5.5' ],
  	close: [ 'M6.5 6.5l11 11M17.5 6.5l-11 11' ],
 diff -ruN a/htdocs/luci-static/resources/vantage/layout.js b/htdocs/luci-static/resources/vantage/layout.js
---- a/htdocs/luci-static/resources/vantage/layout.js	2026-12-30 15:18:17.501069700 +0800
-+++ b/htdocs/luci-static/resources/vantage/layout.js	2026-12-30 16:53:39.174158500 +0800
+--- a/htdocs/luci-static/resources/vantage/layout.js	2026-12-29 14:35:01.797733500 +0800
++++ b/htdocs/luci-static/resources/vantage/layout.js	2026-12-31 15:56:10.590557100 +0800
 @@ -11,7 +11,7 @@
     whatever their heights, and a short tile never stretches a tall
     neighbour. */
@@ -760,9 +848,28 @@ diff -ruN a/htdocs/luci-static/resources/vantage/layout.js b/htdocs/luci-static/
  
  	/* a stored layout made safe: known tiles only, each once, sizes in
 diff -ruN a/htdocs/luci-static/resources/vantage/model.js b/htdocs/luci-static/resources/vantage/model.js
---- a/htdocs/luci-static/resources/vantage/model.js	2026-12-30 15:18:17.503591800 +0800
-+++ b/htdocs/luci-static/resources/vantage/model.js	2026-12-30 16:47:50.330671000 +0800
-@@ -1554,6 +1554,8 @@
+--- a/htdocs/luci-static/resources/vantage/model.js	2026-12-29 14:35:01.798729300 +0800
++++ b/htdocs/luci-static/resources/vantage/model.js	2026-12-31 15:58:59.433199700 +0800
+@@ -71,6 +71,18 @@
+ 	'sing-box': { name: 'sing-box', page: null }
+ };
+ var PROXY_ORDER = [ 'openclash', 'passwall', 'passwall2', 'mihomo', 'nikki', 'homeproxy', 'sing-box' ];
++/* ZTE builds: proxy cores actually running, found by process name in the
++   rpcd plugin. A suite starts its own binary (Passwall: xray or sing-box,
++   HomeProxy: sing-box); the standalone service state alone is misleading. */
++var PROXY_CORES = {
++	xray: 'Xray',
++	'sing-box': 'sing-box',
++	mihomo: 'Mihomo',
++	clash: 'Clash',
++	v2ray: 'V2Ray',
++	hysteria: 'Hysteria',
++	hysteria2: 'Hysteria2'
++};
+ /* a public key: 32 bytes in base64 */
+ var WG_KEY = /^[A-Za-z0-9+/]{43}=$/;
+ /* a peer's endpoint as wg prints it, 192.0.2.1:51820 or [2001:db8::1]:51820 */
+@@ -1554,6 +1566,8 @@
  			}
  			return x.length - y.length;
  		}
@@ -771,7 +878,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/model.js b/htdocs/luci-static/r
  		Object.keys(devs).forEach(function(n) { var c = obj(devs[n]).conduit; if (typeof c === 'string') conduit[c] = true; });
  		Object.keys(switches).forEach(function(n) { cpu[n] = cpu[under(n)] = true; });
  
-@@ -1608,7 +1610,8 @@
+@@ -1608,7 +1622,8 @@
  		});
  
  		return out.sort(function(a, b) {
@@ -781,7 +888,7 @@ diff -ruN a/htdocs/luci-static/resources/vantage/model.js b/htdocs/luci-static/r
  		}).slice(0, MAX_PORTS);
  	},
  
-@@ -2669,7 +2672,10 @@
+@@ -2669,7 +2684,10 @@
  			accessPoints: aps,
  			apHosts: apHosts,
  			/* known proxy suites from luci.vantage proxies (#7) */
@@ -793,9 +900,34 @@ diff -ruN a/htdocs/luci-static/resources/vantage/model.js b/htdocs/luci-static/r
  		};
  	},
  
+@@ -2683,7 +2701,23 @@
+ 			var meta = PROXY_SUITES[s.id];
+ 			byId[s.id] = { id: s.id, name: meta.name, running: s.running === true, page: meta.page };
+ 		});
+-		return PROXY_ORDER.filter(function(id) { return !!byId[id]; }).map(function(id) { return byId[id]; });
++		var suites = PROXY_ORDER.filter(function(id) { return !!byId[id]; }).map(function(id) { return byId[id]; });
++		var cores = [];
++		if (reply && Array.isArray(reply.cores)) reply.cores.forEach(function(id) {
++			if (typeof id !== 'string' || !own(PROXY_CORES, id) || cores.indexOf(id) >= 0) return;
++			cores.push(id);
++		});
++		var running = suites.filter(function(s) { return s.running; });
++		/* with nothing running, keep listing the suites and their stopped state;
++		   once a proxy runs, show only what runs: the suite and its core(s),
++		   never an unrelated stopped service (sing-box beside HomeProxy) */
++		if (!running.length && !cores.length) return suites;
++		var out = running;
++		cores.forEach(function(id) {
++			if (out.some(function(s) { return s.id === id; })) return;
++			out.push({ id: 'core:' + id, name: PROXY_CORES[id], running: true, page: null });
++		});
++		return out;
+ 	},
+ 
+ 	/* SSIDs with the same name and security across radios -> one entry
 diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-static/resources/view/vantage/overview.js
---- a/htdocs/luci-static/resources/view/vantage/overview.js	2026-12-30 15:18:17.517690000 +0800
-+++ b/htdocs/luci-static/resources/view/vantage/overview.js	2026-12-30 16:56:02.692372700 +0800
+--- a/htdocs/luci-static/resources/view/vantage/overview.js	2026-12-29 14:35:01.807278100 +0800
++++ b/htdocs/luci-static/resources/view/vantage/overview.js	2026-12-31 15:59:40.576705000 +0800
 @@ -105,6 +105,13 @@
  var TALKERS = 3;                      /* top talkers the tile keeps room for */
  var TALKERS_MAX = 10;                 /* and shows at most, where the layout makes it taller (fitTalkers) */
@@ -810,7 +942,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  /* how long a poll waits for the paired access points' report (the add-on's
     collector) before it goes on without this call's answer: under POLL_S,
     so a collector that does not answer costs no poll, and far above what
-@@ -218,6 +225,15 @@
+@@ -218,6 +225,18 @@
  /* running state of allowlisted proxy suites from procd (#7): only
     { suites: [ { id, running } ] }; {} on an older plugin */
  var callProxies = rpc.declare({ object: 'luci.vantage', method: 'proxies', expect: { '': {} } });
@@ -823,10 +955,13 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
 +/* the public IPv4 address, fetched by that plugin with a bounded external
 +   request (never cached or stored on the router) */
 +var callPublicIp = rpc.declare({ object: 'luci.vantage.pon', method: 'publicip', reject: true, nobatch: true });
++/* G7716V6/G100P: start a bounded STUN probe for the NAT type; the lock and
++   the cached result (nat, nat_running) arrive with the PON status reply */
++var callNatStart = rpc.declare({ object: 'luci.vantage.pon', method: 'nat_start', reject: true, nobatch: true });
  /* the paired access points as the collector service last read them;
     fails when none is paired (no object) or the ACL lacks it. In a request
     of its own (nobatch): LuCI sends the calls of one moment as one request
-@@ -555,6 +571,16 @@
+@@ -555,6 +574,16 @@
  var LUCI_WIREGUARD = [ 'admin', 'status', 'wireguard' ];
  /* luci-app-upnp's page: the maps, and the service's settings */
  var LUCI_UPNP = [ 'admin', 'services', 'upnp' ];
@@ -843,7 +978,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  /* Is that page in this login's menu (tree: ui.menu.load()'s), each step
     satisfied? The firewall overview looks for the same entry to say that
     UPnP is installed. Satisfied, LuCI lets this login open it: its menu.d
-@@ -657,10 +683,8 @@
+@@ -657,10 +686,8 @@
  /* is the line due? A first visit, or a browser that keeps nothing (no
     storage: it would be a first visit every time), only notes the version */
  function newsDue() {
@@ -856,7 +991,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  }
  
  /* whose a station's byte counters are, and where they were read: the
-@@ -1381,6 +1405,11 @@
+@@ -1381,6 +1408,11 @@
  		var traffic = this.takeTraffic(slow);
  		/* and a switch chip's own counters, every poll (askSwitch) */
  		var counted = this.askSwitch();
@@ -868,7 +1003,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  		return Promise.all([
  			/* the device's own status: the poll counts as answered only
  			   when this call was (lost, below) */
-@@ -1640,15 +1669,22 @@
+@@ -1640,15 +1672,22 @@
  				var raw = { info: info, lost: lost, stat: r[1] || '', ifaces: r[2] || [], devs: r[3] || {}, wifi: wifiDevs, hints: self.hintsCache || {},
  					wifiMissing: wifiMissing, wiredPartial: wiredPartial, clientsPartial: wifiMissing || wiredPartial, thermal: r[6] || [],
  					fdb: Array.isArray(wiredReply.hosts) ? wiredReply.hosts : [], neigh: neigh, fdbCrowded: wiredReply.crowded === true, wiredOk: switches === wiredReply.switches, switches: switches, switchState: switchState,
@@ -893,7 +1028,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  					return raw;
  				});
  			});
-@@ -1690,7 +1726,7 @@
+@@ -1690,7 +1729,7 @@
  			wireless: null,
  			wg: [], wgSeen: false, wgPrev: null, wgRates: Object.create(null),
  			upnp: null, upnpSeen: false,
@@ -902,7 +1037,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  			traffic: null, trafficRates: null, trafficPrev: null, trafficSeen: 0, trafficNew: 0, trafficAt: null,
  			ext: Object.create(null),
  			/* read once, with the system info of the same moment (model.crash) */
-@@ -1736,6 +1772,7 @@
+@@ -1736,6 +1775,7 @@
  			board: this.board, info: raw.info, ifaces: raw.ifaces, devs: raw.devs, wifi: raw.wifi, iwinfo: raw.iwinfo,
  			assoc: raw.assoc, hapd: raw.hapd, hapdStatus: raw.hapdStatus, survey: raw.survey, hints: raw.hints, fdb: raw.fdb, neigh: raw.neigh,
  			switches: raw.switches, switchState: raw.switchState, routes: raw.routes, proxies: raw.proxies, collector: raw.collector,
@@ -910,7 +1045,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  			aliases: this.aliases, rdns: st.rdns, mdns: st.mdns,
  			vendor: st.oui ? function(k) { return k ? st.oui.lookup(k) : null; } : null
  		};
-@@ -2307,6 +2344,7 @@
+@@ -2307,6 +2347,7 @@
  		this.paintHealth();
  		if (this.hero) this.updateHero();
  		this.paintSystem();
@@ -918,7 +1053,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  		this.paintChart();
  	},
  
-@@ -2725,6 +2763,8 @@
+@@ -2725,6 +2766,8 @@
  		/* the walk test's, likewise */
  		poll.add(L.bind(this.refreshWalk, this), FAST_S);
  		poll.add(L.bind(this.refresh, this), POLL_S);
@@ -927,7 +1062,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  		window.addEventListener('vantage:power', function() { self.applyPower(); });
  		/* the theme's palette asks what fits its query */
  		window.addEventListener(SEARCH_EVENT, function(ev) {
-@@ -2786,6 +2826,8 @@
+@@ -2786,6 +2829,8 @@
  		this.paintHealth();
  		this.paintHero();
  		this.paintSystem();
@@ -936,7 +1071,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  		this.paintChart();
  		this.paintRadios();
  		this.paintClients();
-@@ -2866,13 +2908,9 @@
+@@ -2866,13 +2911,9 @@
  		if (!needs && this.m.clientsPartial) headline = _('Client list incomplete');
  		else if (!needs && this.m.accessPoints && this.m.accessPoints.length) headline = _('This device looks healthy');
  		txt(this.el.headline, headline);
@@ -953,7 +1088,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  	},
  
  	/* model and hostname, or the one of them that holds the other
-@@ -2988,11 +3026,24 @@
+@@ -2988,11 +3029,24 @@
  	   a level, where one leads) rebuilds them; otherwise the text and the
  	   pictures update in place, so a focused card keeps its focus. */
  	paintHealth: function() {
@@ -981,7 +1116,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  				var cell = {
  					title: E('span', { 'class': 'vt-chip-title' }),
  					value: E('span', { 'class': 'vt-chip-value vt-tn' }),
-@@ -3000,7 +3051,7 @@
+@@ -3000,7 +3054,7 @@
  					viz: E('span', { 'class': 'vt-chip-viz', 'aria-hidden': 'true' })
  				};
  				var body = [
@@ -990,7 +1125,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  					/* the level in words too, for screen readers (the card says it in colour) */
  					E('span', { 'class': 'vt-chip-main' }, [ E('span', { 'class': 'vt-chip-top' }, [
  						c.level === 'err' || c.level === 'warn' ? E('span', { 'class': 'vt-sr' }, [ c.level === 'err' ? _('Error') : _('Warning') ]) : '',
-@@ -3019,7 +3070,7 @@
+@@ -3019,7 +3073,7 @@
  			dom.content(this.el.health, this.healthCells.map(function(cell) { return cell.el; }));
  		}
  		this.healthCells.forEach(function(cell, i) {
@@ -999,7 +1134,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  			cell.check = c;
  			txt(cell.title, c.title);
  			txt(cell.value, c.value);
-@@ -3043,6 +3094,7 @@
+@@ -3043,6 +3097,7 @@
  	   storage), each radio's airtime, and how the clients' signals spread */
  	checkPicture: function(c) {
  		var st = this.st, d = (this.m && this.m.device) || {};
@@ -1007,7 +1142,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  		switch (c.id) {
  		/* the download (the card says the upload) and CPU as an area along
  		   the card's bottom edge; CPU scaled to at least 20 % so a quiet
-@@ -3152,6 +3204,222 @@
+@@ -3152,6 +3207,292 @@
  		else if (c.client) this.openDrawer('client', c.client);
  	},
  
@@ -1068,7 +1203,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
 +	/* ------------------------------------------------------- WAN info tile */
 +
 +	buildNetinfo: function() {
-+		var el = this.el, ni = el.netinfo = {};
++		var self = this, el = this.el, ni = el.netinfo = {};
 +		ni.badge = E('span', { 'class': 'vt-netinfo-badge' });
 +		ni.wan = E('span', { 'class': 'vt-ni-val vt-tn' });
 +		ni.pub = E('span', { 'class': 'vt-ni-val vt-tn vt-sens' });
@@ -1077,6 +1212,9 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
 +		ni.dns = E('span', { 'class': 'vt-netinfo-dns' });
 +		ni.ipv6 = E('span', { 'class': 'vt-ni-addr vt-mono vt-sens' });
 +		ni.pd = E('span', { 'class': 'vt-ni-addr vt-mono vt-sens' });
++		ni.nat = E('span', { 'class': 'vt-netinfo-pill vt-tn' });
++		ni.natBtn = E('button', { 'type': 'button', 'class': 'vt-ni-btn', 'click': function() { self.startNat(); } }, [ '检测' ]);
++		ni.natWrap = E('span', { 'class': 'vt-ni-nat' }, [ ni.nat, ni.natBtn ]);
 +		function row(label, v) {
 +			return E('div', { 'class': 'vt-ni-row' }, [ E('span', { 'class': 'vt-ni-label' }, [ label ]), v ]);
 +		}
@@ -1086,6 +1224,7 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
 +			E('div', { 'class': 'vt-ni-rows' }, [
 +				row('WAN IPv4', ni.wan), row('公网 IPv4', ni.pub), row('默认网关', ni.gw),
 +				row('网关延迟', ni.latency), row('DNS 服务器', ni.dns),
++				row('NAT 类型', ni.natWrap),
 +				row('IPv6', ni.ipv6Wrap)
 +			])
 +		]);
@@ -1094,7 +1233,8 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
 +	paintNetinfo: function() {
 +		var ni = this.el && this.el.netinfo;
 +		if (!ni) return;
-+		var w = this.m && this.m.pon && this.m.pon.wan;
++		var pon = this.m && this.m.pon && typeof this.m.pon === 'object' ? this.m.pon : {};
++		var w = pon.wan;
 +		if (!w || typeof w !== 'object') w = {};
 +		function clean(v, n) { return typeof v === 'string' && v ? fmt.safeText(v, n || 64) : fmt.DASH; }
 +		var up = w.up === true;
@@ -1119,6 +1259,71 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
 +		}) : [ E('span', { 'class': 'vt-ni-empty' }, [ fmt.DASH ]) ]);
 +		txt(ni.ipv6, clean(w.ipv6, 128));
 +		txt(ni.pd, w.pd ? 'PD ' + clean(w.pd, 64) : 'PD ' + fmt.DASH);
++		this.paintNat(ni, pon, up);
++	},
++
++	/* NAT 类型：maofan-stun 的检测结果（rpcd 状态缓存），可按需重新检测 */
++	paintNat: function(ni, pon, up) {
++		var nat = pon.nat && typeof pon.nat === 'object' && !Array.isArray(pon.nat) ? pon.nat : null;
++		var running = pon.nat_running === true || this.natBusy === true || this.natErr === 'running';
++		var labels = {
++			'full-cone': [ 'NAT1 · 全锥形', 'is-ok' ],
++			restricted: [ 'NAT2 · 受限锥形', 'is-ok' ],
++			'port-restricted': [ 'NAT3 · 端口受限', 'is-warn' ],
++			symmetric: [ 'NAT4 · 对称形', 'is-err' ],
++			open: [ '公网直连', 'is-ok' ]
++		};
++		var info = nat && labels[nat.type] ? labels[nat.type] : null;
++		if (pon.nat_running === true) this.natErr = '';
++		else if (info || (nat && nat.type === 'unknown' && nat.code)) this.natErr = '';
++		var text, cls = 'is-off', tip = '';
++		if (running) { text = '检测中…'; cls = 'is-info'; tip = '正在通过 STUN 检测 NAT 类型'; }
++		else if (this.natErr === 'unavailable') { text = '检测不可用'; tip = '固件未安装 maofan-stun 检测工具'; }
++		else if (this.natErr === 'failed') { text = '启动失败'; cls = 'is-warn'; tip = '无法启动 NAT 检测，请稍后重试'; }
++		else if (info) {
++			text = info[0]; cls = info[1];
++			tip = 'NAT 类型由 STUN 探测得出';
++			var age = typeof nat.time === 'number' && isFinite(nat.time) ? Date.now() / 1000 - nat.time : null;
++			if (age != null && age > 24 * 3600) { cls = 'is-off'; tip += '（上次检测已超过 24 小时）'; }
++		}
++		else if (!up) { text = '未联网'; tip = 'WAN 未连接，无法检测 NAT 类型'; }
++		else if (nat && nat.type === 'unknown' && nat.code) {
++			text = '检测失败'; cls = 'is-warn';
++			tip = 'STUN 检测未完成（' + String(nat.code).slice(0, 32) + '）';
++		}
++		else { text = '尚未检测'; tip = '点击「检测」通过 STUN 分类 NAT 类型'; }
++		txt(ni.nat, text);
++		ni.nat.className = 'vt-netinfo-pill vt-tn ' + cls;
++		setTitle(ni.nat, tip);
++		if (!ni.natBtn) return;
++		var may = this.canWrite === true;
++		if (ni.natBtn.hidden !== !may) ni.natBtn.hidden = !may;
++		var busy = running || !up || this.natBusy === true;
++		if (ni.natBtn.disabled !== busy) ni.natBtn.disabled = busy;
++		txt(ni.natBtn, running || this.natBusy === true ? '检测中' : info ? '重新检测' : '检测');
++		setTitle(ni.natBtn, !up ? 'WAN 未连接' : busy ? '检测进行中' : info ? '重新检测 NAT 类型' : '检测 NAT 类型');
++	},
++
++	startNat: function() {
++		var self = this;
++		if (this.natBusy || this.canWrite !== true) return;
++		this.natBusy = true;
++		this.natErr = '';
++		this.paintNetinfo();
++		return L.resolveDefault(callNatStart(), null).then(function(reply) {
++			self.natBusy = false;
++			if (!reply || reply.started !== true)
++				self.natErr = reply && reply.error === 'running' ? 'running' : reply && reply.error === 'unavailable' ? 'unavailable' : 'failed';
++			/* the probe wrote its lock and result under /tmp; read the status
++			   again now instead of waiting up to PON_MS for the cached view */
++			self.ponAt = 0;
++			self.paintNetinfo();
++			return self.refresh();
++		}, function() {
++			self.natBusy = false;
++			self.natErr = 'failed';
++			self.paintNetinfo();
++		});
 +	},
 +
 +	/* --------------------------------------------------- gateway state tile */
@@ -1232,8 +1437,8 @@ diff -ruN a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-
  	buildSystem: function() {
 diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.vantage.pon
 --- a/root/usr/libexec/rpcd/luci.vantage.pon	1970-01-01 08:00:00.000000000 +0800
-+++ b/root/usr/libexec/rpcd/luci.vantage.pon	2026-12-30 21:07:18.682944400 +0800
-@@ -0,0 +1,358 @@
++++ b/root/usr/libexec/rpcd/luci.vantage.pon	2026-12-31 16:00:43.540748900 +0800
+@@ -0,0 +1,451 @@
 +#!/bin/sh
 +# SPDX-License-Identifier: GPL-2.0-only
 +#
@@ -1252,6 +1457,10 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +# The same status reply carries the WAN connection state under the PON
 +# uplink, the gateway RTT and the CPU frequency; publicip is a separate,
 +# on-demand bounded external query made only when the browser asks.
++# nat_start (on request) runs the maofan-stun classifier from the WAN, in a
++# background job bounded by its own -t timeouts; the narrowed result joins
++# the status reply as nat/nat_running. Without the binary it reports
++# unavailable and does nothing. Nothing here writes configuration.
 +
 +valid_ipv4() {
 +	case "$1" in ""|*[!0-9.]*) return 1 ;; esac
@@ -1259,7 +1468,7 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +}
 +
 +if [ "$1" = "list" ]; then
-+	printf '%s\n' '{"status":{},"publicip":{}}'
++	printf '%s\n' '{"status":{},"publicip":{},"nat_start":{}}'
 +	exit 0
 +fi
 +
@@ -1282,6 +1491,70 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +	fi
 +	valid_ipv4 "$IP" || IP=""
 +	jq -n --arg ip "$IP" '{ ipv4: (if ($ip | length) > 0 then $ip else null end) }' 2>/dev/null || printf '{"ipv4":null}\n'
++	exit 0
++fi
++
++# A bounded STUN probe, started only by nat_start. It reads the active WAN
++# interface and its IPv4 address, tries the two public STUN servers in turn,
++# and atomically writes the classified type and a few bounded fields to
++# /tmp/vantage-nat.json. The binary opens its own temporary firewall pinhole
++# for the filtering tests and closes it before returning; no input reaches
++# the command line except a validated interface name and IPv4 literal.
++nat_probe() {
++	WAN=$(ubus call network.interface dump 2>/dev/null | jq -r '
++		def pick:
++			((.interface // []) | map(select(.up == true and any((.route // [])[]; .target == "0.0.0.0" and .mask == 0))) | .[0])
++			// ((.interface // []) | map(select(.up == true and .proto == "pppoe")) | .[0])
++			// ((.interface // []) | map(select(.up == true and (((.interface // "") == "wan") or ((.name // "") == "wan")))) | .[0])
++			// {};
++		(pick) as $w
++		| [
++			((($w["l3_device"] // $w.device // $w.interface) // "") | tostring),
++			(((($w["ipv4-address"] // []) | .[0] | .address) // "") | tostring)
++		] | @tsv' 2>/dev/null)
++	set -- $WAN
++	WDEV="${1:-}"
++	WIP="${2:-}"
++	case "$WIP" in ""|*[!0-9.]*) WIP="" ;; esac
++	case "$WDEV" in ""|*[!A-Za-z0-9_.:-]*) WDEV="" ;; esac
++	HOST=""; TYPE=""; CODE=""; LAST_CODE="no_wan"
++	if [ -n "$WIP" ]; then
++		for HOST in stun6.gou.fan stun.miwifi.com; do
++			if [ -n "$WDEV" ]; then
++				OUT=$(/usr/libexec/maofan-stun -h "$HOST" -p 3478 -b "$WIP" -i "$WDEV" -t 1800 2>/dev/null)
++			else
++				OUT=$(/usr/libexec/maofan-stun -h "$HOST" -p 3478 -b "$WIP" -t 1800 2>/dev/null)
++			fi
++			TYPE=$(printf '%s' "$OUT" | jq -r '.type // empty' 2>/dev/null)
++			CODE=$(printf '%s' "$OUT" | jq -r '.code // empty' 2>/dev/null)
++			[ -n "$CODE" ] && LAST_CODE="$CODE"
++			case "$TYPE" in full-cone|restricted|port-restricted|symmetric|open) break ;; esac
++			TYPE=""
++		done
++	fi
++	[ -n "$TYPE" ] || TYPE="unknown"
++	[ -n "$LAST_CODE" ] || LAST_CODE="timeout"
++	if jq -nc --arg type "$TYPE" --arg code "$LAST_CODE" --arg host "$HOST" --arg wan "$WIP" --arg dev "$WDEV" \
++		'{ type: $type, code: $code, server: $host, time: (now | floor), wan_ip: $wan, device: $dev }' \
++		> /tmp/vantage-nat.json.new 2>/dev/null; then
++		mv /tmp/vantage-nat.json.new /tmp/vantage-nat.json
++	fi
++}
++
++if [ "$1" = "call" ] && [ "$2" = "nat_start" ]; then
++	if [ ! -x /usr/libexec/maofan-stun ]; then
++		printf '{"started":false,"error":"unavailable"}\n'
++		exit 0
++	fi
++	if mkdir /tmp/vantage-nat.lock 2>/dev/null; then
++		(
++			trap 'rmdir /tmp/vantage-nat.lock 2>/dev/null' EXIT
++			nat_probe
++		) </dev/null >/tmp/vantage-nat.log 2>&1 &
++		printf '{"started":true}\n'
++	else
++		printf '{"started":false,"error":"running"}\n'
++	fi
 +	exit 0
 +fi
 +
@@ -1518,6 +1791,25 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +	}' 2>/dev/null)
 +[ -n "$ACCEL_JSON" ] || ACCEL_JSON='{"offload":{"sw":false,"hw":false},"congestion":{"algo":null},"fullcone":{"enabled":false}}'
 +
++# Cached NAT type from the last probe (nat_probe), narrowed to the fields
++# the tile shows and matched to the current WAN IPv4 in the jq below.
++NAT_JSON=""
++if [ -r /tmp/vantage-nat.json ]; then
++	NAT_JSON=$(jq -c '
++		select(type == "object")
++		| (.type // "") as $t
++		| (if (["full-cone","restricted","port-restricted","symmetric","open"] | index($t)) != null then $t else "unknown" end) as $type
++		| {
++			type: $type,
++			code: (((.code // "") | tostring | gsub("[^a-z0-9_-]"; "")) | .[0:32]),
++			time: (if (.time | type) == "number" then .time else null end),
++			wan_ip: (((.wan_ip // "") | tostring) | .[0:64])
++		}' /tmp/vantage-nat.json 2>/dev/null)
++fi
++[ -n "$NAT_JSON" ] || NAT_JSON='null'
++NAT_RUNNING=false
++[ -d /tmp/vantage-nat.lock ] && NAT_RUNNING=true
++
 +OUT=$(jq -n \
 +	--argjson upstream "$UPSTREAM_JSON" \
 +	--argjson fttr "$FTTR_JSON" \
@@ -1526,6 +1818,8 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +	--argjson arp "$ARP_JSON" \
 +	--argjson accel "$ACCEL_JSON" \
 +	--argjson wan "$WAN_JSON" \
++	--argjson nat "$NAT_JSON" \
++	--argjson nat_running "$NAT_RUNNING" \
 +	--arg mhz "$CPU_MHZ" '
 +	def bymac: reduce .[] as $x ({}; .[$x.mac] = $x);
 +	def ipmac: reduce .[] as $x ({}; .[$x.ip] = $x.mac);
@@ -1538,6 +1832,8 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +		v: 2,
 +		upstream: $upstream,
 +		wan: $wan,
++		nat: (if ($nat != null and (($nat.wan_ip // "") == ($wan.ipv4 // ""))) then ($nat | {type, code, time}) else null end),
++		nat_running: $nat_running,
 +		accel: $accel,
 +		cpu_mhz: (if $mhz == "" then null else ($mhz | tonumber) end),
 +		fttr: ($f | del(.onus)) + {
@@ -1586,20 +1882,22 @@ diff -ruN a/root/usr/libexec/rpcd/luci.vantage.pon b/root/usr/libexec/rpcd/luci.
 +	OUT=$(jq -n --argjson upstream "$UPSTREAM_JSON" \
 +		--argjson accel "$ACCEL_JSON" \
 +		--argjson wan "$WAN_JSON" \
++		--argjson nat "$NAT_JSON" \
++		--argjson nat_running "$NAT_RUNNING" \
 +		--arg mhz "$CPU_MHZ" \
-+		'{ v: 2, upstream: $upstream, wan: $wan, accel: $accel, cpu_mhz: (if $mhz == "" then null else ($mhz | tonumber) end), fttr: { supported: false, enabled: false, tx_dbm: null, temp_c: null, onus: [] } }' 2>/dev/null)
++		'{ v: 2, upstream: $upstream, wan: $wan, nat: (if ($nat != null and (($nat.wan_ip // "") == ($wan.ipv4 // ""))) then ($nat | {type, code, time}) else null end), nat_running: $nat_running, accel: $accel, cpu_mhz: (if $mhz == "" then null else ($mhz | tonumber) end), fttr: { supported: false, enabled: false, tx_dbm: null, temp_c: null, onus: [] } }' 2>/dev/null)
 +fi
-+[ -n "$OUT" ] || OUT='{"v":2,"upstream":{"present":false},"wan":{"up":false},"accel":{"offload":{"sw":false,"hw":false},"congestion":{"algo":null},"fullcone":{"enabled":false}},"cpu_mhz":null,"fttr":{"supported":false,"enabled":false,"tx_dbm":null,"temp_c":null,"onus":[]}}'
++[ -n "$OUT" ] || OUT='{"v":2,"upstream":{"present":false},"wan":{"up":false},"nat":null,"nat_running":false,"accel":{"offload":{"sw":false,"hw":false},"congestion":{"algo":null},"fullcone":{"enabled":false}},"cpu_mhz":null,"fttr":{"supported":false,"enabled":false,"tx_dbm":null,"temp_c":null,"onus":[]}}'
 +
 +printf '%s\n' "$OUT"
 diff -ruN a/root/usr/share/rpcd/acl.d/luci-app-vantage.json b/root/usr/share/rpcd/acl.d/luci-app-vantage.json
---- a/root/usr/share/rpcd/acl.d/luci-app-vantage.json	2026-12-30 15:18:17.539012500 +0800
-+++ b/root/usr/share/rpcd/acl.d/luci-app-vantage.json	2026-12-30 16:57:23.677811100 +0800
+--- a/root/usr/share/rpcd/acl.d/luci-app-vantage.json	2026-12-29 14:35:01.825952300 +0800
++++ b/root/usr/share/rpcd/acl.d/luci-app-vantage.json	2026-12-31 16:00:56.574194300 +0800
 @@ -1,6 +1,6 @@
  {
  	"luci-app-vantage": {
 -		"description": "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet (luci.vantage routes: family, device and metric, no gateways), the running state of allowlisted proxy suites (luci.vantage proxies: id and running boolean only, never command arguments, environment or other services), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch)",
-+		"description": "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet (luci.vantage routes: family, device and metric, no gateways), the running state of allowlisted proxy suites (luci.vantage proxies: id and running boolean only, never command arguments, environment or other services), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch), the optical PON/FTTR path and WAN connection state (luci.vantage.pon status: upstream receive power and module temperature, the FTTR master's DDM, each ONU's optical values and the clients learned behind it, with names and addresses from DHCP and ARP; WAN protocol, addresses, gateway, DNS and gateway RTT; never a serial number, LOID or password), and the router's public IPv4 address (luci.vantage.pon publicip: one bounded external query on request)",
++		"description": "Vantage dashboard: read-only status of the device, uplink, radios and stations (wireless configuration without keys, through luci.vantage wireless), its temperature sensors (luci.vantage thermal), the cause of the last kernel crashes kept in /sys/fs/pstore (luci.vantage crash: kind, panic reason, function and module, never the log), the wired hosts its bridges have learned and, on a network without a bridge, those in the kernel's neighbour table (luci.vantage wired: MAC, port or device and when last heard, and which switch ports a port's VLAN has), the link state of those switch ports (luci getSwconfigPortState), the default route the kernel takes to the internet (luci.vantage routes: family, device and metric, no gateways), the running state of allowlisted proxy suites and proxy core processes (luci.vantage proxies: id, running boolean and allowlisted core process names only, never command arguments, environment or other services), each radio's noise floor (luci.vantage survey: the channel survey read through nl80211), on Qualcomm qcawificfg80211 radios the stations' byte and packet counters (luci.vantage stations: one nl80211 station request a station), and the byte counters a switch chip keeps for its ports (luci.vantage.ports counters: starts ethtool -S for each of the device's own DSA ports, where ethtool is installed, or swconfig to read the WAN port's counters of an older switch), the optical PON/FTTR path and WAN connection state (luci.vantage.pon status: upstream receive power and module temperature, the FTTR master's DDM, each ONU's optical values and the clients learned behind it, with names and addresses from DHCP and ARP; WAN protocol, addresses, gateway, DNS and gateway RTT; the cached NAT type from the last STUN probe; never a serial number, LOID or password), and the router's public IPv4 address (luci.vantage.pon publicip: one bounded external query on request)",
  		"read": {
  			"file": {
  				"/proc/stat": [ "read" ]
@@ -1611,3 +1909,91 @@ diff -ruN a/root/usr/share/rpcd/acl.d/luci-app-vantage.json b/root/usr/share/rpc
  				"iwinfo": [ "assoclist", "info" ],
  				"hostapd.*": [ "get_clients", "get_status" ],
  				"umdns": [ "hosts" ],
+@@ -31,7 +32,7 @@
+ 		}
+ 	},
+ 	"luci-app-vantage-names": {
+-		"description": "Vantage dashboard: name stations and ports, and keep a station's weak signal out of the warnings (luci.vantage set_alias, set_port and set_quiet: validated names and quiet MACs in /etc/config/vantage only, at most 512 station names, 64 port names and 512 quiet MACs)",
++		"description": "Vantage dashboard: name stations and ports, keep a station's weak signal out of the warnings, and run a bounded STUN NAT probe on request (luci.vantage set_alias, set_port and set_quiet: validated names and quiet MACs in /etc/config/vantage only, at most 512 station names, 64 port names and 512 quiet MACs; luci.vantage.pon nat_start: runs the maofan-stun classifier in the background, writes its narrowed result to /tmp/vantage-nat.json and opens only the probe's temporary firewall pinhole)",
+ 		"read": {
+ 			"ubus": {
+ 				"uci": [ "get" ]
+@@ -40,7 +41,8 @@
+ 		},
+ 		"write": {
+ 			"ubus": {
+-				"luci.vantage": [ "set_alias", "set_port", "set_quiet" ]
++				"luci.vantage": [ "set_alias", "set_port", "set_quiet" ],
++				"luci.vantage.pon": [ "nat_start" ]
+ 			}
+ 		}
+ 	}
+diff -ruN a/root/usr/share/rpcd/ucode/luci.vantage b/root/usr/share/rpcd/ucode/luci.vantage
+--- a/root/usr/share/rpcd/ucode/luci.vantage	2026-12-29 14:35:01.826952200 +0800
++++ b/root/usr/share/rpcd/ucode/luci.vantage	2026-12-31 15:59:06.433248300 +0800
+@@ -72,7 +72,11 @@
+ //   proxies    the running state of known proxy suites in PROXY_SERVICES,
+ //              from procd's `service list`: only { id, running } for
+ //              allowlisted service names, never arguments, environment or
+-//              other services. Read group luci-app-vantage.
++//              other services; plus cores: the allowlisted proxy binaries
++//              actually running, from /proc/<pid>/comm alone (Passwall and
++//              HomeProxy start their own core, so a stopped standalone
++//              sing-box service says nothing about the proxy in use).
++//              Read group luci-app-vantage.
+ //   survey     { device }: the channel survey of one Wi-Fi interface, for
+ //              the noise floor: { mhz, noise } (dBm) for each channel the
+ //              driver gives a noise value, at most MAX_SURVEY: one
+@@ -186,6 +190,7 @@
+ const MAX_STATIONS = 128;        // stations asked for in one stations call
+ const MAX_COUNTER = 9007199254740991; // 2^53 - 1: the most a browser holds exactly
+ const PROXY_SERVICES = [ 'openclash', 'passwall', 'passwall2', 'mihomo', 'nikki', 'homeproxy', 'sing-box' ];
++const PROXY_CORE_NAMES = [ 'xray', 'sing-box', 'mihomo', 'clash', 'v2ray', 'hysteria', 'hysteria2' ];
+ 
+ // Patterns, compiled once: ucode compiles a regular expression literal each
+ // time the code reaches it, and a counted repeat ({1,64}) costs musl
+@@ -202,6 +207,7 @@
+ const RE_SPACES = /\s+/;
+ const RE_ENCRYPTION = /^[A-Za-z0-9+\/_-]{1,40}/;
+ const RE_NAME = /^[A-Za-z0-9_.-]{1,64}$/;          // radio sections, interfaces
++const RE_PID = /^[0-9]{1,7}$/;                    // /proc process directories
+ const RE_HT = /^HT(20|40|80|160)$/;                 // qcawificfg80211's htmode, whatever the standard
+ const RE_ZONE = /^thermal_zone[0-9]{1,3}$/;
+ const RE_MILLIDEG = /^-?[0-9]{1,7}$/;
+@@ -1532,6 +1538,27 @@
+ 	return out;
+ }
+ 
++// Proxy cores running right now: only the process name (comm, never its
++// command line or environment) of allowlisted binaries leaves this function.
++function running_cores() {
++	let seen = {}, out = [];
++
++	for (let pid in lsdir('/proc') ?? []) {
++		if (!match(pid, RE_PID))
++			continue;
++
++		let comm = lc(trim(readfile('/proc/' + pid + '/comm', 32) ?? ''));
++		if (index(PROXY_CORE_NAMES, comm) >= 0)
++			seen[comm] = true;
++	}
++
++	for (let name in PROXY_CORE_NAMES)
++		if (seen[name])
++			push(out, name);
++
++	return out;
++}
++
+ /* ------------------------------------------------------------ methods */
+ 
+ const methods = {
+@@ -1598,7 +1625,7 @@
+ 			let reply = conn?.call('service', 'list');
+ 			conn?.disconnect();
+ 
+-			return { suites: proxies(reply) };
++			return { suites: proxies(reply), cores: running_cores() };
+ 		}
+ 	},
+ 

@@ -24,31 +24,16 @@ THEME_UD="$ZTE_UD/99-zx279133-theme-ci"
 UDIR="./package/base-files/files/etc/uci-defaults"
 
 
-# ---- G100S/G100P: 文件级设备注入（DTS/base-files + 追加设备定义）----------
-if [ -d "$TPL/g7615v2/tree" ]; then
-	cp -a "$TPL/g7615v2/tree/." ./
-	echo "[0] G7615V2 驱动补丁已铺入"
-fi
-if [ -d "$TPL/g100s/tree" ]; then
-	cp -a "$TPL/g100s/tree/." ./
-	echo "[0] G100S/G100P 设备文件已铺入"
-fi
-if [ -f "$TPL/g100s/devices.mk" ] && ! grep -q 'Device/zte_g100s-17n3' target/linux/zte/image/pon-onus.mk; then
-	cat "$TPL/g100s/devices.mk" >> target/linux/zte/image/pon-onus.mk
-	rm -f tmp/.targetinfo tmp/.config-target.in
-	echo "[0] G100S/G100P 设备定义已追加到 pon-onus.mk"
-fi
-if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
-	# 上游 next 已自带另一份 G7716V6 DTS/mk；其 CPU OPP、PON I2C、GPIO6 和
-	# LED 定义与本机实测配置不同。先保留已上机验证的本地 DTS/mk，待硬件
-	# 差异逐项确认后再改用上游版本。
-	if [ -d "$TPL/g7716v6/tree" ]; then
-		cp -a "$TPL/g7716v6/tree/." ./
-		echo "[0] G7716V6 已验证的 DTS/mk 已铺入（覆盖上游同名文件）"
-	else
-		echo "::error::G7716V6 已验证的 DTS/mk 缺失，拒绝改用未经本机验证的上游硬件配置"
-		exit 1
-	fi
+# ---- 上游 master 自带的设备支持 -----------------------------------------
+# master 已包含 G7615V2/G100S/G100P/G7716V6 的 DTS、board.mk、设备包和
+# zte-core/npu-qos 等原生 NNP 栈，不再用本地旧树覆盖（覆盖会盖掉上游更新，
+# 旧包版本也与 nnp 冲突）。这里只保留上游没有的增量内核补丁：
+# G100P 的 HYF2GQ4UTACAE 只读补丁在这里铺入；G7716V6 的 2.5G PHY 早期
+# 探测补丁按设备目录在下面 git apply。
+G100P_HYF_PATCH="$TPL/g100s/tree/target/linux/zte/patches-7.3/191-mtd-g100p-hyf2gq4utacae-readonly.patch"
+if [ -f "$G100P_HYF_PATCH" ]; then
+	install -D -m 644 "$G100P_HYF_PATCH" ./target/linux/zte/patches-7.3/191-mtd-g100p-hyf2gq4utacae-readonly.patch
+	echo "[0] G100P HYF2GQ4UTACAE 只读补丁已铺入"
 fi
 
 echo "===== Inject ZWRT (ZTE ZX279133) ====="
