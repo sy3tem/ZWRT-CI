@@ -4771,8 +4771,8 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/appdb.js
 +return baseclass.extend({ APP_ICONS: APP_ICONS, CATEGORY_ICONS: CATEGORY_ICONS, DNS_APP_RULES: DNS_APP_RULES });
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/apps.js b/htdocs/luci-static/resources/vantage/apps.js
 --- a/htdocs/luci-static/resources/vantage/apps.js	1970-01-01 08:00:00.000000000 +0800
-+++ b/htdocs/luci-static/resources/vantage/apps.js	2027-01-01 18:26:11.609646900 +0800
-@@ -0,0 +1,259 @@
++++ b/htdocs/luci-static/resources/vantage/apps.js	2027-01-01 21:49:51.082912800 +0800
+@@ -0,0 +1,293 @@
 +'use strict';
 +'require baseclass';
 +'require dom';
@@ -4780,14 +4780,13 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/apps.js 
 +'require vantage.fmt as fmt';
 +'require vantage.appdb as appdb';
 +
-+/* Active Apps tile. The gwrt-theme sources are tried in the order its
-+   effective code uses:
++/* Active Apps tile. Sources are tried in this order:
 +     fwx get_active_users (domains, queries) -> fwx/appfilter device
-+     app lists + dev_list (devices) -> luci.bandix getDnsStats (domains).
-+   The plugin (luci.vantage apps) only relays bounded records of those
-+   optional services; all matching and counting happens here. The order
-+   the reference theme really shows is the one its later definitions
-+   give, not its README. */
++     app lists + dev_list (devices) -> zte-sqm NPU app hits -> luci.bandix
++     getDnsStats (domains). The plugin (luci.vantage apps) only relays
++     bounded records of those optional services; all matching and counting
++     happens here. The order the reference theme really shows is the one
++     its later definitions give, not its README. */
 +
 +var APP_ICONS = appdb.APP_ICONS;
 +var CATEGORY_ICONS = appdb.CATEGORY_ICONS;
@@ -4795,6 +4794,14 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/apps.js 
 +var ICON_BASE = 'vantage/app_icons/';
 +var MAX_SLOTS = 12;
 +var OAF_MAP = null, MAP_LOADING = null;
++
++/* zte-sqm NPU categories -> the dashboard's own category icon set */
++var SQM_CAT_ICONS = {
++	'游戏对战': '游戏', '实时通话': '聊天', '直播互动': '视频', '影音流媒': '视频',
++	'社交通讯': '聊天', '网页资讯': '常用网站', '办公协作': '工具', '云盘同步': '下载',
++	'高速下载': '下载', '代理隧道': '工具', 'P2P雷区': '下载', '系统控制': '工具',
++	'其他流量': '工具'
++};
 +
 +function ensure() {
 +	if (OAF_MAP) return Promise.resolve(OAF_MAP);
@@ -4946,6 +4953,31 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/apps.js 
 +	return sortApps(Object.keys(appMap).map(function(k) { return appMap[k]; }));
 +}
 +
++/* zte-sqm NPU app hits (app_id + name + hits). The static app icons use the
++   same OAF ids; the zte-sqm category icon is the fallback. */
++function appsFromSqm(rows, maps) {
++	var agg = {};
++	(Array.isArray(rows) ? rows : []).forEach(function(item) {
++		if (!item || typeof item !== 'object') return;
++		var hits = Number(item.hits || 0);
++		if (!isFinite(hits) || hits <= 0) return;
++		var id = parseInt(item.app_id, 10) || 0;
++		var cat = String(item.cat_name || (maps && maps.cats && maps.cats[id]) || '').trim();
++		var sent = String(item.name || '').trim();
++		var info = APP_ICONS[id] || {};
++		var name = info.name || sent || cat || (id ? 'App#' + id : '其他流量');
++		var ci = CATEGORY_ICONS[SQM_CAT_ICONS[cat] || cat] || {};
++		var key = id ? ('sqm:' + id) : ('sqm:' + cat + ':' + name);
++		if (!agg[key]) {
++			agg[key] = { id: id, name: name, icon: info.icon || ci.icon || '📦',
++				color: info.color || ci.color || null, iconUrl: id ? String(id) : null,
++				category: cat, count: 0, devices: [] };
++		}
++		agg[key].count += hits;
++	});
++	return sortApps(Object.keys(agg).map(function(k) { return agg[k]; }));
++}
++
 +/* the reference theme's effective order, on one relayed answer */
 +function aggregate(reply) {
 +	if (!reply || typeof reply !== 'object') return null;
@@ -4954,6 +4986,8 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/apps.js 
 +	if (active.length) return { unit: 'queries', source: 'fwx', apps: active.slice(0, 64) };
 +	var byUsers = appsFromUsers(reply.users || [], maps);
 +	if (byUsers.length) return { unit: 'devices', source: 'appfilter', apps: byUsers.slice(0, 64) };
++	var sqm = appsFromSqm(reply.sqm || [], maps);
++	if (sqm.length) return { unit: 'hits', source: 'sqm', apps: sqm.slice(0, 64) };
 +	var dns = appsFromDomains(reply.domains || [], maps);
 +	return { unit: 'queries', source: 'bandix', apps: dns.slice(0, 64) };
 +}
@@ -4981,7 +5015,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/apps.js 
 +		var el = this.el;
 +		if (!el || !el.appsTile) return;
 +		var v = this.appsView, apps = v ? v.apps : [];
-+		var unit = v && v.unit === 'devices' ? _('台设备') : _('次查询');
++		var unit = v && v.unit === 'devices' ? _('台设备') : (v && v.unit === 'hits' ? _('次命中') : _('次查询'));
 +		var sig = apps.map(function(a) { return a.name + '\u0000' + a.count + '\u0000' + (a.iconUrl || '') + '\u0000' + a.color + '\u0000' + (a.devices || []).map(function(d) { return d.mac + ':' + d.host; }).join(','); }).join('\u0001') + '\u0002' + unit;
 +		if (el.appsSig === sig) return;
 +		el.appsSig = sig;
@@ -4994,7 +5028,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/apps.js 
 +			dom.content(el.appsBody, [ E('div', { 'class': 'vt-empty' }, [
 +				kit.icon('pulse'),
 +				E('p', { 'class': 'vt-empty-title' }, [ _('暂无活跃应用数据') ]),
-+				E('p', {}, [ _('安装 appfilter（OpenAppFilter）或 bandix-plus 后，这里按在线设备的应用或 DNS 查询统计') ])
++				E('p', {}, [ _('NPU 智能流控（zte-sqm）识别到应用流量后，这里会显示活跃应用统计') ])
 +			]) ]);
 +			return;
 +		}
@@ -7412,7 +7446,7 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/acl.d/luci-app-vantage.js
  	}
 diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root/usr/share/rpcd/ucode/luci.vantage
 --- a/root/usr/share/rpcd/ucode/luci.vantage	2026-12-30 15:18:17.541290800 +0800
-+++ b/root/usr/share/rpcd/ucode/luci.vantage	2027-01-01 18:28:09.418510100 +0800
++++ b/root/usr/share/rpcd/ucode/luci.vantage	2027-01-01 21:49:36.963670800 +0800
 @@ -72,7 +72,11 @@
  //   proxies    the running state of known proxy suites in PROXY_SERVICES,
  //              from procd's `service list`: only { id, running } for
@@ -7426,16 +7460,25 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
  //   survey     { device }: the channel survey of one Wi-Fi interface, for
  //              the noise floor: { mhz, noise } (dBm) for each channel the
  //              driver gives a noise value, at most MAX_SURVEY: one
-@@ -186,6 +190,23 @@
+@@ -124,7 +128,7 @@
+ import * as nl80211 from 'nl80211';
+ import { cursor } from 'uci';
+ import { connect } from 'ubus';
+-import { access, lsdir, readfile, stat } from 'fs';
++import { access, lsdir, popen, readfile, stat } from 'fs';
+ 
+ const CONFIG = 'vantage';
+ // The same config by its path, as the names load it: libuci keeps no
+@@ -186,6 +190,28 @@
  const MAX_STATIONS = 128;        // stations asked for in one stations call
  const MAX_COUNTER = 9007199254740991; // 2^53 - 1: the most a browser holds exactly
  const PROXY_SERVICES = [ 'openclash', 'passwall', 'passwall2', 'mihomo', 'nikki', 'homeproxy', 'sing-box' ];
 +const PROXY_CORE_NAMES = [ 'xray', 'sing-box', 'mihomo', 'clash', 'v2ray', 'hysteria', 'hysteria2' ];
 +
-+// Optional active-app sources (fwx / appfilter / bandix-plus) and the DHCP
-+// fingerprint list the hotplug hook writes. The relayed replies are bounded:
-+// a dashboard tile never needs more, and an optional plugin must not be able
-+// to grow a reply without limit.
++// Optional active-app sources (fwx / appfilter / bandix-plus / zte-sqm NPU
++// SQM) and the DHCP fingerprint list the hotplug hook writes. The relayed
++// replies are bounded: a dashboard tile never needs more, and an optional
++// plugin must not be able to grow a reply without limit.
 +const APP_MAX_USERS = 256;
 +const APP_MAX_APPS = 64;
 +const APP_MAX_VISITS = 32;
@@ -7443,6 +7486,11 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
 +const APP_MAX_CLASS_APPS = 256;
 +const APP_MAX_DOMAINS = 256;
 +const APP_MAX_ACTIVE = 128;
++// zte-sqm NPU SQM app hits (sqm-npu-ctl status) and the catalog it writes
++// from /etc/sqm-npu/oaf.db: fixed command line, bounded read, no user input.
++const SQM_CTL = '/usr/sbin/sqm-npu-ctl';
++const SQM_CATALOG = '/tmp/run/sqm-npu-apps.json';
++const SQM_MAX_OUT = 262144;
 +const FP_FILE = '/tmp/vantage-dhcp-fp.list';
 +const FP_MAX = 16384;
 +const FP_MAX_MACS = 512;
@@ -7450,7 +7498,7 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
  
  // Patterns, compiled once: ucode compiles a regular expression literal each
  // time the code reaches it, and a counted repeat ({1,64}) costs musl
-@@ -202,6 +223,7 @@
+@@ -202,6 +228,7 @@
  const RE_SPACES = /\s+/;
  const RE_ENCRYPTION = /^[A-Za-z0-9+\/_-]{1,40}/;
  const RE_NAME = /^[A-Za-z0-9_.-]{1,64}$/;          // radio sections, interfaces
@@ -7458,7 +7506,7 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
  const RE_HT = /^HT(20|40|80|160)$/;                 // qcawificfg80211's htmode, whatever the standard
  const RE_ZONE = /^thermal_zone[0-9]{1,3}$/;
  const RE_MILLIDEG = /^-?[0-9]{1,7}$/;
-@@ -1532,7 +1554,323 @@
+@@ -1532,7 +1559,420 @@
  	return out;
  }
  
@@ -7486,11 +7534,11 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
  /* ------------------------------------------------------------ methods */
 +/* ------------------------------------------------------------ apps */
 +
-+// Active apps are optional: only fwx, appfilter or bandix-plus (each its own
-+// package) answer. This plugin calls those objects read-only through ubus
-+// when they exist and relays bounded records; the view matches them to app
-+// names, icons and domains (vantage/apps.js, the same order as gwrt-theme's
-+// effective code: fwx active users -> device app lists -> bandix DNS).
++// Active apps are optional: fwx, appfilter, bandix-plus or zte-sqm's NPU SQM
++// answer. This plugin reads those sources read-only when they exist and
++// relays bounded records; the view matches them to app names, icons and
++// domains (vantage/apps.js: fwx active users -> device app lists ->
++// zte-sqm NPU app hits -> bandix DNS).
 +function app_obj(v) {
 +	return (type(v) == 'object') ? v : null;
 +}
@@ -7544,6 +7592,102 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
 +function appfilter_api(conn, method, data) {
 +	let r = app_call(conn, 'appfilter', method, data);
 +	return r ? app_payload(r) : null;
++}
++
++// zte-sqm NPU SQM: sqm-npu-ctl status reports the recent app hits; the
++// tmpfs catalog (made from the installed oaf.db) has the short app names
++// and category names. No caller input reaches the command, and both reads
++// are capped.
++function sqm_status() {
++	if (!access(SQM_CTL, 'x'))
++		return null;
++
++	let p = popen(SQM_CTL + ' status', 'r');
++
++	if (!p)
++		return null;
++
++	let text = p.read(SQM_MAX_OUT + 1);
++
++	if (p.close() !== 0 || type(text) != 'string' || length(text) > SQM_MAX_OUT)
++		return null;
++
++	let o = null;
++	try {
++		o = json(text);
++	} catch (e) {
++		return null;
++	}
++
++	return app_obj(o);
++}
++
++function sqm_catalog() {
++	let text = readfile(SQM_CATALOG, SQM_MAX_OUT);
++
++	if (type(text) != 'string' || length(text) >= SQM_MAX_OUT)
++		return { categories: {}, apps: {} };
++
++	let o = null;
++	try {
++		o = json(text);
++	} catch (e) {
++		return { categories: {}, apps: {} };
++	}
++
++	return {
++		categories: app_obj(o?.categories) ?? {},
++		apps: app_obj(o?.apps) ?? {}
++	};
++}
++
++function sqm_apps() {
++	let status = sqm_status();
++
++	if (!status)
++		return [];
++
++	let cat = sqm_catalog();
++	let rows = (type(status.app_hits) == 'array') ? status.app_hits : [];
++	let out = [];
++
++	for (let h in slice(rows, 0, APP_MAX_ACTIVE)) {
++		let ho = app_obj(h);
++
++		if (!ho)
++			continue;
++
++		let hits = app_uint(ho.hits);
++
++		if (!hits)
++			continue;
++
++		let id = app_uint(ho.app_id);
++		let cid = app_uint(ho.cat_id);
++		let meta = app_obj(cat.apps[sprintf('%d', id)]);
++		let name = meta ? app_str(meta.name, 96) : '';
++
++		if (!name) {
++			let full = app_str(ho.name ?? '', 96);
++			let parts = split(full, '·');
++			name = trim(parts[length(parts) - 1] ?? full);
++		}
++
++		let cat_name = app_str(cat.categories[sprintf('%d', cid)] ?? '', 32);
++
++		if (!name)
++			name = cat_name || ('App#' + id);
++
++		push(out, {
++			app_id: id,
++			cat_id: cid,
++			cat_name: cat_name,
++			name: name,
++			hits: hits
++		});
++	}
++
++	return out;
 +}
 +
 +// one app list entry: 'id,name' strings (OAF) or objects with an id
@@ -7750,7 +7894,8 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
 +	let users = app_users(conn);
 +	let active = app_active(conn);
 +	let domains = app_domains(conn);
-+	return { classes: classes, users: users, active: active, domains: domains };
++	let sqm = sqm_apps();
++	return { classes: classes, users: users, active: active, domains: domains, sqm: sqm };
 +}
 +
 +/* ------------------------------------------------------ fingerprints */
@@ -7782,7 +7927,7 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
  
  const methods = {
  	wireless: {
-@@ -1598,7 +1936,7 @@
+@@ -1598,7 +2038,7 @@
  			let reply = conn?.call('service', 'list');
  			conn?.disconnect();
  
@@ -7791,14 +7936,14 @@ diff -ruN -x app_icons -x brands a/root/usr/share/rpcd/ucode/luci.vantage b/root
  		}
  	},
  
-@@ -1616,6 +1954,21 @@
+@@ -1616,6 +2056,21 @@
  		}
  	},
  
 +	apps: {
 +		call: function() {
 +			const conn = connect();
-+			let reply = conn ? apps(conn) : { classes: [], users: [], active: [], domains: [] };
++			let reply = apps(conn);
 +			conn?.disconnect();
 +			return reply;
 +		}
