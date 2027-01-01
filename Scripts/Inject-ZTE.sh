@@ -332,14 +332,28 @@ else
 	exit 1
 fi
 
-# ---- 5) G7716V6: Docker 清理 + OAF 服务启用 ----
+# ---- 5) G7716V6: Docker 清理 + OAF/MosDNS 服务启用 ----
 if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
 	rm -f "$UDIR/98-g7716v6-drop-docker"
 	cat > "$UDIR/98-g7716v6-drop-docker" <<'EOF'
 #!/bin/sh
-# Docker 已从 G7716V6 固件移除：清掉保留配置升级带来的配置与数据目录
+# Docker 已从 G7716V6 固件移除：清掉保留配置升级带来的配置与数据目录，
+# 以及旧配置里遗留的 Docker 网络/防火墙段。
 rm -f /etc/config/dockerd /etc/config/docker /etc/config/dockerman
 rm -rf /opt/docker /opt/containerd /var/lib/docker /etc/docker
+CHANGED=0
+if uci -q get network.docker >/dev/null 2>&1; then
+	uci -q delete network.docker
+	CHANGED=1
+fi
+for I in $(uci -q show network 2>/dev/null | sed -n "s/^network\.@device\[\([0-9]*\)\]\.name='docker0'$/\1/p" | sort -rn); do
+	uci -q delete "network.@device[$I]" 2>/dev/null && CHANGED=1
+done
+[ "$CHANGED" = "1" ] && uci -q commit network
+if uci -q get firewall.docker >/dev/null 2>&1; then
+	uci -q delete firewall.docker
+	uci -q commit firewall
+fi
 exit 0
 EOF
 	chmod +x "$UDIR/98-g7716v6-drop-docker"
@@ -354,7 +368,18 @@ fi
 exit 0
 EOF
 	chmod +x "$UDIR/99-zz-oaf-enable"
-	echo "[5] G7716V6: Docker removed (config/data cleanup) + OAF service enabled"
+	rm -f "$UDIR/99-zz-mosdns-enable"
+	cat > "$UDIR/99-zz-mosdns-enable" <<'EOF'
+#!/bin/sh
+# MosDNS: 使用包内默认配置，首次启动启用并拉起服务
+if [ -x /etc/init.d/mosdns ]; then
+	/etc/init.d/mosdns enable 2>/dev/null
+	/etc/init.d/mosdns running 2>/dev/null || /etc/init.d/mosdns start 2>/dev/null
+fi
+exit 0
+EOF
+	chmod +x "$UDIR/99-zz-mosdns-enable"
+	echo "[5] G7716V6: Docker config/data/network cleanup + OAF service enabled + MosDNS default config enabled"
 fi
 
 echo "===== Inject ZWRT done ====="

@@ -563,7 +563,7 @@ jobs:
               done
             fi
 
-            # G7716V6 移除 Docker 与 Nikki/Mihomo、加入 OAF：按机型验收，不影响其他机型
+            # G7716V6 移除 Docker 与 Nikki/Mihomo、加入 OAF/MosDNS：按机型验收，不影响其他机型
             if [ "$WRT_CONFIG" = "ZWRT-G7716V6-ATH12K" ]; then
               for PKG in docker dockerd containerd runc tini docker-compose \
                          luci-app-dockerman luci-i18n-dockerman-zh-cn; do
@@ -577,6 +577,15 @@ jobs:
                   echo "  ok    $PKG"
                 else
                   echo "::error file=$MAN::G7716V6 expected OAF package missing: $PKG"
+                  rc=1
+                fi
+              done
+              # MosDNS 默认配置用 geosite/geoip 分流，数据包必须随镜像。
+              for PKG in mosdns v2ray-geoip v2ray-geosite; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::error file=$MAN::G7716V6 expected MosDNS package missing: $PKG"
                   rc=1
                 fi
               done

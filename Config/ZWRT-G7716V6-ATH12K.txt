@@ -3,7 +3,7 @@
 # 实验性新机型：G7716V6 为 1 GiB DDR 的 G7715V5 同族 FTTR 主网关，
 # 外置 2.5G RTL8221B 在 MDIO1；保留 3 MiB boot 内原厂镜像（3m-mirror）。
 # 初版先验证 RAM 启动/有线，再跑 Wi-Fi 7 与 2.5G 持久化。
-# 主题：luci-theme-vantage v1.5.1（G7716V6 / G100P，默认浅色、OLED 蓝、125% 字号、展开侧栏）；不带 Docker；移除 Nikki/Mihomo/Tailscale；集成 OAF（OpenAppFilter）供活跃 App 使用。
+# 主题：luci-theme-vantage v1.5.1（G7716V6 / G100P，默认浅色、OLED 蓝、125% 字号、展开侧栏）；不带 Docker；移除 Nikki/Mihomo/Tailscale；集成 OAF（OpenAppFilter）供活跃 App 使用；集成 MosDNS（默认配置自启）。
 # 首页：Vantage 自带仪表盘（luci-app-vantage）整合 PON 上联、WAN 连接与 FTTR 光路；默认布局去重（上网信息/网关状态/吞吐量/无线网络）。
 
 #--- target ---
@@ -57,6 +57,11 @@ CONFIG_PACKAGE_open-box=n
 #--- OAF（OpenAppFilter）：活跃 App 卡片的数据源（fwx/appfilter ubus）---------
 CONFIG_PACKAGE_luci-app-oaf=y
 CONFIG_PACKAGE_luci-i18n-oaf-zh-cn=y
+
+#--- MosDNS：包内默认配置自启，监听 127.0.0.1:6052；geosite/geoip 数据随装 -----
+CONFIG_PACKAGE_mosdns=y
+CONFIG_PACKAGE_v2ray-geoip=y
+CONFIG_PACKAGE_v2ray-geosite=y
 
 #--- ZX279201 / FTTR 下游 mini-OLT 与诊断 ------------------------------------
 CONFIG_PACKAGE_kmod-zte-zx279201=y
