@@ -635,7 +635,7 @@ jobs:
             fi
 
             # F7015TV3：无 Wi-Fi 机型同时移除 Nikki/Mihomo 与 Tailscale（按机型验收）
-            if [ "$WRT_CONFIG" = "ZWRT-F7015TV3-NOWIFI" ]; then
+            if [ "$WRT_CONFIG" = "ZWRT-F7015TV3" ]; then
               for PKG in nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo yq \
                          tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
