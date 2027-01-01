@@ -619,6 +619,17 @@ jobs:
               done
             fi
 
+            # F7015TV3：无 Wi-Fi 机型同时移除 Nikki/Mihomo 与 Tailscale（按机型验收）
+            if [ "$WRT_CONFIG" = "ZWRT-F7015TV3-NOWIFI" ]; then
+              for PKG in nikki luci-app-nikki luci-i18n-nikki-zh-cn mihomo yq \
+                         tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::F7015TV3 should not ship Nikki/Mihomo/Tailscale: $PKG"
+                  rc=1
+                fi
+              done
+            fi
+
             # Wi-Fi 隔离（2026-12-03 反馈）：不带 Wi-Fi 的 ZTE 机型（HX5、F7015TV3
             # 这类光猫没有无线）镜像里绝不能出现无线驱动/服务 —— 无线栈会去碰
             # PCIe 根复合体，在没有 Wi-Fi 的板子上探测就是挂死。有 Wi-Fi 的机型

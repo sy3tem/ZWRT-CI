@@ -4,7 +4,9 @@
 # 上游设备 profile 为 zte_f7015tv3（fxfall/ZWRT master 自带 DTS + board.mk）。
 # 本配置在 CI 基线（GENERAL.txt）之上显式移除所有无线驱动/固件/服务/无线管理
 # 插件与 WiFi Mesh（zmesh）组件；无线隔离在 Post-Defconfig 与最终镜像清单双重校验。
-# 保留：Nikki（内置 mihomo）、Tailscale、PON/NPU/SQM 栈、MaoFan 主题。
+# 代理/VPN：本机型不打包 Nikki（含内置 mihomo/yq）与 Tailscale；Post-Defconfig
+# 会按这里的 =n 校验 .config，Packages.sh 跳过 Nikki 克隆与 mihomo 内核下载。
+# 保留：PON/NPU/SQM 栈、MaoFan 主题、TUN 内核模块。
 
 #--- target ---
 CONFIG_TARGET_zte=y
@@ -72,10 +74,15 @@ CONFIG_PACKAGE_open-box=n
 #--- 诊断用：MDIO 读写（2.5G PHY 扫描）---------------------------------------
 CONFIG_PACKAGE_mdio-tools=y
 
-#--- 代理：Nikki（内核内置，见 GENERAL.txt）+ TUN（Nikki / Tailscale 需要）---------
-CONFIG_PACKAGE_kmod-tun=y
+#--- 代理/VPN：移除 Nikki/Mihomo 与 Tailscale（GENERAL.txt 默认带 Nikki）-------
+CONFIG_PACKAGE_luci-app-nikki=n
+CONFIG_PACKAGE_luci-i18n-nikki-zh-cn=n
+CONFIG_PACKAGE_nikki=n
+CONFIG_PACKAGE_mihomo=n
+CONFIG_PACKAGE_yq=n
+CONFIG_PACKAGE_tailscale=n
+CONFIG_PACKAGE_luci-app-tailscale-community=n
+CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=n
 
-#--- Tailscale（组网 VPN：tailscaled + CLI + LuCI 管理界面）--------------------
-CONFIG_PACKAGE_tailscale=y
-CONFIG_PACKAGE_luci-app-tailscale-community=y
-CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y
+#--- TUN 内核模块保留（与代理/VPN 包解耦，后续自装插件可用）--------------------
+CONFIG_PACKAGE_kmod-tun=y
