@@ -9,6 +9,12 @@ TREE_ROOT="$GITHUB_WORKSPACE/wrt"
 
 echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 
+# MaoFan 主题固定到 v1.3.6（与 target-patch/zwrt/maofan/zte-telemetry.patch 对齐）。
+# 之前不固定 ref 直接 clone main，上游改 dashboard.js 后补丁 hunk 失配导致
+# Custom Packages 整步失败（2027-01-01）；固定 tag 并校验 commit 保证可复现。
+MAOFAN_REF="v1.3.6"
+MAOFAN_COMMIT="a919f4376efcd5f7974105e0faa5c99c0899cd62"
+
 # ---- 给 CSS/JS 的 URL 带上固件版本号，升级后浏览器不会继续吃旧缓存 --------
 # LuCI 把 luci.js?v=<resource_version> 作为所有 L.require 模块的版本参数；
 # Vantage 主题模板里的静态 CSS/JS 链接由下面注入的 __ZWRT_VER__ 替换。
@@ -102,12 +108,15 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 	# Vantage 只用这一个包，不把 maofan 的仪表盘/采集器带进镜像。
 	MAOFAN_STUN_SRC="$TREE_ROOT/.maofan-stun-src"
 	rm -rf "$MAOFAN_STUN_SRC" "$PKG_PATH/maofan-stun"
-	if git clone -q --depth=1 https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_STUN_SRC"; then
+	if git clone -q --depth=1 --branch "$MAOFAN_REF" https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_STUN_SRC" \
+		&& [ "$(git -C "$MAOFAN_STUN_SRC" rev-parse HEAD 2>/dev/null)" = "$MAOFAN_COMMIT" ] \
+		&& [ -d "$MAOFAN_STUN_SRC/packages/maofan-stun" ]; then
 		cp -a "$MAOFAN_STUN_SRC/packages/maofan-stun" "$PKG_PATH/"
 		rm -rf "$MAOFAN_STUN_SRC"
-		echo "maofan-stun injected for Vantage NAT detection"
+		echo "maofan-stun injected for Vantage NAT detection (${MAOFAN_REF} pinned)"
 	else
-		echo "::error::maofan-stun clone failed"
+		echo "::error::maofan-stun clone failed or commit mismatch ($MAOFAN_REF)"
+		rm -rf "$MAOFAN_STUN_SRC"
 		exit 1
 	fi
 	echo "vantage packages injected: luci-theme-vantage + luci-app-vantage ($VANTAGE_REF)"
@@ -117,24 +126,40 @@ fi
 # huladabang/luci-theme-maofan 的四个包：theme + dashboard + data + static stun.
 if [ "${WRT_THEME:-}" = "maofan" ]; then
 	MAOFAN_SRC="$TREE_ROOT/.maofan-theme-src"
-	rm -rf "$MAOFAN_SRC"
-	if git clone -q --depth=1 https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_SRC"; then
-		cp -r "$MAOFAN_SRC/packages/." "$PKG_PATH/"
-		# ZWRT-CI: ZTE PON optical/npu telemetry adapter for MaoFan
-		MAOFAN_PATCH="$GITHUB_WORKSPACE/target-patch/zwrt/maofan/zte-telemetry.patch"
-		if [ -f "$MAOFAN_PATCH" ]; then
-			if ( cd "$PKG_PATH" && patch -p1 --forward < "$MAOFAN_PATCH" ); then
-				echo "maofan ZTE PON/NPU telemetry patch applied"
-			else
-				echo "::error::maofan ZTE telemetry patch failed"
-				exit 1
-			fi
+	maofan_ok=0
+	for attempt in 1 2 3; do
+		echo "maofan: cloning $MAOFAN_REF (attempt $attempt/3)"
+		rm -rf "$MAOFAN_SRC"
+		if git clone -q --depth=1 --branch "$MAOFAN_REF" \
+			https://github.com/huladabang/luci-theme-maofan.git "$MAOFAN_SRC"; then
+			maofan_ok=1
+			break
 		fi
-		echo "maofan packages injected: luci-theme-maofan luci-app-maofan maofan-data maofan-stun"
-	else
-		echo "::error::luci-theme-maofan clone failed"
+		sleep 10
+	done
+	if [ "$maofan_ok" != 1 ] || [ ! -d "$MAOFAN_SRC/packages" ]; then
+		echo "::error::luci-theme-maofan clone failed ($MAOFAN_REF)"
+		rm -rf "$MAOFAN_SRC"
 		exit 1
 	fi
+	maofan_got="$(git -C "$MAOFAN_SRC" rev-parse HEAD 2>/dev/null)"
+	if [ "$maofan_got" != "$MAOFAN_COMMIT" ]; then
+		echo "::error::maofan commit mismatch: got $maofan_got expected $MAOFAN_COMMIT"
+		rm -rf "$MAOFAN_SRC"
+		exit 1
+	fi
+	cp -r "$MAOFAN_SRC/packages/." "$PKG_PATH/"
+	# ZWRT-CI: ZTE PON optical/npu telemetry adapter for MaoFan
+	MAOFAN_PATCH="$GITHUB_WORKSPACE/target-patch/zwrt/maofan/zte-telemetry.patch"
+	if [ -f "$MAOFAN_PATCH" ]; then
+		if ( cd "$PKG_PATH" && patch -p1 --forward < "$MAOFAN_PATCH" ); then
+			echo "maofan ZTE PON/NPU telemetry patch applied"
+		else
+			echo "::error::maofan ZTE telemetry patch failed"
+			exit 1
+		fi
+	fi
+	echo "maofan packages injected: luci-theme-maofan luci-app-maofan maofan-data maofan-stun ($MAOFAN_REF pinned)"
 	rm -rf "$MAOFAN_SRC"
 
 	# luci-app-zte-pon sets every checkbox to 15px !important; maofan's own

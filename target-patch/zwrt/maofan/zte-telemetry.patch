@@ -253,7 +253,7 @@
  			var head = add(el('div', 'mf-kpi-head'), [
  				icon(iconName, 'mf-kpi-ico ' + colorCls),
  				el('span', 'mf-kpi-title', title)
-@@ -1963,13 +1964,22 @@ function mount(root, api) {
+@@ -2172,15 +2173,24 @@ function mount(root, api) {
  			var numEl = el('span', 'mf-kpi-num ' + colorCls, '—');
  			var unitEl = el('span', 'mf-kpi-unit', '');
  			var valWrap = add(el('div', 'mf-kpi-val'), [numEl, unitEl]);
@@ -264,8 +264,10 @@
  			return { card: c, numEl: numEl, unitEl: unitEl, noteEl: noteEl };
  		}
  
- 		var downCard = makeRateCard('下载速率', 'down', 'mf-down', 'WAN 实际接收速率');
- 		var upCard = makeRateCard('上传速率', 'up', 'mf-up', 'WAN 实际发送速率');
+ 		// First-paint placeholders only; every render overwrites the notes with
+ 		// uplink.rxNote/txNote ("CPE/WAN 实际接收速率") following the active uplink role.
+ 		var downCard = makeRateCard('下载速率', 'down', 'mf-down', '实际接收速率');
+ 		var upCard = makeRateCard('上传速率', 'up', 'mf-up', '实际发送速率');
 +		var ratesCard = el('section', 'mf-card mf-kpi mf-kpi-rates');
 +		add(ratesCard, [
 +			add(el('div', 'mf-kpi-head'), [
