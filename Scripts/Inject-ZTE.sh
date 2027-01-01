@@ -332,4 +332,29 @@ else
 	exit 1
 fi
 
+# ---- 5) G7716V6: Docker 清理 + OAF 服务启用 ----
+if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
+	rm -f "$UDIR/98-g7716v6-drop-docker"
+	cat > "$UDIR/98-g7716v6-drop-docker" <<'EOF'
+#!/bin/sh
+# Docker 已从 G7716V6 固件移除：清掉保留配置升级带来的配置与数据目录
+rm -f /etc/config/dockerd /etc/config/docker /etc/config/dockerman
+rm -rf /opt/docker /opt/containerd /var/lib/docker /etc/docker
+exit 0
+EOF
+	chmod +x "$UDIR/98-g7716v6-drop-docker"
+	rm -f "$UDIR/99-zz-oaf-enable"
+	cat > "$UDIR/99-zz-oaf-enable" <<'EOF'
+#!/bin/sh
+# OAF (OpenAppFilter): 确保首次启动启用并拉起 appfilter/oafd
+if [ -x /etc/init.d/appfilter ]; then
+	/etc/init.d/appfilter enable 2>/dev/null
+	/etc/init.d/appfilter running 2>/dev/null || /etc/init.d/appfilter start 2>/dev/null
+fi
+exit 0
+EOF
+	chmod +x "$UDIR/99-zz-oaf-enable"
+	echo "[5] G7716V6: Docker removed (config/data cleanup) + OAF service enabled"
+fi
+
 echo "===== Inject ZWRT done ====="

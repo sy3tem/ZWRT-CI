@@ -18,8 +18,8 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/app-doma
 \ No newline at end of file
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/app.css b/htdocs/luci-static/resources/vantage/app.css
 --- a/htdocs/luci-static/resources/vantage/app.css	2026-12-30 15:18:17.489024300 +0800
-+++ b/htdocs/luci-static/resources/vantage/app.css	2027-01-01 18:24:14.417355300 +0800
-@@ -1,2273 +1,2448 @@
++++ b/htdocs/luci-static/resources/vantage/app.css	2027-01-01 19:54:45.121400600 +0800
+@@ -1,2273 +1,2460 @@
 -/*
 - * Vantage dashboard (luci-app-vantage)
 - *
@@ -4741,6 +4741,18 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/app.css 
 +.vt-app .vt-brand-vmware { --vt-brand-color: #6b7280; --vt-brand-url: url('/luci-static/resources/vantage/brands/vmware.svg'); }
 +.vt-app .vt-brand-xiaomi { --vt-brand-color: #ff6900; --vt-brand-url: url('/luci-static/resources/vantage/brands/xiaomi.svg'); }
 +.vt-app .vt-brand-fnos { --vt-brand-color: #2568ed; --vt-brand-url: url('/luci-static/resources/vantage/brands/fnos.svg'); }
++
++/* connected-device icons on the network path: a brand mark (or the device
++   type icon when no brand is known) on port nodes, SSID client strips,
++   paired-AP leaf rows and FTTR client nodes */
++.vt-app .vt-node-devico { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1rem; height: 1rem; margin-right: .3rem; vertical-align: -.125rem; color: var(--vt-text-2); }
++.vt-app .vt-node-ssid .vt-node-title > .vt-node-devico { margin-right: 0; }
++.vt-app .vt-node-devico .vt-brand { width: 1rem; height: 1rem; }
++.vt-app .vt-node-devicons { display: inline-flex; align-items: center; gap: .125rem; margin-right: .25rem; vertical-align: middle; }
++.vt-app .vt-node-devicons:empty { display: none; }
++.vt-app .vt-node-devicons .vt-node-devico { margin-right: 0; }
++.vt-app .vt-leaf-name .vt-node-devico { margin-right: .25rem; vertical-align: -.15rem; }
++.vt-app .vt-node-kind .vt-brand { width: 1rem; height: 1rem; }
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/appdb.js b/htdocs/luci-static/resources/vantage/appdb.js
 --- a/htdocs/luci-static/resources/vantage/appdb.js	1970-01-01 08:00:00.000000000 +0800
 +++ b/htdocs/luci-static/resources/vantage/appdb.js	2027-01-01 18:15:18.779646100 +0800
@@ -5282,8 +5294,8 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/grid.js 
  			sys: _('System'), talk: _('Top talkers', 'vantage'), ssids: _('Wireless networks', 'vantage'), wg: _('WireGuard')
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js b/htdocs/luci-static/resources/vantage/hero.js
 --- a/htdocs/luci-static/resources/vantage/hero.js	2026-12-30 15:18:17.496060100 +0800
-+++ b/htdocs/luci-static/resources/vantage/hero.js	2026-12-31 15:58:43.164937200 +0800
-@@ -3,6 +3,7 @@
++++ b/htdocs/luci-static/resources/vantage/hero.js	2027-01-01 19:54:45.119320000 +0800
+@@ -3,11 +3,13 @@
  'require dom';
  'require vantage.fmt as fmt';
  'require vantage.wifi as wifi';
@@ -5291,7 +5303,29 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  'require vantage.model as model';
  'require vantage.insight as insight';
  'require vantage.wires as wires';
-@@ -71,6 +72,38 @@
+ 'require vantage.backdrop as backdrop';
+ 'require vantage.kit as kit';
++'require vantage.brands as brands';
+ 
+ /* Network path topology tile: gateway, uplinks, this device, radios, wired
+    ports, paired access points, SVG connectors and compositor flow dots. */
+@@ -49,6 +51,15 @@
+ 	});
+ }
+ var icon = kit.icon;
++
++/* a connected device's brand mark, or its device-type icon when no brand is
++   known yet (OUI table, hostname and DHCP fingerprint feed brand in the model) */
++function deviceIcon(c, cls) {
++	var mark = c && c.brand ? brands.logo(c.brand) : null;
++	if (mark)
++		return E('span', { 'class': 'vt-node-devico' + (cls ? ' ' + cls : ''), 'title': c.fp ? brands.name(c.brand) + ' · ' + c.fp : brands.name(c.brand) }, [ mark ]);
++	return E('span', { 'class': 'vt-node-devico' + (cls ? ' ' + cls : '') }, [ icon((c && c.icon) || 'device', 'vt-ico-sm') ]);
++}
+ var svgRoot = kit.svgRoot;
+ var svgPath = kit.svgPath;
+ var txt = kit.txt;
+@@ -71,6 +82,38 @@
  	return E('span', { 'class': 'vt-node-kind' }, [ icon(name, 'vt-ico-sm') ]);
  }
  
@@ -5330,7 +5364,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  /* The same label straddles every uplink wire; only the main one can have a tunnel or proxies. */
  function linkLabel(line, extra) {
  	line.dnVal = E('b'); line.dnUnit = E('small');
-@@ -112,7 +145,6 @@
+@@ -112,7 +155,6 @@
  		el.flows = E('div', { 'class': 'vt-flows', 'aria-hidden': 'true' });
  		el.path.appendChild(el.wires);
  		el.path.appendChild(el.flows);
@@ -5338,7 +5372,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		el.connectionBar = E('span');
  		el.connectionValue = E('strong', { 'class': 'vt-tn' });
  		el.connections = E('span', { 'class': 'vt-connections', 'hidden': '' }, [
-@@ -123,7 +155,7 @@
+@@ -123,7 +165,7 @@
  		this.hero = null;
  		var tile = this.foldable('hero', E('section', { 'class': 'vt-tile vt-hero', 'aria-label': _('Network path') }, [
  			tileHead('pulse', _('Network path'), [ el.connections, this.foldButton('hero', _('Show or hide the network path')) ]),
@@ -5347,7 +5381,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		]));
  		/* packets or stars behind the path, moved by the uplink's rate */
  		this.backdrop = backdrop.mount(tile, el.path, lowPower() ? 'none' : this.backdropStyle, { external: true, unfocused: movesUnfocused, unit: unitPx });
-@@ -139,7 +171,17 @@
+@@ -139,7 +181,17 @@
  		   and the others from the gateway, so both mode and port presence key the path */
  		var m = this.m, sib = !(m.uplink && m.uplink.isWan);
  		var aps = this.aps().map(function(a) { return a.id + (a.parent ? '<' + a.parent.id : '') + (sib && a.port ? '!' : '') + '=' + a.nodes.map(function(n) { return 's:' + n.id; }).concat(a.wired ? [ 'w' ] : []).join(','); }).join(';');
@@ -5366,7 +5400,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		/* a network that leads to its own port (ownPorts) is another tree */
  		var own = m.wired ? this.ownPorts() : null;
  		if (m.wired) return 'w\n' + this.pathNets().map(function(n) { return n.name + (own[n.name] ? '>' + own[n.name] : ''); }).join('\n') + tail;
-@@ -244,11 +286,24 @@
+@@ -244,11 +296,24 @@
  	   hosts on a line's port are the way to its gateway, not clients
  	   (on a bridge with several ports whose gateway port is unknown, only
  	   the gateway is left out) */
@@ -5393,7 +5427,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  			if (out.indexOf(c.port) < 0) out.push(c.port);
  		});
  		return out.sort().slice(0, 8);
-@@ -290,40 +345,21 @@
+@@ -290,40 +355,21 @@
  		var key = this.heroKey();
  		if (!this.hero || this.hero.key !== key) this.buildHeroNodes(key);
  		this.updateHero();
@@ -5440,7 +5474,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  	},
  
  	buildHeroNodes: function(key) {
-@@ -340,13 +376,15 @@
+@@ -340,13 +386,15 @@
  		   main one (the default route the kernel takes) marked */
  		var extra = this.extraLines();
  		h.gwKicker = span(extra.length ? 'vt-node-name' : 'vt-node-kicker'); h.gwTitle = span('vt-node-title vt-sens'); h.gwSub = span('vt-node-sub');
@@ -5458,7 +5492,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  			])
  		]);
  		h.lines = extra.map(function(x) {
-@@ -374,8 +412,9 @@
+@@ -374,8 +422,9 @@
  		h.tunName = span('vt-link-tunnel-name'); h.tunProto = span('vt-link-tunnel-proto');
  		h.tunnel = E('span', { 'class': 'vt-link-tunnel', 'hidden': '' }, [ icon('lock'), h.tunName, h.tunProto ]);
  		h.proxies = E('span', { 'class': 'vt-link-proxies', 'hidden': '' });
@@ -5469,7 +5503,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  
  		h.apKicker = span('vt-node-kicker'); h.apTitle = span('vt-node-title'); h.apAddr = span('vt-node-addr vt-mono vt-sens'); h.apUp = span('vt-node-sub');
  		/* its other addresses: a label that counts them and opens to list
-@@ -392,6 +431,12 @@
+@@ -392,6 +441,12 @@
  			E('span', { 'class': 'vt-node-ico' }, [ icon('ap') ]),
  			E('span', { 'class': 'vt-node-body' }, [ h.apKicker, h.apTitle, E('span', { 'class': 'vt-node-sub vt-node-own' }, [ h.apAddr, h.apMore ]), h.apNets, h.apUp ])
  		]);
@@ -5482,7 +5516,35 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  
  		h.branches = E('div', { 'class': 'vt-branches' });
  		h.watch = [ path, h.gw, h.link, h.ap, h.branches ];
-@@ -504,6 +549,45 @@
+@@ -401,11 +456,12 @@
+ 		function portNode(p, own) {
+ 			var named = self.portName(p);
+ 			var sn = { id: 'port:' + p, port: p, name: E('span'), count: span('vt-tn'), rate: own ? null : span('vt-node-sub vt-tn'),
++				ico: E('span', { 'class': 'vt-node-devico' }), icoSig: null,
+ 				/* one named as an access point's looks like a paired one */
+ 				cls: named && named.icon === 'ap' ? ' vt-node-port-ap' : '' };
+ 			sn.el = E('button', { 'type': 'button', 'class': 'vt-node vt-node-ssid' + sn.cls, 'data-vt-tip': 'sens', 'click': function() { self.showWired(p); } },
+ 				(named && named.icon ? [ E('span', { 'class': 'vt-node-ico' }, [ icon(named.icon) ]) ] : []).concat([
+-					E('span', { 'class': 'vt-node-body' }, [ E('span', { 'class': 'vt-node-title vt-ssid-name' }, [ sn.name ]), E('span', { 'class': 'vt-node-sub' }, [ sn.count ]) ].concat(sn.rate ? [ sn.rate ] : []))
++					E('span', { 'class': 'vt-node-body' }, [ E('span', { 'class': 'vt-node-title vt-ssid-name' }, [ sn.ico, sn.name ]), E('span', { 'class': 'vt-node-sub' }, [ sn.count ]) ].concat(sn.rate ? [ sn.rate ] : []))
+ 				]));
+ 			return sn;
+ 		}
+@@ -431,11 +487,11 @@
+ 				]);
+ 				var col = E('div', { 'class': 'vt-branch-ssids' });
+ 				m.ssids.filter(function(s) { return s.radio === r.id; }).forEach(function(s) {
+-					var sn = { id: s.id, data: s, tone: null, ico: null, name: E('span', { 'class': 'vt-sens' }), dots: span('vt-dots'), count: span('vt-tn'), sig: null, rows: mesh ? span('vt-leaf-rows') : null };
++					var sn = { id: s.id, data: s, tone: null, ico: null, name: E('span', { 'class': 'vt-sens' }), dots: span('vt-dots'), count: span('vt-tn'), sig: null, rows: mesh ? span('vt-leaf-rows') : null, devIcons: span('vt-node-devicons'), devSig: null };
+ 					sn.title = E('span', { 'class': 'vt-node-title vt-ssid-name' }, [ sn.name ]);
+ 					sn.el = E('button', { 'type': 'button', 'class': 'vt-node vt-node-ssid', 'data-vt-tip': 'sens',
+ 						'click': function() { self.filterSsid(sn.data.ssid, sn.data.band, sn.id); } }, [
+-						E('span', { 'class': 'vt-node-body' }, [ sn.title, E('span', { 'class': 'vt-node-sub' }, [ sn.dots, sn.count ]) ].concat(sn.rows ? [ sn.rows ] : [])),
++						E('span', { 'class': 'vt-node-body' }, [ sn.title, E('span', { 'class': 'vt-node-sub' }, [ sn.devIcons, sn.dots, sn.count ]) ].concat(sn.rows ? [ sn.rows ] : [])),
+ 						kindIcon('wifi')
+ 					]);
+ 					b.ssids.push(sn);
+@@ -504,6 +560,48 @@
  			ab.wrap = E('div', { 'class': 'vt-branch vt-branch-peer' + (a.parent ? ' vt-branch-d' + Math.min(a.depth, 3) : '') }, [ ab.el, acol ]);
  			h.radios.push(ab);
  		});
@@ -5517,7 +5579,10 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
 +					E('span', { 'class': 'vt-node-body' }, [
 +						E('span', { 'class': 'vt-node-title vt-ssid-name' }, [ sn.name ])
 +					].concat(sub ? [ E('span', { 'class': 'vt-node-sub vt-tn' }, [ E('span', { 'class': 'vt-mono vt-sens' }, [ sub ]) ]) ] : [])),
-+					E('span', { 'class': 'vt-node-kind' }, [ icon(names.guessIcon(fttrClientName(cn)) || 'device', 'vt-ico-sm') ])
++					(function() {
++						var nm = fttrClientName(cn), fp = (self.st.fp || {})[String(cn.mac || '').toLowerCase()] || '', b = brands.slug(cn.mac, nm, fp), mk = b ? brands.logo(b) : null;
++						return E('span', { 'class': 'vt-node-kind' + (mk ? ' vt-node-kind-brand' : '') }, [ mk || icon(names.guessIcon(nm) || 'device', 'vt-ico-sm') ]);
++					})()
 +				]);
 +				b.ssids.push(sn);
 +				col.appendChild(sn.el);
@@ -5528,7 +5593,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		if (h.compact) this.lineNodes(h);
  		/* the paired access points after this device's own branches,
  		   under a label of their own: in a row of their own under the
-@@ -511,8 +595,13 @@
+@@ -511,8 +609,13 @@
  		   .vt-peers); in the compact path lines among the branches */
  		h.peers = mesh && !h.compact ? E('div', { 'class': 'vt-peers' }) : null;
  		var firstPeer = true;
@@ -5542,7 +5607,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  			if (b.ap && firstPeer) {
  				firstPeer = false;
  				box.appendChild(E('div', { 'class': 'vt-branches-label' }, [ m.uplink && m.uplink.isWan ? _('Access points') : _('Other access points') ]));
-@@ -521,6 +610,11 @@
+@@ -521,6 +624,11 @@
  			h.watch.push(b.wrap, b.el);
  			b.ssids.forEach(function(sn) { h.watch.push(sn.el); });
  		});
@@ -5554,7 +5619,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  
  		path.insertBefore(h.gw, this.el.wires);
  		path.insertBefore(h.link, this.el.wires);
-@@ -567,6 +661,7 @@
+@@ -567,6 +675,7 @@
  		}
  		var internet = up && (up.isWan || known);
  		var own = up && (h.lines.length || internet) ? lineAddr(up) : null;
@@ -5562,7 +5627,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		var probe = up && up.dns.length ? _('DNS %s').format(up.dns[0]) : null;
  		txt(h.gwKicker, h.lines.length && up ? up.iface : internet ? _('Internet') : _('Gateway'));
  		txt(h.gwTitle, own || gwName || (up && up.gateway ? up.gateway : up && up.defaultRoute ? up.l3dev : _('No default route', 'vantage')));
-@@ -576,8 +671,12 @@
+@@ -576,8 +685,12 @@
  		txt(h.gwSub, gwSub || _('Reachability not probed'));
  		if (own && up.gateway) setTitle(h.gw, _('Gateway %s').format(up.gateway));
  		else if (h.gw.getAttribute('title') != null) h.gw.removeAttribute('title');
@@ -5576,7 +5641,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		var tun = up && up.tunnel, tunR = tun ? st.devRates[tun.dev] : null;
  		if (h.tunnel.hidden !== !tun) h.tunnel.hidden = !tun;
  		txt(h.tunName, tun ? tun.iface : '');
-@@ -592,7 +691,7 @@
+@@ -592,7 +705,7 @@
  		txt(h.apTitle, d.model);
  		/* beside a line that shows its own address, this device shows the
  		   one its own network reaches it at; else the uplink's, as before */
@@ -5585,7 +5650,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		txt(h.apAddr, here || fmt.DASH);
  		this.paintOwnAddrs(h, otherAddrs(m.addrNets, [ here, own ].concat(this.extraLines().map(lineAddr))));
  		txt(h.apUp, d.uptime != null ? _('up %s').format(fmt.duration(d.uptime)) : '');
-@@ -621,6 +720,7 @@
+@@ -621,6 +734,7 @@
  			var nets = Object.create(null);
  			m.networks.forEach(function(n) { if (n.up && !nets[n.name]) nets[n.name] = n; });
  			h.radios.forEach(function(b) {
@@ -5593,7 +5658,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  				if (b.wired) { self.updateWiredBranch(b); return; }
  				if (b.ap) { self.updateApBranch(b); return; }
  				var n = nets[b.id];
-@@ -644,6 +744,7 @@
+@@ -644,6 +758,7 @@
  		m.radios.forEach(function(r) { radios[r.id] = r; });
  		m.ssids.forEach(function(s) { ssids[s.id] = s; });
  		h.radios.forEach(function(b) {
@@ -5601,7 +5666,22 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  			if (b.wired) { self.updateWiredBranch(b); return; }
  			if (b.ap) { self.updateApBranch(b); return; }
  			var r = radios[b.id], rr = st.radioRates[b.id];
-@@ -693,6 +794,82 @@
+@@ -683,6 +798,14 @@
+ 					sn.sig = sig;
+ 					dom.content(sn.dots, dots.map(function(c) { return E('span', { 'class': 'vt-dot vt-lvl-' + c.level.level, 'data-vt-tip': 'sens', 'title': c.name + ' · ' + fmt.dbm(c.signal) }); }));
+ 				}
++				if (sn.devIcons) {
++					var devClients = m.clients.filter(function(c) { return c.ssidId === s.id; }).slice(0, 4);
++					var devSig = devClients.map(function(c) { return [ c.mac, c.brand || '', c.icon || '', c.fp || '' ].join('~'); }).join(',');
++					if (sn.devSig !== devSig) {
++						sn.devSig = devSig;
++						dom.content(sn.devIcons, devClients.map(function(c) { return deviceIcon(c); }));
++					}
++				}
+ 				if (sn.rows) self.paintLeaf(sn.rows, m.clients.filter(function(c) { return c.ssidId === s.id; }).map(function(c) {
+ 					return { mac: c.mac, name: c.name, ips: c.ips, signal: c.signal, level: c.level.level, rate: st.staRates[c.mac] || null };
+ 				}), false);
+@@ -693,6 +816,82 @@
  		});
  	},
  
@@ -5684,7 +5764,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  	/* the Wired branch of the path: its hosts, and per port (paintPortNodes) */
  	updateWiredBranch: function(b) {
  		var t = this.paintPortNodes(b.ssids);
-@@ -710,7 +887,7 @@
+@@ -710,11 +909,13 @@
  	   branch, not here; the access point itself goes by its pairing name.
  	   -> their hosts and traffic together, { n, rx, tx, seen } */
  	paintPortNodes: function(list) {
@@ -5693,7 +5773,31 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  		var apHosts = this.m.apHosts || {};
  		list.forEach(function(sn) {
  			var on = hosts.filter(function(c) { return c.port === sn.port; }), r = st.devRates[sn.port], one = on.length === 1 ? on[0] : null;
-@@ -847,6 +1024,14 @@
+ 			var peer = one && apHosts[one.mac], oneName = one ? (peer && peer.port === one.port ? peer.name : one.name) : null;
++			var icoSig = one ? [ one.brand || '', one.icon || '', one.fp || '' ].join('|') : '';
++			if (sn.icoSig !== icoSig) { sn.icoSig = icoSig; dom.content(sn.ico, one ? [ deviceIcon(one) ] : []); }
+ 			var sw = on.length ? on[0].switch : null;
+ 			n += on.length;
+ 			if (r) { rx += r.rx; tx += r.tx; seen = true; }
+@@ -778,7 +979,7 @@
+ 				setTitle(sn.el, _('Show the wired devices of %s').format(a.name));
+ 				self.paintLeaf(sn.rows, (given.wired[a.id] || []).map(function(h) {
+ 					var x = h.ap || h.behind;
+-					return { mac: h.mac, name: h.name, ips: h.ips, speed: x.speed, rate: x.rate };
++					return { mac: h.mac, name: h.name, ips: h.ips, speed: x.speed, rate: x.rate, brand: h.brand, icon: h.icon, fp: h.fp };
+ 				}), true);
+ 				sn.active = false;
+ 				return;
+@@ -788,7 +989,7 @@
+ 			sn.apNode = n;
+ 			var heard = given.sta[a.id + ' ' + n.id] || [];
+ 			self.paintLeaf(sn.rows, heard.map(function(c) {
+-				return { mac: c.mac, name: c.name, ips: c.ips, signal: c.signal, level: c.level.level, rate: c.ap.rate };
++				return { mac: c.mac, name: c.name, ips: c.ips, signal: c.signal, level: c.level.level, rate: c.ap.rate, brand: c.brand, icon: c.icon, fp: c.fp };
+ 			}), false);
+ 			setClass(sn.badge, 'vt-band vt-band-' + (n.band || 'x'));
+ 			txt(sn.badge, wifi.bandLabel(n.band));
+@@ -847,6 +1048,14 @@
  			dom.content(x.el, [ x.cname, x.cnum, x.dn, x.up ]);
  		}
  		h.radios.forEach(function(b) {
@@ -5708,7 +5812,25 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  			if (b.ap) {
  				b.cstate = span('vt-cl-state');
  				oneLine(b, [ icon('ap', 'vt-ico-sm'), b.title, ' ', b.cstate ], []);
-@@ -978,7 +1163,12 @@
+@@ -922,7 +1131,7 @@
+ 			var r = c.rate, live = !!(r && r.rx + r.tx > 0);
+ 			var mid = wired ? (c.speed ? fmt.phyRate(c.speed.mbps * 1000) : '') : (c.signal != null ? String(c.signal) : '');
+ 			return [ c.mac, c.name, mid, c.level || '', live ? '↓' + shortBits(r.tx) : '', (c.ips || []).filter(function(ip) { return model.parseIPv4(ip); })[0] || '',
+-				live ? '↑' + shortBits(r.rx) : '', live ? '↓ ' + fmt.bits(r.tx) + ' · ↑ ' + fmt.bits(r.rx) : '' ];
++				live ? '↑' + shortBits(r.rx) : '', live ? '↓ ' + fmt.bits(r.tx) + ' · ↑ ' + fmt.bits(r.rx) : '', c.brand || '', c.icon || '', c.fp || '' ];
+ 		});
+ 		var sig = JSON.stringify([ cells, more, el.vtAll ]);
+ 		if (el.vtSig === sig) return;
+@@ -935,7 +1144,7 @@
+ 			return E('span', { 'class': 'vt-leaf-row', 'data-vt-tip': 'sens',
+ 				'title': [ _('Show details'), x[1], x[5], wired ? x[2] : x[2] ? fmt.dbm(+x[2]) : '', x[7] ].filter(Boolean).join(' · '),
+ 				'click': function(ev) { open(ev, x[0]); } }, [
+-				E('span', { 'class': 'vt-leaf-name vt-sens' }, [ x[1] ]),
++				E('span', { 'class': 'vt-leaf-name vt-sens' }, [ deviceIcon({ brand: x[8], icon: x[9], fp: x[10] }), x[1] ]),
+ 				E('span', { 'class': 'vt-leaf-ip vt-tn vt-sens' }, [ x[5] ]),
+ 				E('span', { 'class': 'vt-leaf-sig vt-tn' + (x[3] ? ' vt-lvl-' + x[3] : '') }, [ x[2] ]),
+ 				E('span', { 'class': 'vt-leaf-rate vt-tn' }, [ x[4] ]),
+@@ -978,7 +1187,12 @@
  		var self = this, h = this.hero, out = [], peer = Object.create(null), at = Object.create(null), n = 0;
  		if (!h) return out;
  		h.radios.forEach(function(b) { if (b.ap) { peer[b.apId] = b.el; at[b.apId] = n++; } });
@@ -5724,7 +5846,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/hero.js 
  			/* one plugged into another paired one: from that one, down its
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/insight.js b/htdocs/luci-static/resources/vantage/insight.js
 --- a/htdocs/luci-static/resources/vantage/insight.js	2026-12-30 15:18:17.498069400 +0800
-+++ b/htdocs/luci-static/resources/vantage/insight.js	2026-12-31 15:56:10.589557000 +0800
++++ b/htdocs/luci-static/resources/vantage/insight.js	2027-01-01 19:53:58.664645800 +0800
 @@ -10,6 +10,7 @@
  
  var PAGES = {
@@ -5787,6 +5909,15 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/insight.
  		return { level: worst === 'info' ? 'ok' : worst, count: n, headline: headline };
  	},
  
+@@ -318,7 +357,7 @@
+ 			if (!own(present, mac) && g && now - g.at < keepMs) { gone[mac] = g; firstSeen[mac] = prevFirst[mac]; }
+ 		});
+ 		Object.keys(prevPresent).forEach(function(mac) {
+-			if (!own(present, mac) && !prevPresent[mac].ap) { gone[mac] = { client: prevPresent[mac], at: now }; firstSeen[mac] = prevFirst[mac]; }
++			if (keepMs > 0 && !own(present, mac) && !prevPresent[mac].ap) { gone[mac] = { client: prevPresent[mac], at: now }; firstSeen[mac] = prevFirst[mac]; }
+ 		});
+ 
+ 		var goneList = Object.keys(gone).map(function(k) { return gone[k]; }).sort(function(a, b) { return b.at - a.at; });
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/kit.js b/htdocs/luci-static/resources/vantage/kit.js
 --- a/htdocs/luci-static/resources/vantage/kit.js	2026-12-30 15:18:17.499075500 +0800
 +++ b/htdocs/luci-static/resources/vantage/kit.js	2027-01-01 18:18:48.210584900 +0800
@@ -5820,7 +5951,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/kit.js b
  }
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/layout.js b/htdocs/luci-static/resources/vantage/layout.js
 --- a/htdocs/luci-static/resources/vantage/layout.js	2026-12-30 15:18:17.501069700 +0800
-+++ b/htdocs/luci-static/resources/vantage/layout.js	2027-01-01 18:17:59.827415700 +0800
++++ b/htdocs/luci-static/resources/vantage/layout.js	2027-01-01 20:01:04.361653700 +0800
 @@ -11,7 +11,7 @@
     whatever their heights, and a short tile never stretches a tall
     neighbour. */
@@ -5830,7 +5961,13 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/layout.j
  
  /* tiles that only exist with Wi-Fi (Clients lists wired hosts too, and
     Top talkers ranks those with a port to themselves) */
-@@ -55,8 +55,8 @@
+@@ -49,14 +49,13 @@
+    default has it, one column wide at the end of the right-hand column */
+ var EXTRA = /^x[a-z]{1,7}$/;
+ var EXTRA_MAX = 3;
+-var EXTRA_AT = { wide: 3, mid: 1, narrow: 0 };
+ 
+ var COLS = { wide: 4, mid: 2, narrow: 1 };
  
  /* narrowest each tile may get, in columns of that screen class */
  var MIN = {
@@ -5841,37 +5978,52 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/layout.j
  };
  
  /* tiles whose content grows to fill a taller slot */
-@@ -69,15 +69,19 @@
+@@ -69,15 +68,20 @@
     wide screen, beside the right-hand column; the UPnP tile under it,
     as wide (beside it on a mid screen); then the Ports tile, as wide as
     Clients there, the full width anywhere else: its cells wrap */
-+/* [ id, column, width, hidden ]: G7716V6/G100P default = network path, WAN
-+   info and gateway state, throughput, active apps, SSIDs and the connected-
-+   device list. Tiles that duplicate what those say stay one click away
-+   under Customize (hidden by default) */
++/* [ id, column, width, hidden ]: G7716V6/G100P default. Wide screens pack
++   whole rows: path, WAN info + gateway state, throughput, active apps +
++   SSIDs, then the connected-device list; provider tiles fill balanced rows
++   under it. Tiles that duplicate what those say stay one click away under
++   Customize (hidden by default) */
  var DEFAULTS = {
 -	wide: [ [ 'hero', 0, 4 ], [ 'chart', 0, 2 ], [ 'radios', 2, 2 ], [ 'clients', 0, 3 ], [ 'sys', 3, 1 ], [ 'talk', 3, 1 ], [ 'ssids', 3, 1 ], [ 'wg', 0, 2 ], [ 'upnp', 0, 2 ], [ 'ports', 0, 3 ] ],
 -	mid: [ [ 'hero', 0, 2 ], [ 'radios', 0, 2 ], [ 'clients', 0, 2 ], [ 'chart', 0, 2 ], [ 'sys', 0, 1 ], [ 'talk', 1, 1 ], [ 'ssids', 1, 1 ], [ 'wg', 0, 1 ], [ 'upnp', 1, 1 ], [ 'ports', 0, 2 ] ],
 -	narrow: [ [ 'clients', 0, 1 ], [ 'talk', 0, 1 ], [ 'radios', 0, 1 ], [ 'hero', 0, 1 ], [ 'ssids', 0, 1 ], [ 'chart', 0, 1 ], [ 'sys', 0, 1 ], [ 'wg', 0, 1 ], [ 'upnp', 0, 1 ], [ 'ports', 0, 1 ] ]
-+	wide: [ [ 'hero', 0, 4 ], [ 'netinfo', 0, 2 ], [ 'gwstate', 2, 2 ], [ 'chart', 0, 2 ], [ 'apps', 0, 2 ], [ 'radios', 2, 2, true ], [ 'clients', 0, 4 ], [ 'sys', 3, 1, true ], [ 'talk', 3, 1, true ], [ 'ssids', 2, 2 ], [ 'wg', 0, 2, true ], [ 'upnp', 0, 2, true ], [ 'ports', 0, 3, true ] ],
-+	mid: [ [ 'hero', 0, 2 ], [ 'netinfo', 0, 2 ], [ 'gwstate', 0, 2 ], [ 'chart', 0, 2 ], [ 'apps', 0, 2 ], [ 'radios', 0, 2, true ], [ 'clients', 0, 2 ], [ 'sys', 0, 1, true ], [ 'talk', 1, 1, true ], [ 'ssids', 0, 2 ], [ 'wg', 0, 1, true ], [ 'upnp', 1, 1, true ], [ 'ports', 0, 2, true ] ],
-+	narrow: [ [ 'hero', 0, 1 ], [ 'netinfo', 0, 1 ], [ 'gwstate', 0, 1 ], [ 'chart', 0, 1 ], [ 'apps', 0, 1 ], [ 'radios', 0, 1, true ], [ 'clients', 0, 1 ], [ 'sys', 0, 1, true ], [ 'talk', 0, 1, true ], [ 'ssids', 0, 1 ], [ 'wg', 0, 1, true ], [ 'upnp', 0, 1, true ], [ 'ports', 0, 1, true ] ]
++	wide: [ [ 'hero', 0, 4 ], [ 'netinfo', 0, 2 ], [ 'gwstate', 2, 2 ], [ 'chart', 0, 4 ], [ 'apps', 0, 2 ], [ 'ssids', 2, 2 ], [ 'clients', 0, 4 ], [ 'radios', 2, 2, true ], [ 'sys', 3, 1, true ], [ 'talk', 3, 1, true ], [ 'wg', 0, 2, true ], [ 'upnp', 0, 2, true ], [ 'ports', 0, 3, true ] ],
++	mid: [ [ 'hero', 0, 2 ], [ 'netinfo', 0, 2 ], [ 'gwstate', 0, 2 ], [ 'chart', 0, 2 ], [ 'apps', 0, 2 ], [ 'ssids', 0, 2 ], [ 'clients', 0, 2 ], [ 'radios', 0, 2, true ], [ 'sys', 0, 1, true ], [ 'talk', 1, 1, true ], [ 'wg', 0, 1, true ], [ 'upnp', 1, 1, true ], [ 'ports', 0, 2, true ] ],
++	narrow: [ [ 'hero', 0, 1 ], [ 'netinfo', 0, 1 ], [ 'gwstate', 0, 1 ], [ 'chart', 0, 1 ], [ 'apps', 0, 1 ], [ 'ssids', 0, 1 ], [ 'clients', 0, 1 ], [ 'radios', 0, 1, true ], [ 'sys', 0, 1, true ], [ 'talk', 0, 1, true ], [ 'wg', 0, 1, true ], [ 'upnp', 0, 1, true ], [ 'ports', 0, 1, true ] ]
  };
  var DEFAULTS_WIRED = {
 -	wide: [ [ 'hero', 0, 4 ], [ 'chart', 0, 3 ], [ 'sys', 3, 1 ], [ 'clients', 0, 3 ], [ 'talk', 3, 1 ], [ 'wg', 0, 2 ], [ 'upnp', 0, 2 ], [ 'ports', 0, 4 ] ],
 -	mid: [ [ 'hero', 0, 2 ], [ 'chart', 0, 2 ], [ 'clients', 0, 2 ], [ 'talk', 0, 1 ], [ 'sys', 1, 1 ], [ 'wg', 0, 2 ], [ 'upnp', 0, 2 ], [ 'ports', 0, 2 ] ],
 -	narrow: [ [ 'hero', 0, 1 ], [ 'clients', 0, 1 ], [ 'talk', 0, 1 ], [ 'chart', 0, 1 ], [ 'sys', 0, 1 ], [ 'wg', 0, 1 ], [ 'upnp', 0, 1 ], [ 'ports', 0, 1 ] ]
-+	wide: [ [ 'hero', 0, 4 ], [ 'netinfo', 0, 2 ], [ 'gwstate', 2, 2 ], [ 'chart', 0, 2 ], [ 'apps', 0, 2 ], [ 'clients', 0, 4 ], [ 'sys', 3, 1, true ], [ 'talk', 3, 1, true ], [ 'wg', 0, 2, true ], [ 'upnp', 0, 2, true ], [ 'ports', 0, 4, true ] ],
++	wide: [ [ 'hero', 0, 4 ], [ 'netinfo', 0, 2 ], [ 'gwstate', 2, 2 ], [ 'chart', 0, 4 ], [ 'apps', 0, 4 ], [ 'clients', 0, 4 ], [ 'sys', 3, 1, true ], [ 'talk', 3, 1, true ], [ 'wg', 0, 2, true ], [ 'upnp', 0, 2, true ], [ 'ports', 0, 4, true ] ],
 +	mid: [ [ 'hero', 0, 2 ], [ 'netinfo', 0, 2 ], [ 'gwstate', 0, 2 ], [ 'chart', 0, 2 ], [ 'apps', 0, 2 ], [ 'clients', 0, 2 ], [ 'talk', 0, 1, true ], [ 'sys', 1, 1, true ], [ 'wg', 0, 2, true ], [ 'upnp', 0, 2, true ], [ 'ports', 0, 2, true ] ],
 +	narrow: [ [ 'hero', 0, 1 ], [ 'netinfo', 0, 1 ], [ 'gwstate', 0, 1 ], [ 'chart', 0, 1 ], [ 'apps', 0, 1 ], [ 'clients', 0, 1 ], [ 'talk', 0, 1, true ], [ 'sys', 0, 1, true ], [ 'wg', 0, 1, true ], [ 'upnp', 0, 1, true ], [ 'ports', 0, 1, true ] ]
  };
  
  function own(o, k) { return o != null && Object.prototype.hasOwnProperty.call(o, k); }
-@@ -150,7 +154,7 @@
- 		var self = this, at = own(EXTRA_AT, tier) ? EXTRA_AT[tier] : 0;
+@@ -147,10 +151,19 @@
+ 
+ 	defaults: function(tier, wired, wg, ports, extra, upnp) {
+ 		var src = own(DEFAULTS, tier) ? (wired ? DEFAULTS_WIRED : DEFAULTS)[tier] : DEFAULTS.narrow;
+-		var self = this, at = own(EXTRA_AT, tier) ? EXTRA_AT[tier] : 0;
++		var self = this, ex = extras(extra), exDefs = [];
++		/* provider tiles fill full rows too: on a wide screen two share a row
++		   and a third takes a row of its own; mid/narrow take one row each */
++		if (tier === 'wide') {
++			if (ex.length === 1) exDefs = [ [ ex[0], 0, 4 ] ];
++			else if (ex.length === 2) exDefs = [ [ ex[0], 0, 2 ], [ ex[1], 2, 2 ] ];
++			else if (ex.length === 3) exDefs = [ [ ex[0], 0, 2 ], [ ex[1], 2, 2 ], [ ex[2], 0, 4 ] ];
++		}
++		else if (tier === 'mid' || tier === 'narrow')
++			exDefs = ex.map(function(id) { return [ id, 0, tier === 'mid' ? 2 : 1 ]; });
  		return src.filter(function(d) { return self.available(d[0], wired, wg, ports, null, upnp); })
- 			.concat(extras(extra).map(function(id) { return [ id, at, 1 ]; }))
+-			.concat(extras(extra).map(function(id) { return [ id, at, 1 ]; }))
 -			.map(function(d) { return self.fit({ id: d[0], c: d[1], w: d[2] }, tier); });
++			.concat(exDefs)
 +			.map(function(d) { return self.fit({ id: d[0], c: d[1], w: d[2], hide: d[3] === true }, tier); });
  	},
  
@@ -6007,7 +6159,7 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/vantage/oui-vend
 \ No newline at end of file
 diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/view/vantage/overview.js b/htdocs/luci-static/resources/view/vantage/overview.js
 --- a/htdocs/luci-static/resources/view/vantage/overview.js	2026-12-30 15:18:17.517690000 +0800
-+++ b/htdocs/luci-static/resources/view/vantage/overview.js	2027-01-01 18:24:27.211824500 +0800
++++ b/htdocs/luci-static/resources/view/vantage/overview.js	2027-01-01 19:53:58.663647700 +0800
 @@ -19,6 +19,8 @@
  'require vantage.chart as chart';
  'require vantage.clients as clients';
@@ -6017,7 +6169,15 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/view/vantage/ove
  
  /* Vantage dashboard (luci-app-vantage): a live, read-only overview of the
     device, its uplink, radios, SSIDs and stations. The only write is the
-@@ -105,6 +107,13 @@
+@@ -98,13 +100,20 @@
+ var WINDOW_MS = 5 * 60 * 1000;        /* throughput history shown */
+ var HIST_MAX = 90;
+ var HIST_FAST = 160;                  /* five minutes at FAST_S, and some */
+-var GONE_KEEP_MS = 5 * 60 * 1000;     /* disconnected stations stay listed */
++var GONE_KEEP_MS = 0;                  /* G7716V6 mod: a disconnected station leaves the list at once */
+ var COPIED_MS = 2000;                 /* a Copy button reads "Copied" this long */
+ var PORT_HOSTS = 12;                  /* wired hosts a port's drawer lists; the Clients list has them all */
+ var NETS_SHOWN = 16;                  /* networks the device's details list, and addresses its node opens to */
  var TALKERS = 3;                      /* top talkers the tile keeps room for */
  var TALKERS_MAX = 10;                 /* and shows at most, where the layout makes it taller (fitTalkers) */
  var SWITCH_MS = 30 * 1000;            /* LuCI runs swconfig for each switch's link state: at most this often */
@@ -6192,6 +6352,15 @@ diff -ruN -x app_icons -x brands a/htdocs/luci-static/resources/view/vantage/ove
  			traffic: null, trafficRates: null, trafficPrev: null, trafficSeen: 0, trafficNew: 0, trafficAt: null,
  			ext: Object.create(null),
  			/* read once, with the system info of the same moment (model.crash) */
+@@ -1699,7 +1787,7 @@
+ 			chip: null,
+ 			lastOk: 0, lastErr: null, paused: false
+ 		};
+-		this.ui = { sorts: readSorts(), kind: 'wifi', filter: '', chip: 'all', drawer: null, editing: null, hover: null, wgOpen: Object.create(null), upnpOpen: false };
++		this.ui = { sorts: readSorts(), kind: 'all', filter: '', chip: 'all', drawer: null, editing: null, hover: null, wgOpen: Object.create(null), upnpOpen: false };
+ 		this.folds = readFolds();
+ 		this.foldEls = {};
+ 		this.foldBtns = {};
 @@ -1736,8 +1824,11 @@
  			board: this.board, info: raw.info, ifaces: raw.ifaces, devs: raw.devs, wifi: raw.wifi, iwinfo: raw.iwinfo,
  			assoc: raw.assoc, hapd: raw.hapd, hapdStatus: raw.hapdStatus, survey: raw.survey, hints: raw.hints, fdb: raw.fdb, neigh: raw.neigh,

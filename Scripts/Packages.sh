@@ -127,6 +127,50 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 	echo "vantage packages injected: luci-theme-vantage + luci-app-vantage ($VANTAGE_REF)"
 fi
 
+# ---- OAF (OpenAppFilter) for G7716V6：活跃 App 卡片依赖的 fwx/appfilter ubus ---
+# 仅 G7716V6；固定上游 commit，覆盖 feeds/packages 里同名旧版包（否则重复包符号）。
+# 源码在 kernel 7.3.10 上需 3 处兼容（strncpy 已移除、补 netfilter_ipv4.h），见
+# target-patch/vantage/OpenAppFilter-kernel-7.3.patch（已在同内核 7.3.10 树验证可编译）。
+if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
+	OAF_REF="282ea051b10a4c0ffc67037d631793b655c50b9d"
+	OAF_SRC="$TREE_ROOT/.openappfilter-src"
+	rm -rf "$OAF_SRC" "$PKG_PATH/OpenAppFilter"
+	oaf_ok=0
+	for attempt in 1 2 3; do
+		echo "OpenAppFilter: cloning $OAF_REF (attempt $attempt/3)"
+		rm -rf "$OAF_SRC"
+		if git clone -q https://github.com/destan19/OpenAppFilter.git "$OAF_SRC" && git -C "$OAF_SRC" checkout -q "$OAF_REF"; then
+			oaf_ok=1
+			break
+		fi
+		sleep 10
+	done
+	if [ "$oaf_ok" != 1 ] || [ ! -d "$OAF_SRC/oaf" ] || [ ! -d "$OAF_SRC/open-app-filter" ] || [ ! -d "$OAF_SRC/luci-app-oaf" ]; then
+		echo "::error::OpenAppFilter clone failed"
+		rm -rf "$OAF_SRC"
+		exit 1
+	fi
+	oaf_got="$(git -C "$OAF_SRC" rev-parse HEAD 2>/dev/null)"
+	if [ "$oaf_got" != "$OAF_REF" ]; then
+		echo "::error::OpenAppFilter commit mismatch: got $oaf_got expected $OAF_REF"
+		rm -rf "$OAF_SRC"
+		exit 1
+	fi
+	OAF_PATCH="$GITHUB_WORKSPACE/target-patch/vantage/OpenAppFilter-kernel-7.3.patch"
+	if [ ! -f "$OAF_PATCH" ] || ! git -C "$OAF_SRC" apply "$OAF_PATCH"; then
+		echo "::error::OpenAppFilter kernel 7.3 patch failed"
+		rm -rf "$OAF_SRC"
+		exit 1
+	fi
+	mkdir -p "$PKG_PATH/OpenAppFilter"
+	cp -a "$OAF_SRC/oaf" "$OAF_SRC/open-app-filter" "$OAF_SRC/luci-app-oaf" "$PKG_PATH/OpenAppFilter/"
+	rm -rf "$OAF_SRC"
+	# feeds/packages 的旧版 open-app-filter（2025-07-03）也注册 kmod-oaf/appfilter，先移除
+	rm -f "$PKG_PATH/feeds/packages/open-app-filter"
+	rm -rf "$TREE_ROOT/feeds/packages/net/open-app-filter"
+	echo "OpenAppFilter injected: oaf + appfilter + luci-app-oaf ($OAF_REF)"
+fi
+
 # ---- luci-theme-maofan（全系统一主题）----------------------------------------
 # huladabang/luci-theme-maofan 的四个包：theme + dashboard + data + static stun.
 if [ "${WRT_THEME:-}" = "maofan" ]; then
