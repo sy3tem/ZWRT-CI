@@ -580,8 +580,8 @@ jobs:
                   rc=1
                 fi
               done
-              # MosDNS 默认配置用 geosite/geoip 分流，数据包必须随镜像。
-              for PKG in mosdns v2ray-geoip v2ray-geosite; do
+              # MosDNS 默认配置只需 ca-bundle（由包依赖带入），不再拉 geo 数据包。
+              for PKG in mosdns; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else

@@ -334,6 +334,14 @@ fi
 
 # ---- 5) G7716V6: Docker 清理 + OAF/MosDNS 服务启用 ----
 if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
+	# MosDNS 5.3.3: feed 的 files/config.yaml 是 v4 语法（data_providers/servers），
+	# 5.3.3 会拒绝加载。换成已在同版本二进制上用临时端口验证过的 v5 默认配置。
+	MOSDNS_DEF="./feeds/packages/net/mosdns/files/config.yaml"
+	if [ ! -f "$MOSDNS_DEF" ]; then
+		echo "::error::mosdns feed default config not found: $MOSDNS_DEF"
+		exit 1
+	fi
+	install -m 644 "$GITHUB_WORKSPACE/target-patch/mosdns/config.yaml" "$MOSDNS_DEF"
 	rm -f "$UDIR/98-g7716v6-drop-docker"
 	cat > "$UDIR/98-g7716v6-drop-docker" <<'EOF'
 #!/bin/sh
@@ -371,7 +379,14 @@ EOF
 	rm -f "$UDIR/99-zz-mosdns-enable"
 	cat > "$UDIR/99-zz-mosdns-enable" <<'EOF'
 #!/bin/sh
-# MosDNS: 使用包内默认配置，首次启动启用并拉起服务
+# MosDNS: 1.0.67 带的是 v4 旧配置（sha256 见下），5.3.3 无法加载。
+# 用户没改过它时，用新固件只读卷 /rom 里的 v5 默认配置替换（升级保留旧配置）。
+if [ -f /rom/etc/mosdns/config.yaml ]; then
+	if [ ! -f /etc/mosdns/config.yaml ] || [ "$(sha256sum /etc/mosdns/config.yaml | cut -d' ' -f1)" = "d9f766af43a49b8f85169089fc94f6905c94c866ebbd7bc5e18ddc29889e7534" ]; then
+		cp /rom/etc/mosdns/config.yaml /etc/mosdns/config.yaml
+	fi
+fi
+# 使用包内默认配置，首次启动启用并拉起服务
 if [ -x /etc/init.d/mosdns ]; then
 	/etc/init.d/mosdns enable 2>/dev/null
 	/etc/init.d/mosdns running 2>/dev/null || /etc/init.d/mosdns start 2>/dev/null
@@ -379,7 +394,7 @@ fi
 exit 0
 EOF
 	chmod +x "$UDIR/99-zz-mosdns-enable"
-	echo "[5] G7716V6: Docker config/data/network cleanup + OAF service enabled + MosDNS default config enabled"
+	echo "[5] G7716V6: Docker cleanup + OAF service enabled + MosDNS v5 default config enabled"
 fi
 
 echo "===== Inject ZWRT done ====="

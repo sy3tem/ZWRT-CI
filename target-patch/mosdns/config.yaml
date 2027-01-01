@@ -1,0 +1,49 @@
+# MosDNS v5 default configuration for ZWRT-G7716V6-ATH12K.
+# Listens on loopback only; dnsmasq is not redirected to it.
+log:
+  level: error
+  file: ''
+
+plugins:
+  - tag: cache
+    type: cache
+    args:
+      size: 1024
+
+  - tag: forward_dns
+    type: forward
+    args:
+      upstreams:
+        - addr: https://1.12.12.12/dns-query
+
+  - tag: main_sequence
+    type: sequence
+    args:
+      - exec: $cache
+      - matches: has_resp
+        exec: accept
+      - exec: $forward_dns
+
+  - tag: udp_server_v4
+    type: udp_server
+    args:
+      entry: main_sequence
+      listen: 127.0.0.1:6052
+
+  - tag: tcp_server_v4
+    type: tcp_server
+    args:
+      entry: main_sequence
+      listen: 127.0.0.1:6052
+
+  - tag: udp_server_v6
+    type: udp_server
+    args:
+      entry: main_sequence
+      listen: '[::1]:6052'
+
+  - tag: tcp_server_v6
+    type: tcp_server
+    args:
+      entry: main_sequence
+      listen: '[::1]:6052'
