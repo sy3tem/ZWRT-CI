@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # ZTE ZX279133 / ZX279132 (ZWRT) 编译矩阵。
 #
-# Targets : G7615AV5 / G7615V2 / G100S / G100P（原生 mt76）/ G7716V6（ath12k, 实验）
+# Targets : G7615AV5 / G7615V2 / G100S / G100P（原生 mt76）/ G7716V6（ath12k, 实验）/ F7015TV3（无 Wi-Fi, NOWIFI）
 # Source  : fxfall/ZWRT @ master
 # Config  : Config/GENERAL.txt + Config/ZWRT-<设备>.txt
 # Patch   : target-patch/zwrt/* —— 由 Scripts/Inject-ZTE.sh 注入源码树

@@ -186,25 +186,33 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	# ---- Wi-Fi 隔离（2026-12-03 反馈）------------------------------------
 	# 不带 Wi-Fi 的机型（HX5 这类光猫没有无线）不能把无线栈编进镜像：无线驱动
 	# 一加载就会去碰 PCIe 根复合体，在没 Wi-Fi 的板子上探测就是挂死。
-	# 配置名里带 wifi / g7615v2 的才算「有 Wi-Fi 的机型」。
+	# 配置名里带 MT76 / ATH12K / -WIFI 的才算「有 Wi-Fi 的机型」；*NOWIFI* 名字里
+	# 同样含 WIFI 子串，必须先识别为无 Wi-Fi 变体并继续做隔离检查。
+	wifi_check=1
 	case "${WRT_CONFIG^^}" in
-	*WIFI*|*MT76*|*ATH12K*)
+	*NOWIFI*) ;;
+	*WIFI*|*MT76*|*ATH12K*) wifi_check=0 ;;
+	esac
+	if [ "$wifi_check" = 0 ]; then
 		echo "post-defconfig: ${WRT_CONFIG} 是 Wi-Fi 机型，跳过无线隔离检查"
-		;;
-	*)
+	else
 		wifi_bad=""
 		for sym in kmod-mac80211 kmod-cfg80211 kmod-mt76-core kmod-mt76-connac \
-			kmod-mt7915e kmod-mt7916-firmware kmod-zte-mt7916-mtwifi \
-			zte-mtwifi-support wifi-scripts hostapd wpad-openssl wpad-basic-mbedtls; do
+			kmod-mt7915e kmod-mt7916-firmware kmod-mt7996e kmod-mt7996-firmware \
+			kmod-mt7990-firmware kmod-zte-nnp-wed kmod-zte-mt7916-mtwifi \
+			zte-mtwifi-support zte-wlan-caldata wifi-scripts hostapd hostapd-common \
+			wpad-openssl wpad-mbedtls wpad-basic-mbedtls wpa-supplicant iw iwinfo \
+			wireless-regdb ucode-mod-nl80211 zmeshd zmeshd-ir zmesh-ctl \
+			zmesh-backhaul zmesh-agent luci-app-zmesh prplmesh prplmesh-helper; do
 			grep -q "^CONFIG_PACKAGE_${sym}=y" .config && wifi_bad="$wifi_bad $sym"
+			printf '%s' "$devpkgs" | grep -qE "(^|[ \"])${sym}([ \"\$]|$)" && wifi_bad="$wifi_bad $sym(device)"
 		done
 		if [ -n "$wifi_bad" ]; then
 			echo "::error::不带 Wi-Fi 的 ZTE 机型编进了无线包:$wifi_bad"
 			exit 1
 		fi
 		echo "post-defconfig: 无线隔离 OK（无 Wi-Fi 机型未编入任何无线栈）"
-		;;
-	esac
+	fi
 
 	# ---- 全系统一 ZWRT 主题 ---------------------------------------------
 	# 清掉上游默认带入的其它主题/旧的 Vantage 仪表盘包，避免无用编译。

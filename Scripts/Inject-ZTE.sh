@@ -116,6 +116,9 @@ done
 #   pcie-zx279133.c:1:5: error: expected identifier or '(' before '-' token
 # 上游 242 内容一变也会重演。这里直接验落盘结果，不等 C 编译器来告诉我们。
 case "$CFG_LC" in
+*nowifi*)
+	echo "[1d] 无 Wi-Fi 机型，跳过 242 pcie 段校验"
+	;;
 *wifi*)
 	P242="./target/linux/zte/patches-7.3/242-pci-zx279133-pcie.patch"
 	if [ -f "$P242" ]; then
@@ -255,6 +258,7 @@ case "$board" in
 zte,g7615v2) product="ZXHN G7615V2" ;;
 zte,g7716v6) product="ZXHN G7716V6" ;;
 zte,g100p-17n3-256m) product="ZTE ZXEN G100P-17N3" ;;
+zte,f7015tv3) product="ZXHN F7015TV3" ;;
 zte,g7615*)  product="ZXHN G7615" ;;
 *) exit 0 ;;
 esac
@@ -265,13 +269,11 @@ chmod +x "$UDIR/98-zte-product-name"
 echo "[2c] 98-zte-product-name installed"
 
 # P4：出厂 .dat 只有 SSID1=，驱动不认；同时写 SSID= 才会出现在 beacon 里。
-# 只在闭源 mtwifi 变体上装（配置名含 wifi 且不含 mt76）。
+# 只在闭源 mtwifi 变体上装（配置名含 wifi，且不含 mt76 / nowifi）。
 case "$CFG_LC" in
+*mt76*|*nowifi*) : ;;
 *wifi*)
-	case "$CFG_LC" in
-	*mt76*) : ;;
-	*)
-		cat > "$UDIR/97-zte-mtwifi-ssid" <<'EOF'
+	cat > "$UDIR/97-zte-mtwifi-ssid" <<'EOF'
 #!/bin/sh
 fixed=0
 for f in /etc/wireless/mediatek/*.dat /etc/wireless/*.dat; do
@@ -287,10 +289,8 @@ done
 rmmod mt_wifi 2>/dev/null; modprobe mt_wifi 2>/dev/null
 exit 0
 EOF
-		chmod +x "$UDIR/97-zte-mtwifi-ssid"
-		echo "[2c] 97-zte-mtwifi-ssid installed (vendor mtwifi only)"
-		;;
-	esac
+	chmod +x "$UDIR/97-zte-mtwifi-ssid"
+	echo "[2c] 97-zte-mtwifi-ssid installed (vendor mtwifi only)"
 	;;
 esac
 
