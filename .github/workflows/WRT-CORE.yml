@@ -563,14 +563,28 @@ jobs:
               done
             fi
 
-            # G7716V6 单独启用 Docker、移除 Nikki/Mihomo：按机型验收，不影响其他机型
+            # G7716V6 移除 Docker、OAF 与 Nikki/Mihomo，加入 MosDNS：按机型验收，不影响其他机型
             if [ "$WRT_CONFIG" = "ZWRT-G7716V6-ATH12K" ]; then
               for PKG in docker dockerd containerd runc tini docker-compose \
                          luci-app-dockerman luci-i18n-dockerman-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::G7716V6 should not ship Docker package: $PKG"
+                  rc=1
+                fi
+              done
+              # OAF 与 NPU 加速冲突：G7716V6 不内置 OAF，包和内核模块都不得回到镜像。
+              for PKG in appfilter kmod-oaf luci-app-oaf luci-i18n-oaf-zh-cn open-app-filter; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::G7716V6 should not ship OAF package: $PKG"
+                  rc=1
+                fi
+              done
+              # MosDNS 默认配置只需 ca-bundle（由包依赖带入），不再拉 geo 数据包。
+              for PKG in mosdns; do
+                if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else
-                  echo "::error file=$MAN::G7716V6 expected Docker package missing: $PKG"
+                  echo "::error file=$MAN::G7716V6 expected MosDNS package missing: $PKG"
                   rc=1
                 fi
               done

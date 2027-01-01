@@ -98,7 +98,12 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 		exit 1
 	fi
 	if ( cd "$PKG_PATH/luci-app-vantage" && patch -p1 --forward < "$VANTAGE_APP_PATCH" ); then
+		# 新增的 App/品牌图标是二进制资产，patch 不能携带，按目录覆盖进包内
+		if [ -d "$GITHUB_WORKSPACE/target-patch/vantage/assets/luci-app-vantage" ]; then
+			cp -a "$GITHUB_WORKSPACE/target-patch/vantage/assets/luci-app-vantage/." "$PKG_PATH/luci-app-vantage/"
+		fi
 		chmod 755 "$PKG_PATH/luci-app-vantage/root/usr/libexec/rpcd/luci.vantage.pon"
+		chmod 755 "$PKG_PATH/luci-app-vantage/root/etc/hotplug.d/dhcp/90-vantage-dhcp-fp"
 		echo "vantage G7716V6 PON/FTTR dashboard patch applied"
 	else
 		echo "::error::vantage dashboard patch failed"

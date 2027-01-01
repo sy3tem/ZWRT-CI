@@ -1,6 +1,15 @@
 diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/resources/menu-vantage.js
---- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-29 14:35:01.831465800 +0800
-+++ b/htdocs/luci-static/resources/menu-vantage.js	2026-12-31 15:56:10.416682400 +0800
+--- a/htdocs/luci-static/resources/menu-vantage.js	2026-12-30 15:18:17.547549400 +0800
++++ b/htdocs/luci-static/resources/menu-vantage.js	2027-01-01 18:18:04.500807900 +0800
+@@ -144,7 +144,7 @@
+ const VIEW_CHARTS = [ 'overlay', 'log', 'mirror', 'mirror-split', 'lanes' ];
+ const VIEW_PATHS = [ 'full', 'compact' ];
+ const VIEW_PROVIDERS = /^(-|[a-z]{1,7}( [a-z]{1,7}){0,2})$/;
+-const VIEW_LAYOUT = /^(default|[a-z]{1,8}:[0-3]:[1-4](:h)?( [a-z]{1,8}:[0-3]:[1-4](:h)?){0,12})$/;
++const VIEW_LAYOUT = /^(default|[a-z]{1,8}:[0-3]:[1-4](:h)?( [a-z]{1,8}:[0-3]:[1-4](:h)?){0,15})$/;
+ /* The palette finds more than pages where someone answers PALETTE_EVENT:
+    the dashboard, while its page is open, with its clients, radios, Wi-Fi
+    networks and interfaces (luci-app-vantage view/vantage/overview.js,
 @@ -1956,6 +1956,8 @@
  
  		const pin = document.getElementById('vt-rail-pin');
@@ -46,7 +55,7 @@ diff -ruN a/htdocs/luci-static/resources/menu-vantage.js b/htdocs/luci-static/re
  
  	/* This browser's alone, so not through setLook: nothing of it is
 diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/vantage.css
---- a/htdocs/luci-static/vantage/vantage.css	2026-12-29 14:35:01.875528400 +0800
+--- a/htdocs/luci-static/vantage/vantage.css	2026-12-30 15:18:17.614642900 +0800
 +++ b/htdocs/luci-static/vantage/vantage.css	2026-12-31 16:06:55.099647300 +0800
 @@ -2374,6 +2374,17 @@
  	opacity: .45; cursor: not-allowed; pointer-events: none;
@@ -222,8 +231,17 @@ diff -ruN a/htdocs/luci-static/vantage/vantage.css b/htdocs/luci-static/vantage/
  	.vt-rail-item:last-child { margin-inline-end: auto; }
  	.vt-rail-link, html[data-rail="pinned"] .vt-rail-link {
 diff -ruN a/ucode/template/themes/vantage/header.ut b/ucode/template/themes/vantage/header.ut
---- a/ucode/template/themes/vantage/header.ut	2026-12-29 14:35:01.892072700 +0800
-+++ b/ucode/template/themes/vantage/header.ut	2026-12-31 15:56:10.418191700 +0800
+--- a/ucode/template/themes/vantage/header.ut	2026-12-30 15:18:17.634235800 +0800
++++ b/ucode/template/themes/vantage/header.ut	2027-01-01 18:18:04.539661600 +0800
+@@ -61,7 +61,7 @@
+ 		/* compiled once a page, not once a layout: ucode compiles a
+ 		   literal each time it is reached, and these counted repeats
+ 		   take milliseconds to compile on a router */
+-		const form = /^(default|[a-z]{1,8}:[0-3]:[1-4](:h)?( [a-z]{1,8}:[0-3]:[1-4](:h)?){0,12})$/;
++		const form = /^(default|[a-z]{1,8}:[0-3]:[1-4](:h)?( [a-z]{1,8}:[0-3]:[1-4](:h)?){0,15})$/;
+ 		let out = [];
+ 		if (authed)
+ 			for (let k in [ 'wide', 'mid', 'narrow', 'wide_wired', 'mid_wired', 'narrow_wired' ]) {
 @@ -167,13 +167,13 @@
  :root { view-transition-name: none; }
  </style>
@@ -244,7 +262,7 @@ diff -ruN a/ucode/template/themes/vantage/header.ut b/ucode/template/themes/vant
  <body class="lang_{{ lang }}{{ authed ? ' vt-auth' : ' vt-anon' }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
  {% if (blank_page): %}
 diff -ruN a/ucode/template/themes/vantage/sysauth.ut b/ucode/template/themes/vantage/sysauth.ut
---- a/ucode/template/themes/vantage/sysauth.ut	2026-12-29 14:35:01.892072700 +0800
+--- a/ucode/template/themes/vantage/sysauth.ut	2026-12-30 15:18:17.634235800 +0800
 +++ b/ucode/template/themes/vantage/sysauth.ut	2026-12-31 15:58:21.726550200 +0800
 @@ -93,16 +93,49 @@
  	r.setAttribute('data-vt-text', p);

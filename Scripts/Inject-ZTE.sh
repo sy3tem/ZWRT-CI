@@ -332,4 +332,73 @@ else
 	exit 1
 fi
 
+# ---- 5) G7716V6: Docker/OAF 清理 + MosDNS + zte-sqm 规则库 ----
+if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
+	# 用户提供的 ZOAF v3 规则库，内置给 zte-sqm 的 NPU 应用识别读取（/etc/sqm-npu/oaf.db）。
+	# 它只是 NPU SQM 的规则数据，不涉及 OpenAppFilter 内核模块或守护进程。
+	install -D -m 644 "$GITHUB_WORKSPACE/target-patch/zte-sqm/oaf.db" ./package/base-files/files/etc/sqm-npu/oaf.db
+	# MosDNS 5.3.3: feed 的 files/config.yaml 是 v4 语法（data_providers/servers），
+	# 5.3.3 会拒绝加载。换成已在同版本二进制上用临时端口验证过的 v5 默认配置。
+	MOSDNS_DEF="./feeds/packages/net/mosdns/files/config.yaml"
+	if [ ! -f "$MOSDNS_DEF" ]; then
+		echo "::error::mosdns feed default config not found: $MOSDNS_DEF"
+		exit 1
+	fi
+	install -m 644 "$GITHUB_WORKSPACE/target-patch/mosdns/config.yaml" "$MOSDNS_DEF"
+	rm -f "$UDIR/98-g7716v6-drop-docker"
+	cat > "$UDIR/98-g7716v6-drop-docker" <<'EOF'
+#!/bin/sh
+# Docker 已从 G7716V6 固件移除：清掉保留配置升级带来的配置与数据目录，
+# 以及旧配置里遗留的 Docker 网络/防火墙段。
+rm -f /etc/config/dockerd /etc/config/docker /etc/config/dockerman
+rm -rf /opt/docker /opt/containerd /var/lib/docker /etc/docker
+CHANGED=0
+if uci -q get network.docker >/dev/null 2>&1; then
+	uci -q delete network.docker
+	CHANGED=1
+fi
+for I in $(uci -q show network 2>/dev/null | sed -n "s/^network\.@device\[\([0-9]*\)\]\.name='docker0'$/\1/p" | sort -rn); do
+	uci -q delete "network.@device[$I]" 2>/dev/null && CHANGED=1
+done
+[ "$CHANGED" = "1" ] && uci -q commit network
+if uci -q get firewall.docker >/dev/null 2>&1; then
+	uci -q delete firewall.docker
+	uci -q commit firewall
+fi
+exit 0
+EOF
+	chmod +x "$UDIR/98-g7716v6-drop-docker"
+	rm -f "$UDIR/98-g7716v6-drop-oaf"
+	cat > "$UDIR/98-g7716v6-drop-oaf" <<'EOF'
+#!/bin/sh
+# OAF 已移除（与 NPU 加速冲突）：清掉保留配置升级带来的 OAF 配置与数据。
+rm -f /etc/config/app_filter /etc/config/appfilter /etc/config/appfilter_whitelist \
+	/etc/config/fwx /etc/config/fwx_dashboard /etc/config/fwx_record \
+	/etc/config/mac_blacklist /etc/config/macfilter \
+	/etc/config/macfilter_whitelist /etc/config/user_info
+rm -rf /etc/fwxd
+exit 0
+EOF
+	chmod +x "$UDIR/98-g7716v6-drop-oaf"
+	rm -f "$UDIR/99-zz-mosdns-enable"
+	cat > "$UDIR/99-zz-mosdns-enable" <<'EOF'
+#!/bin/sh
+# MosDNS: 1.0.67 带的是 v4 旧配置（sha256 见下），5.3.3 无法加载。
+# 用户没改过它时，用新固件只读卷 /rom 里的 v5 默认配置替换（升级保留旧配置）。
+if [ -f /rom/etc/mosdns/config.yaml ]; then
+	if [ ! -f /etc/mosdns/config.yaml ] || [ "$(sha256sum /etc/mosdns/config.yaml | cut -d' ' -f1)" = "d9f766af43a49b8f85169089fc94f6905c94c866ebbd7bc5e18ddc29889e7534" ]; then
+		cp /rom/etc/mosdns/config.yaml /etc/mosdns/config.yaml
+	fi
+fi
+# 使用包内默认配置，首次启动启用并拉起服务
+if [ -x /etc/init.d/mosdns ]; then
+	/etc/init.d/mosdns enable 2>/dev/null
+	/etc/init.d/mosdns running 2>/dev/null || /etc/init.d/mosdns start 2>/dev/null
+fi
+exit 0
+EOF
+	chmod +x "$UDIR/99-zz-mosdns-enable"
+	echo "[5] G7716V6: Docker/OAF cleanup + MosDNS v5 + zte-sqm oaf.db installed"
+fi
+
 echo "===== Inject ZWRT done ====="
