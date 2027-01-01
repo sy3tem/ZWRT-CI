@@ -494,7 +494,7 @@ jobs:
             # master 的原生 NNP 栈（旧内核 NPU 包 kmod-zte-npu / kmod-zte-fnoffload
             # / kmod-zte-direct-ge / kmod-zte-npu-pon 已并入 nnp）
             for PKG in kmod-nnp nnp-firmware zte-core \
-                       npu-qos zte-pon-tools; do
+                       npu-qos zte-pon-tools mosdns; do
               if grep -qE "^$PKG " "$MAN"; then
                 echo "  ok    $PKG"
               else

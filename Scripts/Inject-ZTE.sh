@@ -350,16 +350,8 @@ else
 	exit 1
 fi
 
-# ---- 5) G7716V6: Docker/OAF 清理 + MosDNS ----
+# ---- 5) G7716V6: Docker/OAF 清理 ----
 if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
-	# MosDNS 5.3.3: feed 的 files/config.yaml 是 v4 语法（data_providers/servers），
-	# 5.3.3 会拒绝加载。换成已在同版本二进制上用临时端口验证过的 v5 默认配置。
-	MOSDNS_DEF="./feeds/packages/net/mosdns/files/config.yaml"
-	if [ ! -f "$MOSDNS_DEF" ]; then
-		echo "::error::mosdns feed default config not found: $MOSDNS_DEF"
-		exit 1
-	fi
-	install -m 644 "$GITHUB_WORKSPACE/target-patch/mosdns/config.yaml" "$MOSDNS_DEF"
 	rm -f "$UDIR/98-g7716v6-drop-docker"
 	cat > "$UDIR/98-g7716v6-drop-docker" <<'EOF'
 #!/bin/sh
@@ -395,6 +387,20 @@ rm -rf /etc/fwxd
 exit 0
 EOF
 	chmod +x "$UDIR/98-g7716v6-drop-oaf"
+	echo "[5] G7716V6: Docker/OAF cleanup"
+fi
+
+# ---- 6) MosDNS 5.3.3 v5 default config（全系，GENERAL.txt 已选中 mosdns）----
+# feed 的 files/config.yaml 是 v4 语法（data_providers/servers），5.3.3 会拒绝加载。
+# 换成已在同版本二进制上验证过的 v5 默认配置；仅监听 loopback:6052，不改 dnsmasq
+# 上游，因此与 G100P 的 HomeProxy DNS/分流互不抢占。
+if grep -q '^CONFIG_PACKAGE_mosdns=y' ./.config 2>/dev/null; then
+	MOSDNS_DEF="./feeds/packages/net/mosdns/files/config.yaml"
+	if [ ! -f "$MOSDNS_DEF" ]; then
+		echo "::error::mosdns feed default config not found: $MOSDNS_DEF"
+		exit 1
+	fi
+	install -m 644 "$GITHUB_WORKSPACE/target-patch/mosdns/config.yaml" "$MOSDNS_DEF"
 	rm -f "$UDIR/99-zz-mosdns-enable"
 	cat > "$UDIR/99-zz-mosdns-enable" <<'EOF'
 #!/bin/sh
@@ -413,7 +419,7 @@ fi
 exit 0
 EOF
 	chmod +x "$UDIR/99-zz-mosdns-enable"
-	echo "[5] G7716V6: Docker/OAF cleanup + MosDNS v5"
+	echo "[6] MosDNS v5 default config/enable installed for $WRT_CONFIG"
 fi
 
 echo "===== Inject ZWRT done ====="

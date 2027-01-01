@@ -2,6 +2,7 @@
 
 Patch-based cloud build for [fxfall/ZWRT](https://github.com/fxfall/ZWRT).
 
+- 1.0.71: MosDNS is now selected for every target in `Config/GENERAL.txt`. The v5 default config is tuned for all devices: cache 4096 entries with 1-day lazy cache, concurrent DoH forwarding to 1.12.12.12 and 223.5.5.5, loopback listeners on 127.0.0.1:6052 / [::1]:6052 and automatic first-boot enable. dnsmasq remains for DHCP/local DNS and its upstream is not redirected; G100P HomeProxy DNS redirect/routing stays untouched. The manifest and Post-Defconfig checks require mosdns in every image.
 - 1.0.70: rename the F7015TV3 config from `ZWRT-F7015TV3-NOWIFI` to `ZWRT-F7015TV3` (the hardware has no Wi-Fi, so no special suffix is needed); rebuild all six targets.
 - 1.0.69: all targets switch back to `luci-theme-maofan` (v1.3.6); Vantage theme packages/requirements are no longer selected. G7716V6 and G100P keep their non-theme stacks (MosDNS/OAF cleanup; LXC/HomeProxy). The MaoFan ZTE patch adds a PON homepage (PON card first, the four standard KPI cards stay independent), device brand icons (OUI table), and an active-APP panel reading zte-sqm `app_hits` (no OAF daemon/module). The zte-sqm rule DB is installed globally for every ZWRT target, and `98-zwrt-defaults` now applies to all builds. G100P's DTS display model drops the upstream `(256 MiB NAND)` suffix again (compatible string and internal profile unchanged). Default workflow dispatch now builds all six configs. The old `feat/vantage-1.0.68-mosdns-fix` line is merged into master and its retired branches are removed.
 

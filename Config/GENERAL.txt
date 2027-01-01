@@ -216,6 +216,11 @@ CONFIG_PACKAGE_ucode-mod-math=y
 # kconfig 会自动处理 dnsmasq <-> dnsmasq-full 的互斥。
 CONFIG_PACKAGE_dnsmasq-full=y
 
+#--- MosDNS (all ZWRT targets) -----------------------------------------------
+# DNS cache/forwarder; loopback only (127.0.0.1:6052), dnsmasq stays for DHCP
+# and local names.  On G100P HomeProxy keeps its own DNS redirect/upstream.
+CONFIG_PACKAGE_mosdns=y
+
 #--- ZMesh / Mesh Network (restore Mesh menu; upstream board only pulls prplmesh) ---
 CONFIG_PACKAGE_luci-app-zmesh=y
 CONFIG_PACKAGE_zmeshd=y

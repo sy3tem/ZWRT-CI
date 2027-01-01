@@ -88,7 +88,7 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	# 照样强制安装）。两种写法都认，避免误判。
 	devpkgs="$(grep -h '^CONFIG_TARGET_DEVICE_PACKAGES_' .config 2>/dev/null | tr '\n' ' ')"
 	# 上游 master 已统一为原生 NNP 栈（旧内核 NPU 包不再存在）。
-	for sym in kmod-nnp nnp-firmware zte-core npu-qos zte-pon-tools; do
+	for sym in kmod-nnp nnp-firmware zte-core npu-qos zte-pon-tools mosdns; do
 		grep -q "^CONFIG_PACKAGE_${sym}=y" .config && continue
 		printf '%s' "$devpkgs" | grep -qE "(^|[ \"])${sym}([ \"\$]|$)" && continue
 		missing="$missing $sym"
