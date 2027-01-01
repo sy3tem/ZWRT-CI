@@ -129,8 +129,8 @@ fi
 
 # ---- OAF (OpenAppFilter) for G7716V6：活跃 App 卡片依赖的 fwx/appfilter ubus ---
 # 仅 G7716V6；固定上游 commit，覆盖 feeds/packages 里同名旧版包（否则重复包符号）。
-# 源码在 kernel 7.3.10 上需 3 处兼容（strncpy 已移除、补 netfilter_ipv4.h），见
-# target-patch/vantage/OpenAppFilter-kernel-7.3.patch（已在同内核 7.3.10 树验证可编译）。
+# 源码在 kernel 7.3.10 上需 3 处兼容（strncpy 已移除、补 netfilter_ipv4.h），
+# 在注入时用 sed 修改（已在同内核 7.3.10 树验证可编译）。
 if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
 	OAF_REF="282ea051b10a4c0ffc67037d631793b655c50b9d"
 	OAF_SRC="$TREE_ROOT/.openappfilter-src"
@@ -156,12 +156,14 @@ if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
 		rm -rf "$OAF_SRC"
 		exit 1
 	fi
-	OAF_PATCH="$GITHUB_WORKSPACE/target-patch/vantage/OpenAppFilter-kernel-7.3.patch"
-	if [ ! -f "$OAF_PATCH" ] || ! git -C "$OAF_SRC" apply "$OAF_PATCH"; then
-		echo "::error::OpenAppFilter kernel 7.3 patch failed"
-		rm -rf "$OAF_SRC"
-		exit 1
-	fi
+	# 内核 7.3 兼容（已在同内核 7.3.10 树编译验证）：strncpy 已移除，改用 strscpy 并补
+	# linux/string.h；fwx_client.c 需 netfilter_ipv4.h。直接用 sed，避免跨平台换行上下文差异。
+	for f in oaf/src/fwx_main.c oaf/src/fwx_client_fs.c oaf/src/fwx_utils.c; do
+		sed -i 's/strncpy(/strscpy(/g' "$OAF_SRC/$f"
+		grep -q '#include <linux/string.h>' "$OAF_SRC/$f" || sed -i '0,/#include/s//#include <linux\/string.h>\n#include/' "$OAF_SRC/$f"
+	done
+	f=oaf/src/fwx_client.c
+	grep -q '#include <linux/netfilter_ipv4.h>' "$OAF_SRC/$f" || sed -i '0,/#include/s//#include <linux\/netfilter_ipv4.h>\n#include <linux\/string.h>\n#include/' "$OAF_SRC/$f"
 	mkdir -p "$PKG_PATH/OpenAppFilter"
 	cp -a "$OAF_SRC/oaf" "$OAF_SRC/open-app-filter" "$OAF_SRC/luci-app-oaf" "$PKG_PATH/OpenAppFilter/"
 	rm -rf "$OAF_SRC"
