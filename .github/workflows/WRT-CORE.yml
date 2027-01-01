@@ -545,11 +545,12 @@ jobs:
                 fi
               done
             else
-              for PKG in luci-theme-maofan maofan-data luci-app-maofan; do
+              for PKG in luci-theme-maofan maofan-data luci-app-maofan maofan-stun; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else
-                  echo "::warning file=$MAN::$PKG missing from the image"
+                  echo "::error file=$MAN::MaoFan package missing from the image: $PKG"
+                  rc=1
                 fi
               done
             fi
@@ -596,7 +597,7 @@ jobs:
                   rc=1
                 fi
               done
-              # Vantage 仪表盘直接读 PON/FTTR（jq）；CPU 调频页可选全部 OPP；
+              # MaoFan 首页直接读 PON/FTTR（jq）；CPU 调频页可选全部 OPP；
               # 独立 PON 概览与 coremark 跑分不得再回到镜像。
               for PKG in jq luci-app-cpufreq luci-i18n-cpufreq-zh-cn maofan-stun; do
                 if grep -qE "^$PKG " "$MAN"; then

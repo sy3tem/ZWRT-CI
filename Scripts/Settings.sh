@@ -6,7 +6,7 @@
 # Receives WRT_CONFIG / WRT_TARGET via env.
 
 # ---- default theme + IP + hostname + timezone ----
-# 本仓库只维护 ZTE(ZWRT) 设备；WRT_THEME 默认 maofan，G7716V6 / G100P 为 vantage。
+# 本仓库只维护 ZTE(ZWRT) 设备；所有机型统一 WRT_THEME=maofan。
 sed -i "/attendedsysupgrade/d" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
 sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" $(find ./feeds/luci/collections/ -type f -name "Makefile" 2>/dev/null) 2>/dev/null
 sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $(find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" 2>/dev/null) 2>/dev/null

@@ -8,7 +8,7 @@
 #   target-patch/zwrt/*.patch   按文件名顺序 git apply；补丁是上游对齐的增量
 #   target-patch/zwrt/<file>    同一个文件的副本，补丁打不上时做文件级兜底
 #
-# 目前主题相关：首启默认主题由 WRT_THEME 决定（G7716V6 / G100P=Vantage，其余=MaoFan）。
+# 目前主题相关：所有 ZTE 机型统一首启默认 luci-theme-maofan（WRT_THEME=maofan）。
 # 上游改了那个目录的写法时，补丁会失败，这里退回直接铺文件，并打 warning ——
 # 编译不因此中断，但日志里会明确提示去看一眼。
 #
@@ -35,6 +35,21 @@ if [ -f "$G100P_HYF_PATCH" ]; then
 	install -D -m 644 "$G100P_HYF_PATCH" ./target/linux/zte/patches-7.3/191-mtd-g100p-hyf2gq4utacae-readonly.patch
 	echo "[0] G100P HYF2GQ4UTACAE 只读补丁已铺入"
 fi
+
+# ---- G100P 显示型号：去掉上游 DTS 的 "(256 MiB NAND)" 后缀（用户要求）----
+# 只改显示 model；machine compatible "zte,g100p-17n3-256m" 与内部 profile 保持
+# 不变，sysupgrade 兼容性/升级匹配仍按上游标识。
+G100P_DTS_DIR="./target/linux/zte/files/arch/arm64/boot/dts/zte"
+for dts in "$G100P_DTS_DIR/zx279133-zte-g100p-17n3-256m.dts" "$G100P_DTS_DIR/zx279133-zte-g100p-17n3-256m-nowifi.dts"; do
+	[ -f "$dts" ] || continue
+	sed -i -E 's/model = "ZTE ZXEN G100P-17N3 \(256 MiB NAND\)( NoWiFi)?";/model = "ZTE ZXEN G100P-17N3\1";/' "$dts"
+done
+if [ -f "$G100P_DTS_DIR/zx279133-zte-g100p-17n3-256m.dts" ] && \
+   ! grep -q 'model = "ZTE ZXEN G100P-17N3";' "$G100P_DTS_DIR/zx279133-zte-g100p-17n3-256m.dts"; then
+	echo "::error::G100P DTS 显示型号仍带 256 MiB NAND 后缀（上游格式变化？）"
+	exit 1
+fi
+echo "[0] G100P 显示型号已去掉 256 MiB NAND 后缀（compatible 不变）"
 # mt76 2026-12-09 的 mt7996 与 backports 6.18.67 的兼容（SCS/TTLM/EPCS/
 # BWTW/TX_BLOCKED 等）已由上游 9ed68e89 (#807) 新增的 mt76 补丁 317 接管，
 # 本地不再叠加 0092/800 覆盖补丁（会与 317 冲突，且缺少 TX_BLOCKED 保护）。
@@ -154,38 +169,41 @@ if [ -d ./tmp ]; then
 	echo "[1] 清掉 tmp/.targetinfo + tmp/info（设备元数据会重新生成）"
 fi
 
-# ---- 2) 兜底 + 校验：首启默认主题（Vantage / MaoFan）----
-# G7716V6 的 Vantage 首启脚本使用独立文件名，保留配置升级时也会执行。
+# ---- 2) 兜底 + 校验：首启默认主题 = MaoFan（所有 ZTE 机型统一）----
 mkdir -p "$ZTE_UD"
-if [ "${WRT_THEME:-maofan}" = "vantage" ]; then
-	THEME_NAME="vantage"
-	THEME_MARKER="vantage-v1"
-	THEME_TEMPLATE="$TPL/99-zx279133-theme-vantage-ci"
-	THEME_TARGET="$ZTE_UD/99-zx279133-theme-vantage"
-	# 同名的旧默认主题（MaoFan / Footstrap）不再带进 Vantage 镜像。
-	rm -f "$THEME_UD" "$ZTE_UD/99-zx279133-theme-footstrap"
-else
-	THEME_NAME="maofan"
-	THEME_MARKER="maofan-v1"
-	THEME_TEMPLATE="$TPL/99-zx279133-theme-ci"
-	THEME_TARGET="$THEME_UD"
-fi
+THEME_NAME="maofan"
+THEME_MARKER="maofan-v1"
+THEME_TEMPLATE="$TPL/99-zx279133-theme-ci"
+THEME_TARGET="$THEME_UD"
+# 旧 Vantage / Footstrap 默认脚本不再进入镜像（保留配置升级时 99-zx279133-theme-ci
+# 会把仍指向 Vantage 的默认主题切回 MaoFan）。
+rm -f "$ZTE_UD/99-zx279133-theme-vantage" "$ZTE_UD/99-zx279133-theme-footstrap"
 if [ ! -f "$THEME_TARGET" ] || ! grep -q "$THEME_MARKER" "$THEME_TARGET"; then
 	install -D -m 755 "$THEME_TEMPLATE" "$THEME_TARGET"
 	echo "[2] $(basename "$THEME_TARGET") 已铺入（文件级兜底）"
-
-# ---- 98-zwrt-defaults: sqm-npu / bbr / wifi defaults ----
-if [ -f "$TPL/98-zwrt-defaults" ]; then
-	install -D -m 755 "$TPL/98-zwrt-defaults" "$UDIR/98-zwrt-defaults"
-	echo "[2b] 98-zwrt-defaults installed"
-fi
-
 fi
 if grep -q "$THEME_MARKER" "$THEME_TARGET"; then
 	echo "[2] 默认主题 = luci-theme-$THEME_NAME（首启覆盖上游的 Design）"
 else
 	echo "::error::默认主题没改成 luci-theme-$THEME_NAME"
 	exit 1
+fi
+
+# ---- 2a) zte-sqm 应用识别规则库：所有 ZWRT 机型全局内置 ----------------
+# 这是 NPU 智能流控（zte-sqm / sqm-npu）读取的 oaf.db 规则数据，不是
+# OpenAppFilter 插件，不需要 oafd / 内核模块。活跃应用板块不依赖 OAF。
+if [ -f "$GITHUB_WORKSPACE/target-patch/zte-sqm/oaf.db" ]; then
+	install -D -m 644 "$GITHUB_WORKSPACE/target-patch/zte-sqm/oaf.db" ./package/base-files/files/etc/sqm-npu/oaf.db
+	echo "[2a] zte-sqm app rules embedded for all devices (/etc/sqm-npu/oaf.db)"
+else
+	echo "::error::target-patch/zte-sqm/oaf.db missing; refusing to build without app rules"
+	exit 1
+fi
+
+# ---- 2b) 98-zwrt-defaults: sqm-npu / bbr / wifi defaults（所有机型）----
+if [ -f "$TPL/98-zwrt-defaults" ]; then
+	install -D -m 755 "$TPL/98-zwrt-defaults" "$UDIR/98-zwrt-defaults"
+	echo "[2b] 98-zwrt-defaults installed"
 fi
 
 # ---- 2c) G7716V6：Docker 在 overlay/UBIFS 根上使用 VFS 存储驱动 ------------
@@ -332,11 +350,8 @@ else
 	exit 1
 fi
 
-# ---- 5) G7716V6: Docker/OAF 清理 + MosDNS + zte-sqm 规则库 ----
+# ---- 5) G7716V6: Docker/OAF 清理 + MosDNS ----
 if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ]; then
-	# 用户提供的 ZOAF v3 规则库，内置给 zte-sqm 的 NPU 应用识别读取（/etc/sqm-npu/oaf.db）。
-	# 它只是 NPU SQM 的规则数据，不涉及 OpenAppFilter 内核模块或守护进程。
-	install -D -m 644 "$GITHUB_WORKSPACE/target-patch/zte-sqm/oaf.db" ./package/base-files/files/etc/sqm-npu/oaf.db
 	# MosDNS 5.3.3: feed 的 files/config.yaml 是 v4 语法（data_providers/servers），
 	# 5.3.3 会拒绝加载。换成已在同版本二进制上用临时端口验证过的 v5 默认配置。
 	MOSDNS_DEF="./feeds/packages/net/mosdns/files/config.yaml"
@@ -398,7 +413,7 @@ fi
 exit 0
 EOF
 	chmod +x "$UDIR/99-zz-mosdns-enable"
-	echo "[5] G7716V6: Docker/OAF cleanup + MosDNS v5 + zte-sqm oaf.db installed"
+	echo "[5] G7716V6: Docker/OAF cleanup + MosDNS v5"
 fi
 
 echo "===== Inject ZWRT done ====="

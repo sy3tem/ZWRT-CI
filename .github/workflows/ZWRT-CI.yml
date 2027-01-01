@@ -5,7 +5,7 @@
 # Source  : fxfall/ZWRT @ master
 # Config  : Config/GENERAL.txt + Config/ZWRT-<设备>.txt
 # Patch   : target-patch/zwrt/* —— 由 Scripts/Inject-ZTE.sh 注入源码树
-# Theme   : G7716V6 / G100P 用 luci-theme-vantage（OLED 蓝）+ 自带仪表盘；其余机型 luci-theme-maofan
+# Theme   : 所有机型统一 luci-theme-maofan（含 ZTE PON 首页、品牌图标、活跃 APP）
 #
 name: ZWRT-CI
 
@@ -39,14 +39,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        CONFIG: ${{ fromJSON(inputs.CONFIGS || '["ZWRT-G7615AV5-MT76","ZWRT-G7615V2-MT76"]') }}
+        CONFIG: ${{ fromJSON(inputs.CONFIGS || '["ZWRT-G7615AV5-MT76","ZWRT-G7615V2-MT76","ZWRT-G100S-MT76","ZWRT-G100P-MT76","ZWRT-G7716V6-ATH12K","ZWRT-F7015TV3-NOWIFI"]') }}
         SOURCE: [fxfall/ZWRT]
         BRANCH: [master]
 
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       WRT_CONFIG: ${{matrix.CONFIG}}
-      WRT_THEME: ${{ (matrix.CONFIG == 'ZWRT-G7716V6-ATH12K' || matrix.CONFIG == 'ZWRT-G100P-MT76') && 'vantage' || 'maofan' }}
+      WRT_THEME: maofan
       WRT_NAME: ImmortalWrt
       WRT_SSID: ZWRT
       WRT_WORD: '12345678'

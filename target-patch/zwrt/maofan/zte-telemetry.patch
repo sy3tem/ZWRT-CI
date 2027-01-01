@@ -1,229 +1,226 @@
---- a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css
-+++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css
-@@ -5014,3 +5014,203 @@ html[data-darkmode="true"] .mf-sort-menu {
- 		justify-content: flex-end;
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css maofan-b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css
+--- a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css	2026-12-29 19:21:08.000000000 +0800
++++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.css	2027-01-02 00:32:48.267681800 +0800
+@@ -5175,3 +5175,170 @@
+ 		grid-template-columns: minmax(0, 1fr);
  	}
  }
 +
-+/* ZWRT-CI: 4 equal top KPI cards. 实时速率 shows both directions in one card. */
-+.mf-kpi-rates {
-+	padding: 16px 18px;
-+}
-+.mf-kpi-pon .mf-kpi-val {
-+	align-items: center;
-+	justify-content: flex-start;
-+	min-height: 30px;
-+	margin-bottom: 2px;
-+}
-+.mf-kpi-pon .mf-pon-val {
-+	justify-content: flex-start;
-+	width: 100%;
-+}
-+.mf-rate-pair {
-+	display: flex;
-+	flex-direction: column;
-+	gap: 2px;
-+}
-+.mf-rate-item {
-+	display: flex;
-+	flex-direction: row;
-+	align-items: center;
-+	justify-content: space-between;
-+	gap: 10px;
-+	min-width: 0;
-+}
-+.mf-rate-item + .mf-rate-item {
-+	border-top: 1px solid var(--mf-border);
-+	padding-top: 2px;
-+}
-+.mf-rate-item .mf-kpi-head {
-+	margin-bottom: 0;
-+	gap: 6px;
-+	flex: none;
-+}
-+.mf-rate-item .mf-kpi-val {
-+	min-height: 0;
-+	margin: 0;
-+	justify-content: flex-end;
-+	flex: 1;
-+}
-+.mf-rate-item .mf-kpi-title {
-+	font-size: 12.5px;
-+}
-+.mf-rate-item .mf-kpi-num {
-+	font-size: 21px;
-+	letter-spacing: -.3px;
-+}
-+.mf-rate-item .mf-kpi-unit {
-+	font-size: 12px;
-+}
-+@media (max-width: 520px) {
-+	.mf-kpi-rates {
-+		padding: 13px 14px;
-+	}
-+}
-+
-+/* ZWRT-CI: richer PON status card — state tone plus visible DDM telemetry. */
-+.mf-kpi-pon {
++/* ===== Custom PON homepage variant (preview) ===== */
++.mf-pon-card {
 +	--mf-pon-tone: var(--mf-muted-fg);
-+	--mf-pon-soft: var(--mf-muted-bg);
-+	justify-content: flex-start;
-+	gap: 4px;
-+	background: linear-gradient(180deg, var(--mf-pon-soft) 0, var(--mf-card) 62%);
-+	border-top-color: var(--mf-pon-tone);
++	margin-bottom: 16px;
++	padding: 14px 20px 12px;
++	border-left: 3px solid var(--mf-pon-tone);
 +}
-+.mf-kpi-pon.mf-pon-ok {
-+	--mf-pon-tone: var(--mf-ok-fg);
-+	--mf-pon-soft: var(--mf-ok-bg);
++.mf-pon-card.mf-pon-ok { --mf-pon-tone: var(--mf-ok-fg); }
++.mf-pon-card.mf-pon-warn { --mf-pon-tone: var(--mf-warn-fg); }
++.mf-pon-card.mf-pon-danger { --mf-pon-tone: var(--mf-danger-fg); }
++.mf-pon-head {
++	margin-bottom: 12px;
++	align-items: center;
 +}
-+.mf-kpi-pon.mf-pon-warn {
-+	--mf-pon-tone: var(--mf-warn-fg);
-+	--mf-pon-soft: var(--mf-warn-bg);
-+}
-+.mf-kpi-pon.mf-pon-danger {
-+	--mf-pon-tone: var(--mf-danger-fg);
-+	--mf-pon-soft: var(--mf-danger-bg);
-+}
-+.mf-kpi-pon .mf-kpi-head {
-+	margin-bottom: 2px;
-+}
-+.mf-kpi-pon .mf-kpi-val {
-+	margin: 0;
-+	min-height: 0;
-+	justify-content: flex-start;
-+	align-items: stretch;
-+}
-+.mf-kpi-pon .mf-pon-val {
-+	display: flex;
-+	flex-direction: column;
-+	align-items: stretch;
-+	gap: 4px;
-+}
-+.mf-pon-summary {
-+	display: flex;
-+	align-items: baseline;
++.mf-pon-head .mf-card-title-left {
 +	flex-wrap: wrap;
-+	column-gap: 8px;
-+	row-gap: 1px;
++	gap: 8px;
 +}
-+.mf-pon-state {
++.mf-pon-chips {
 +	display: inline-flex;
 +	align-items: center;
-+	gap: 7px;
-+	color: var(--mf-pon-tone);
-+	font-size: 20px;
-+	font-weight: 700;
-+	line-height: 1.2;
-+	white-space: nowrap;
-+}
-+.mf-pon-state::before {
-+	content: "";
-+	flex: none;
-+	width: 8px;
-+	height: 8px;
-+	border-radius: 50%;
-+	background: currentColor;
-+}
-+.mf-pon-mode {
-+	color: var(--mf-muted);
-+	font-size: 11px;
-+	font-weight: 500;
-+	white-space: nowrap;
-+}
-+.mf-pon-code {
-+	color: var(--mf-pon-tone);
-+	font-size: 11px;
-+	font-weight: 700;
-+	white-space: nowrap;
++	gap: 6px;
++	flex-wrap: wrap;
 +}
 +.mf-pon-hint {
-+	color: var(--mf-muted);
-+	font-size: 11.5px;
-+	line-height: 1.4;
++	color: var(--mf-pon-tone);
++	font-weight: 600;
++	white-space: nowrap;
 +}
-+.mf-pon-powers {
++.mf-pon-metrics {
++	display: grid;
++	grid-template-columns: repeat(5, minmax(0, 1fr));
++	border-top: 1px solid var(--mf-border);
++	padding-top: 11px;
++}
++.mf-pon-metric {
 +	display: flex;
-+	flex-wrap: wrap;
 +	align-items: baseline;
-+	column-gap: 10px;
-+	row-gap: 1px;
++	gap: 10px;
++	padding: 0 16px;
++	min-width: 0;
++	white-space: nowrap;
 +}
-+.mf-pon-measure {
++.mf-pon-metric:first-child { padding-left: 0; }
++.mf-pon-metric + .mf-pon-metric { border-left: 1px solid var(--mf-border); }
++.mf-pon-k {
++	font-size: 12px;
++	color: var(--mf-muted);
++}
++.mf-pon-kv {
 +	display: inline-flex;
 +	align-items: baseline;
 +	gap: 3px;
-+	line-height: 1.35;
-+	white-space: nowrap;
++	min-width: 0;
++}
++.mf-pon-v {
++	font-size: 17px;
++	font-weight: 650;
++	line-height: 1.2;
++	color: var(--mf-ink);
 +	font-variant-numeric: tabular-nums;
 +}
-+.mf-pon-measure-k {
-+	color: var(--mf-muted);
-+	font-size: 10.5px;
-+}
-+.mf-pon-measure-v {
-+	color: var(--mf-ink);
-+	font-size: 13px;
-+	font-weight: 700;
-+}
-+.mf-pon-measure-u {
-+	color: var(--mf-muted);
-+	font-size: 10.5px;
-+}
-+.mf-pon-measure.is-warn .mf-pon-measure-v {
-+	color: var(--mf-warn-fg);
-+}
-+.mf-pon-measure.is-danger .mf-pon-measure-v {
-+	color: var(--mf-danger-fg);
-+}
-+.mf-pon-tech {
-+	color: var(--mf-muted);
++.mf-pon-v.is-warn { color: var(--mf-warn-fg); }
++.mf-pon-v.is-danger { color: var(--mf-danger-fg); }
++.mf-pon-u {
 +	font-size: 11px;
-+	line-height: 1.4;
++	color: var(--mf-muted);
 +}
-+.mf-pon-tech-item {
++.mf-apps-card {
++	margin-top: 16px;
++	margin-bottom: 0;
++	padding: 14px 20px 16px;
++}
++.mf-apps-card .mf-card-head {
++	margin-bottom: 12px;
++}
++.mf-apps-note {
++	font-size: 12px;
++	color: var(--mf-muted);
++}
++.mf-apps-grid {
++	display: grid;
++	grid-template-columns: repeat(8, minmax(0, 1fr));
++	gap: 10px;
++}
++.mf-app-item {
++	display: flex;
++	flex-direction: column;
++	align-items: center;
++	gap: 8px;
++	padding: 12px 8px 10px;
++	min-width: 0;
++	border-radius: 14px;
++	background: var(--mf-card-subtle);
++	text-align: center;
++}
++.mf-app-ico {
++	width: 44px;
++	height: 44px;
++	border-radius: 12px;
++	overflow: hidden;
++	display: inline-flex;
++	align-items: center;
++	justify-content: center;
++	background: #fff;
++	box-shadow: var(--mf-shadow);
++	flex: none;
++}
++.mf-app-img {
++	width: 100%;
++	height: 100%;
++	display: block;
++	object-fit: cover;
++}
++.mf-app-meta {
++	display: flex;
++	flex-direction: column;
++	align-items: center;
++	gap: 2px;
++	min-width: 0;
++	max-width: 100%;
++}
++.mf-app-name {
++	font-size: 12px;
++	font-weight: 600;
++	line-height: 1.4;
++	color: var(--mf-ink);
++	max-width: 100%;
++	overflow: hidden;
++	text-overflow: ellipsis;
 +	white-space: nowrap;
 +}
-+@media (max-width: 520px) {
-+	.mf-kpi-pon {
-+		gap: 2px;
-+	}
-+	.mf-kpi-pon .mf-kpi-head {
-+		margin-bottom: 0;
-+	}
-+	.mf-pon-state {
-+		font-size: 18px;
-+		gap: 6px;
-+	}
-+	.mf-pon-mode {
-+		font-size: 10px;
-+	}
-+	.mf-pon-hint {
-+		font-size: 10.5px;
-+	}
-+	.mf-pon-tech {
-+		font-size: 10.5px;
-+	}
++.mf-app-hits {
++	font-size: 11px;
++	color: var(--mf-muted);
++	white-space: nowrap;
 +}
---- a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
-+++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
-@@ -10,6 +10,7 @@ var DEFAULT_VISIBLE_DEVICES = 6;
- var ICONS = {
- 	down: 'M12 5v14M6 13l6 6 6-6',
- 	up: 'M12 19V5M6 11l6-6 6 6',
-+	gauge: 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0',
- 	link: 'M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.2M14 11a5 5 0 0 0-7.07 0L4.8 13.12a5 5 0 0 0 7.07 7.07l1.4-1.4',
- 	nat: 'M12 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM5 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM19 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM10.5 7.5L6.5 16M13.5 7.5l4 8.5',
- 	refresh: 'M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16M16 16h5v5',
-@@ -873,7 +874,7 @@ function mount(root, api) {
++.mf-dev-ico-box.has-brand {
++	background: #ffffff;
++	border-color: rgba(15, 23, 42, 0.08);
++}
++.mf-brand-ico {
++	width: 21px;
++	height: 21px;
++	object-fit: contain;
++	display: block;
++}
++.mf-app-fallback { color: var(--mf-muted); }
++@media (max-width: 1200px) {
++	.mf-apps-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
++	.mf-pon-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
++	.mf-pon-metric { padding: 0 12px; }
++	.mf-pon-metric:nth-child(3n+1) { padding-left: 0; border-left: 0; }
++	.mf-pon-metric:nth-child(3n+2), .mf-pon-metric:nth-child(3n) { border-left: 1px solid var(--mf-border); }
++}
++@media (max-width: 720px) {
++	.mf-pon-card { padding: 13px 14px 12px; }
++	.mf-pon-hint { white-space: normal; }
++	.mf-pon-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
++	.mf-pon-metric { padding: 0 10px; }
++	.mf-pon-metric:nth-child(odd) { padding-left: 0; border-left: 0; }
++	.mf-pon-metric:nth-child(even) { border-left: 1px solid var(--mf-border); }
++	.mf-apps-card { padding: 13px 14px 14px; margin-top: 10px; }
++	.mf-apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++}
++
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js maofan-b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js
+--- a/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js	2026-12-29 19:21:08.000000000 +0800
++++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/dashboard.js	2027-01-02 00:58:58.359622100 +0800
+@@ -80,6 +80,35 @@
+ 	return svg;
+ }
+ 
++var BRAND_NAMES = {
++	apple: 'Apple', sony: 'Sony', synology: 'Synology', xiaomi: '小米', huawei: '华为',
++	zte: '中兴', tplink: 'TP-Link', samsung: '三星', oppo: 'OPPO', vivo: 'vivo', honor: '荣耀',
++	lenovo: '联想', dell: 'Dell', hp: 'HP', asus: '华硕', netgear: 'NETGEAR', nokia: '诺基亚',
++	oneplus: '一加', microsoft: 'Microsoft', google: 'Google', nvidia: 'NVIDIA', intel: 'Intel',
++	mediatek: 'MediaTek', lg: 'LG', tcl: 'TCL', toshiba: 'Toshiba', motorola: 'Motorola',
++	panasonic: 'Panasonic', sharp: 'Sharp', qnap: 'QNAP', ubiquiti: 'Ubiquiti', raspberrypi: 'Raspberry Pi'
++};
++var BRAND_FILES = { zte: 'zte.png' };
++
++function brandLogo(slug, fallbackIconKey) {
++	var s = String(slug || '').toLowerCase();
++	if (!/^[a-z0-9-]+$/.test(s))
++		return null;
++	var file = BRAND_FILES[s] || (s + '.svg');
++	var img = el('img', 'mf-brand-ico');
++	img.src = (typeof L !== 'undefined' && L.resource ? L.resource('maofan/brands/' + file) : '/luci-static/resources/maofan/brands/' + file);
++	img.alt = BRAND_NAMES[s] || s;
++	img.loading = 'lazy';
++	img.onerror = function() {
++		var box = img.parentNode;
++		if (!box)
++			return;
++		box.classList.remove('has-brand');
++		box.replaceChildren(icon(fallbackIconKey || 'devices', 'mf-dev-ico'));
++	};
++	return img;
++}
++
+ function button(text, fn, cls, iconName) {
+ 	var b = el('button', cls || 'mf-btn');
+ 	b.type = 'button';
+@@ -872,7 +901,7 @@
  
  	var css = document.createElement('link');
  	css.rel = 'stylesheet';
 -	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-1';
-+	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-1-zwrt2';
++	css.href = (typeof L !== 'undefined' ? L.resource() : '/resources') + '/maofan/dashboard.css?v=' + VERSION + '-1-pon2';
  	document.head.appendChild(css);
  	root.classList.add('mf-dashboard');
  
-@@ -1413,7 +1414,7 @@ function mount(root, api) {
+@@ -1580,7 +1609,7 @@
  		backupInfoBtn.title = '查看备份说明';
  		backupInfoBtn.appendChild(icon('exclaim', 'mf-set-help-ico'));
  
@@ -232,7 +229,7 @@
  		backupPop.id = 'mf-set-backup-pop';
  		backupPop.setAttribute('role', 'note');
  		backupPop.hidden = true;
-@@ -1926,7 +1927,7 @@ function mount(root, api) {
+@@ -2135,7 +2164,7 @@
  				updateModal.open(latestUpdateInfo);
  		};
  		var topLeft = add(el('div', 'mf-top-left'), [modelEl, updatePill]);
@@ -241,87 +238,7 @@
  			try {
  				await api.reboot();
  			} catch (e) {
-@@ -1953,9 +1954,9 @@ function mount(root, api) {
- 		var errorEl = el('div', 'mf-notice warn', '');
- 		errorEl.style.display = 'none';
- 
--		// 4 KPI metric cards
-+		// 4 KPI cards: download/upload share one card (merged below)
- 		function makeRateCard(title, iconName, colorCls, noteText) {
--			var c = el('section', 'mf-card mf-kpi');
-+			var c = el('section', 'mf-rate-item');
- 			var head = add(el('div', 'mf-kpi-head'), [
- 				icon(iconName, 'mf-kpi-ico ' + colorCls),
- 				el('span', 'mf-kpi-title', title)
-@@ -2172,15 +2173,24 @@ function mount(root, api) {
- 			var numEl = el('span', 'mf-kpi-num ' + colorCls, '—');
- 			var unitEl = el('span', 'mf-kpi-unit', '');
- 			var valWrap = add(el('div', 'mf-kpi-val'), [numEl, unitEl]);
-+			/* ZWRT-CI: WAN actual rx/tx note text is intentionally not shown. */
- 			var noteEl = el('div', 'mf-note', noteText);
--			add(c, [head, valWrap, noteEl]);
-+			add(c, [head, valWrap]);
- 			return { card: c, numEl: numEl, unitEl: unitEl, noteEl: noteEl };
- 		}
- 
- 		// First-paint placeholders only; every render overwrites the notes with
- 		// uplink.rxNote/txNote ("CPE/WAN 实际接收速率") following the active uplink role.
- 		var downCard = makeRateCard('下载速率', 'down', 'mf-down', '实际接收速率');
- 		var upCard = makeRateCard('上传速率', 'up', 'mf-up', '实际发送速率');
-+		var ratesCard = el('section', 'mf-card mf-kpi mf-kpi-rates');
-+		add(ratesCard, [
-+			add(el('div', 'mf-kpi-head'), [
-+				icon('gauge', 'mf-kpi-ico'),
-+				el('span', 'mf-kpi-title', '实时速率')
-+			]),
-+			add(el('div', 'mf-rate-pair'), [downCard.card, upCard.card])
-+		]);
- 
- 		// Connections KPI card (clickable to open live connections monitor)
- 		var connCard = el('section', 'mf-card mf-kpi mf-kpi-clickable');
-@@ -2024,9 +2034,20 @@ function mount(root, api) {
- 		var natFoot = add(el('div', 'mf-nat-foot'), [natNote, natExtLink]);
- 		add(natCard, [natHead, natValWrap, natFoot]);
- 
-+		// 光路状态: top KPI small card (first in the top row).
-+		var ponValEl = el('div', 'mf-pon-val');
-+		var ponCard = add(el('section', 'mf-card mf-kpi mf-kpi-pon'), [
-+			add(el('div', 'mf-kpi-head'), [
-+				icon('globe', 'mf-kpi-ico'),
-+				el('span', 'mf-kpi-title', '光路状态')
-+			]),
-+			add(el('div', 'mf-kpi-val'), [ponValEl])
-+		]);
-+		ponCard.style.display = 'none';
-+
- 		var metrics = add(el('div', 'mf-metrics'), [
--			downCard.card,
--			upCard.card,
-+			ponCard,
-+			ratesCard,
- 			connCard,
- 			natCard
- 		]);
-@@ -2118,17 +2139,13 @@ function mount(root, api) {
- 			row: add(el('div', 'mf-row mf-row-ipv6'), [el('span', 'mf-row-label', 'IPv6'), ipv6ValEl]),
- 			valEl: ipv6ValEl
- 		};
--		var ponValEl = el('div', 'mf-pon-val');
--		var ponRowEl = add(el('div', 'mf-row mf-row-pon'), [el('span', 'mf-row-label', '光路状态'), ponValEl]);
--		ponRowEl.style.display = 'none';
- 		var internetRows = add(el('div', 'mf-internet-rows'), [
- 			wanIpRow.row,
- 			pubIpRow.row,
- 			gwRow.row,
- 			gwLatRow,
- 			dnsRow.row,
--			ipv6Row.row,
--			ponRowEl
-+			ipv6Row.row
- 		]);
- 
- 		add(internetCard, [
-@@ -2331,7 +2348,7 @@ function mount(root, api) {
+@@ -2544,7 +2573,7 @@
  		var featuresWrap = el('div', 'mf-features-row');
  
  		add(hwCard, [
@@ -330,16 +247,266 @@
  			hwCpuRow,
  			hwMemRow,
  			hwStorageRow,
-@@ -2446,7 +2463,7 @@ function mount(root, api) {
- 			gwLatPill: gwLatPill,
- 			dnsEl: dnsRow.valEl,
+@@ -2590,7 +2619,68 @@
+ 			rightBottomCol
+ 		]);
+ 
+-		add(root, [top, statusEl, errorEl, metrics, rowMid, rowBottom, portsCard]);
++		// Custom PON homepage: a compact 光路状态 card below the four standard KPI
++		// cards. It uses MaoFan's own card/typography tokens and only appears when
++		// a PON device is reported by the snapshot.
++		var ponCardEl = el('section', 'mf-card mf-pon-card mf-pon-muted');
++		ponCardEl.style.display = 'none';
++		var ponStateBadge = el('span', 'mf-badge-sm muted', '—');
++		var ponModeChips = el('span', 'mf-pon-chips');
++		var ponHintEl = el('span', 'mf-note mf-pon-hint', '');
++		var ponHead = add(el('div', 'mf-card-head mf-pon-head'), [
++			add(el('div', 'mf-card-title-left'), [
++				icon('globe', 'mf-card-ico'),
++				el('h3', '', '光路状态'),
++				ponStateBadge,
++				ponModeChips
++			]),
++			ponHintEl
++		]);
++		function makePonMetric(label) {
++			var v = el('strong', 'mf-pon-v', '—');
++			var u = el('span', 'mf-pon-u', '');
++			var item = add(el('div', 'mf-pon-metric'), [
++				el('span', 'mf-pon-k', label),
++				add(el('div', 'mf-pon-kv'), [v, u])
++			]);
++			return { item: item, v: v, u: u };
++		}
++		var ponRx = makePonMetric('收光');
++		var ponTx = makePonMetric('发光');
++		var ponTemp = makePonMetric('光模块温度');
++		var ponVolt = makePonMetric('供电电压');
++		var ponBias = makePonMetric('偏置电流');
++		var ponMetricsEl = add(el('div', 'mf-pon-metrics'), [
++			ponRx.item,
++			ponTx.item,
++			ponTemp.item,
++			ponVolt.item,
++			ponBias.item
++		]);
++		add(ponCardEl, [ponHead, ponMetricsEl]);
++
++		// Active apps card: data source is snapshot.active_apps (the ZTE build can
++		// fill it from zte-sqm app_hits; empty state keeps the card harmless).
++		var appsCard = el('section', 'mf-card mf-apps-card');
++		appsCard.style.display = 'none';
++		var appsGridEl = el('div', 'mf-apps-grid');
++		var appsEmptyEl = el('p', 'mf-note mf-empty', '暂无活跃应用数据');
++		appsEmptyEl.style.display = 'none';
++		var appsSourcePill = el('span', 'mf-pill-muted', 'zte-sqm · NPU 应用识别');
++		add(appsCard, [
++			add(el('div', 'mf-card-head'), [
++				add(el('div', 'mf-card-title-left'), [
++					icon('chart', 'mf-card-ico'),
++					el('h3', '', '活跃 APP'),
++					appsSourcePill
++				]),
++				el('span', 'mf-note mf-apps-note', '按应用命中次数排序')
++			]),
++			appsGridEl,
++			appsEmptyEl
++		]);
++
++		add(root, [top, statusEl, errorEl, ponCardEl, metrics, rowMid, rowBottom, appsCard, portsCard]);
+ 
+ 		var overlayHelpers = {
+ 			icon: icon,
+@@ -2661,6 +2751,15 @@
  			ipv6El: ipv6Row.valEl,
--			ponRowEl: ponRowEl,
-+			ponRowEl: ponCard,
+ 			ponRowEl: ponRowEl,
  			ponValEl: ponValEl,
++			ponCardEl: ponCardEl,
++			ponStateBadge: ponStateBadge,
++			ponModeChips: ponModeChips,
++			ponHintEl: ponHintEl,
++			ponRx: ponRx,
++			ponTx: ponTx,
++			ponTemp: ponTemp,
++			ponVolt: ponVolt,
++			ponBias: ponBias,
  			devicesCard: devicesCard,
  			tabOnlineBtn: tabOnlineBtn,
-@@ -3052,7 +3069,7 @@ function mount(root, api) {
+ 			tabOfflineBtn: tabOfflineBtn,
+@@ -2698,7 +2797,10 @@
+ 			featuresWrap: featuresWrap,
+ 			wifiCard: wifiCard,
+ 			wifiListEl: wifiListEl,
+-			quickCard: quickCard
++			quickCard: quickCard,
++			appsCard: appsCard,
++			appsGridEl: appsGridEl,
++			appsEmptyEl: appsEmptyEl
+ 		};
+ 		return ui;
+ 	}
+@@ -2802,15 +2904,26 @@
+ 			var mac = d.client.mac;
+ 			activeMacs.add(mac);
+ 			var newIconKey = d.client.icon || guessDeviceIcon(d.client.name);
++			var newBrand = d.client.brand || null;
+ 			var entry = rowMap.get(mac);
+ 			if (!entry) {
+ 				entry = createDeviceRow(mac, newIconKey);
+ 				rowMap.set(mac, entry);
+ 			}
+ 
+-			if (entry.iconKey !== newIconKey) {
++			if (entry.iconKey !== newIconKey || entry.brandKey !== newBrand) {
+ 				entry.iconKey = newIconKey;
+-				entry.devIcoBox.replaceChildren(icon(newIconKey, 'mf-dev-ico'));
++				entry.brandKey = newBrand;
++				var brandEl = newBrand ? brandLogo(newBrand, newIconKey) : null;
++				if (brandEl) {
++					entry.devIcoBox.replaceChildren(brandEl);
++					entry.devIcoBox.classList.add('has-brand');
++					entry.devIcoBox.title = BRAND_NAMES[String(newBrand).toLowerCase()] || newBrand;
++				} else {
++					entry.devIcoBox.replaceChildren(icon(newIconKey, 'mf-dev-ico'));
++					entry.devIcoBox.classList.remove('has-brand');
++					entry.devIcoBox.removeAttribute('title');
++				}
+ 			}
+ 
+ 			entry.tr.classList.toggle('is-selected', mac === selectedMac);
+@@ -3078,6 +3191,131 @@
+ 		return fallbackDeviceRates;
+ 	}
+ 
++	function setPonMetric(metric, value, unit, digits, plusSign, cls) {
++		if (!metric)
++			return;
++		if (typeof value === 'number' && Number.isFinite(value)) {
++			setText(metric.v, (plusSign && value > 0 ? '+' : '') + value.toFixed(digits));
++			metric.v.className = 'mf-pon-v' + (cls ? ' ' + cls : '');
++			setText(metric.u, unit || '');
++		} else {
++			setText(metric.v, '—');
++			metric.v.className = 'mf-pon-v';
++			setText(metric.u, '');
++		}
++	}
++
++	function updatePonCard(pon) {
++		if (!pon || !pon.device) {
++			ui.ponCardEl.style.display = 'none';
++			return;
++		}
++		var auth = pon.auth_status == null ? -1 : Number(pon.auth_status);
++		var stateNum = pon.onu_state_num == null ? -1 : Number(pon.onu_state_num);
++		var tone = 'danger', heading = '无光信号', hint = '未接光纤或光路中断，请检查入户光纤';
++		if (!pon.optical_signal) {
++			tone = 'danger';
++			heading = '无光信号';
++			hint = '未接光纤或光路中断，请检查入户光纤';
++		} else if (pon.registered) {
++			tone = 'ok';
++			heading = '已注册';
++			hint = (pon.service_ready === false || pon.service_ready === 0 || pon.service_ready === '0')
++				? '等待业务下发' : '业务已就绪';
++		} else if ((auth >= 2 && auth <= 4) || stateNum === 7) {
++			tone = 'danger';
++			heading = '注册失败';
++			if (auth === 2)
++				hint = 'LOID 不存在，请核对 LOID 配置';
++			else if (auth === 3)
++				hint = 'LOID 密码错误，请核对认证密码';
++			else if (auth === 4)
++				hint = 'LOID 冲突，请检查是否有同号设备';
++			else
++				hint = 'ONU 紧急停止 (O7)，请检查注册配置';
++		} else if (pon.tx_enabled === false) {
++			tone = 'warn';
++			heading = '未启用发射';
++			hint = '光口已停用，请检查 PON 配置';
++		} else {
++			tone = 'warn';
++			heading = '注册中';
++			if (stateNum === 4)
++				hint = '正在与局端握手 · O4 测距';
++			else if (stateNum === 3)
++				hint = '正在与局端握手 · O3 序列号';
++			else if (stateNum === 2)
++				hint = '正在与局端握手 · O2 待机';
++			else if (stateNum === 1)
++				hint = '正在与局端握手 · O1 初始';
++			else
++				hint = '正在与局端握手';
++		}
++		ui.ponCardEl.className = 'mf-card mf-pon-card mf-pon-' + tone;
++		ui.ponStateBadge.className = 'mf-badge-sm ' + (tone === 'ok' ? 'ok' : tone);
++		setText(ui.ponStateBadge, heading);
++		ui.ponHintEl.className = 'mf-note mf-pon-hint';
++		setText(ui.ponHintEl, hint);
++		var chips = [];
++		if (pon.mode_label)
++			chips.push(el('span', 'mf-badge-sm info', pon.mode_label));
++		if (pon.speed_label)
++			chips.push(el('span', 'mf-badge-sm muted', pon.speed_label));
++		if (pon.onu_state) {
++			var code = String(pon.onu_state).match(/^O[0-9]+/i);
++			if (code)
++				chips.push(el('span', 'mf-badge-sm ' + (tone === 'ok' ? 'ok' : tone), code[0]));
++		}
++		ui.ponModeChips.replaceChildren.apply(ui.ponModeChips, chips);
++		var rxClass = '';
++		if (typeof pon.rx_power === 'number') {
++			if (pon.rx_power < -27 || pon.rx_power > -6)
++				rxClass = 'is-danger';
++			else if (pon.rx_power < -24 || pon.rx_power > -8)
++				rxClass = 'is-warn';
++		}
++		setPonMetric(ui.ponRx, typeof pon.rx_power === 'number' ? pon.rx_power : null, 'dBm', 2, true, rxClass);
++		setPonMetric(ui.ponTx, typeof pon.tx_power === 'number' ? pon.tx_power : null, 'dBm', 2, true, '');
++		setPonMetric(ui.ponTemp, typeof pon.temperature === 'number' ? pon.temperature : null, '℃', 1, false, '');
++		setPonMetric(ui.ponVolt, typeof pon.voltage === 'number' ? pon.voltage : null, 'V', 2, false, '');
++		setPonMetric(ui.ponBias, typeof pon.tx_bias === 'number' ? pon.tx_bias : null, 'mA', 1, false, '');
++		ui.ponCardEl.style.display = '';
++	}
++
++	function updateAppsCard(s) {
++		var apps = Array.isArray(s.active_apps) ? s.active_apps : [];
++		apps = apps.filter(function(app) { return app && app.name; }).slice(0, 8);
++		ui.appsCard.style.display = '';
++		ui.appsEmptyEl.style.display = apps.length ? 'none' : '';
++		if (!apps.length) {
++			ui.appsGridEl.replaceChildren();
++			return;
++		}
++		var tiles = apps.map(function(app) {
++			var iconBox = el('span', 'mf-app-ico');
++			var id = app.id != null ? String(app.id) : '';
++			if (/^[0-9]+$/.test(id)) {
++				var img = el('img', 'mf-app-img');
++				img.src = (typeof L !== 'undefined' && L.resource ? L.resource('maofan/app_icons/' + id + '.png') : '/luci-static/resources/maofan/app_icons/' + id + '.png');
++				img.alt = '';
++				img.loading = 'lazy';
++				iconBox.appendChild(img);
++			} else {
++				iconBox.appendChild(icon('devices', 'mf-app-fallback'));
++			}
++			var hits = Number(app.hits);
++			var hitsText = Number.isFinite(hits) ? (hits + ' 次命中') : (app.traffic || '—');
++			return add(el('div', 'mf-app-item'), [
++				iconBox,
++				add(el('div', 'mf-app-meta'), [
++					el('strong', 'mf-app-name', app.name),
++					el('span', 'mf-note mf-app-hits', hitsText)
++				])
++			]);
++		});
++		ui.appsGridEl.replaceChildren.apply(ui.appsGridEl, tiles);
++	}
++
+ 	function updateView(s) {
+ 		ensureSkeleton();
+ 		var rates = (s === latest)
+@@ -3266,7 +3504,7 @@
  			var latCls = lat <= 15 ? 'ok' : (lat <= 50 ? 'warn' : 'danger');
  			ui.gwLatPill.className = 'mf-badge-sm mf-gw-lat-pill ' + latCls;
  			setText(ui.gwLatPill, latText);
@@ -348,77 +515,17 @@
  		} else {
  			var gwMiss = activeWan && activeWan.gateway_latency_miss;
  			ui.gwLatPill.className = 'mf-badge-sm muted mf-gw-lat-pill';
-@@ -3127,18 +3144,108 @@ function mount(root, api) {
+@@ -3339,36 +3577,11 @@
+ 			}
+ 		}
  
- 		if (s.pon && s.pon.device) {
- 			var pon = s.pon;
+-		if (s.pon && s.pon.device) {
+-			var pon = s.pon;
 -			var ponStateCls = pon.registered ? 'ok' : (pon.optical_signal ? 'warn' : 'danger');
 -			var ponNodes = [el('span', 'mf-badge-sm ' + ponStateCls, pon.state_label || (pon.registered ? '已注册' : '未注册'))];
-+			var ponAuth = pon.auth_status == null ? -1 : Number(pon.auth_status);
-+			var ponStateNum = pon.onu_state_num == null ? -1 : Number(pon.onu_state_num);
-+			var ponTone = 'danger';
-+			var ponHeading = '无光信号';
-+			var ponHint = '未接光纤或光路中断，请检查入户光纤';
-+
-+			if (!pon.optical_signal) {
-+				ponTone = 'danger';
-+				ponHeading = '无光信号';
-+				ponHint = '未接光纤或光路中断，请检查入户光纤';
-+			} else if (pon.registered) {
-+				ponTone = 'ok';
-+				ponHeading = '已注册';
-+				ponHint = (pon.service_ready === false || pon.service_ready === 0 || pon.service_ready === '0')
-+					? '等待业务下发' : '业务已就绪';
-+			} else if ((ponAuth >= 2 && ponAuth <= 4) || ponStateNum === 7) {
-+				ponTone = 'danger';
-+				ponHeading = '注册失败';
-+				if (ponAuth === 2)
-+					ponHint = 'LOID 不存在，请核对 LOID 配置';
-+				else if (ponAuth === 3)
-+					ponHint = 'LOID 密码错误，请核对认证密码';
-+				else if (ponAuth === 4)
-+					ponHint = 'LOID 冲突，请检查是否有同号设备';
-+				else
-+					ponHint = 'ONU 紧急停止 (O7)，请检查注册配置';
-+			} else if (pon.tx_enabled === false) {
-+				ponTone = 'warn';
-+				ponHeading = '未启用发射';
-+				ponHint = '光口已停用，请检查 PON 配置';
-+			} else {
-+				ponTone = 'warn';
-+				ponHeading = '注册中';
-+				if (ponStateNum === 4)
-+					ponHint = '正在与局端握手 · O4 测距';
-+				else if (ponStateNum === 3)
-+					ponHint = '正在与局端握手 · O3 序列号';
-+				else if (ponStateNum === 2)
-+					ponHint = '正在与局端握手 · O2 待机';
-+				else if (ponStateNum === 1)
-+					ponHint = '正在与局端握手 · O1 初始';
-+				else
-+					ponHint = '正在与局端握手';
-+			}
-+
-+			var ponSummary = add(el('div', 'mf-pon-summary'), [
-+				el('span', 'mf-pon-state', ponHeading)
-+			]);
-+			var ponModeBits = [];
-+			if (pon.mode_label) ponModeBits.push(pon.mode_label);
-+			if (pon.speed_label) ponModeBits.push(pon.speed_label);
-+			if (ponModeBits.length)
-+				ponSummary.appendChild(el('span', 'mf-pon-mode', ponModeBits.join(' · ')));
-+			if (pon.onu_state) {
-+				var ponCode = String(pon.onu_state).match(/^O[0-9]+/i);
-+				if (ponCode) ponSummary.appendChild(el('span', 'mf-pon-code', ponCode[0]));
-+			}
-+
-+			var ponNodes = [
-+				ponSummary,
-+				el('div', 'mf-pon-hint', ponHint)
-+			];
- 			var rxOk = typeof pon.rx_power === 'number';
- 			var txOk = typeof pon.tx_power === 'number';
- 			if (rxOk || txOk) {
+-			var rxOk = typeof pon.rx_power === 'number';
+-			var txOk = typeof pon.tx_power === 'number';
+-			if (rxOk || txOk) {
 -				var pParts = [];
 -				if (rxOk) pParts.push('收 ' + (pon.rx_power > 0 ? '+' : '') + pon.rx_power.toFixed(1));
 -				if (txOk) pParts.push('发 ' + (pon.tx_power > 0 ? '+' : '') + pon.tx_power.toFixed(1));
@@ -426,55 +533,31 @@
 -				if (rxOk && (pon.rx_power < -27 || pon.rx_power > -6)) pCls += ' is-danger';
 -				else if (rxOk && (pon.rx_power < -24 || pon.rx_power > -8)) pCls += ' is-warn';
 -				ponNodes.push(el('span', pCls, pParts.join(' / ') + ' dBm'));
-+				var ponPowerRow = el('div', 'mf-pon-powers');
-+				if (rxOk) {
-+					var rxCls = 'mf-pon-measure';
-+					if (pon.rx_power < -27 || pon.rx_power > -6) rxCls += ' is-danger';
-+					else if (pon.rx_power < -24 || pon.rx_power > -8) rxCls += ' is-warn';
-+					add(ponPowerRow, [
-+						add(el('span', rxCls), [
-+							el('span', 'mf-pon-measure-k', '收光'),
-+							el('span', 'mf-pon-measure-v', (pon.rx_power > 0 ? '+' : '') + pon.rx_power.toFixed(2)),
-+							el('span', 'mf-pon-measure-u', 'dBm')
-+						])
-+					]);
-+				}
-+				if (txOk) {
-+					add(ponPowerRow, [
-+						add(el('span', 'mf-pon-measure'), [
-+							el('span', 'mf-pon-measure-k', '发光'),
-+							el('span', 'mf-pon-measure-v', (pon.tx_power > 0 ? '+' : '') + pon.tx_power.toFixed(2)),
-+							el('span', 'mf-pon-measure-u', 'dBm')
-+						])
-+					]);
-+				}
-+				ponNodes.push(ponPowerRow);
-+			}
-+			var ponTechBits = [];
-+			if (typeof pon.temperature === 'number') ponTechBits.push('温度 ' + pon.temperature.toFixed(1) + '℃');
-+			if (typeof pon.voltage === 'number') ponTechBits.push('电压 ' + pon.voltage.toFixed(2) + ' V');
-+			if (typeof pon.tx_bias === 'number') ponTechBits.push('偏置 ' + pon.tx_bias.toFixed(1) + ' mA');
-+			if (pon.llid != null) ponTechBits.push('LLID ' + pon.llid);
-+			if (pon.bridge) ponTechBits.push('桥接 ' + pon.bridge);
-+			if (ponTechBits.length) {
-+				var ponTechEl = el('div', 'mf-pon-tech');
-+				ponTechBits.forEach(function(bit, i) {
-+					if (i) ponTechEl.appendChild(document.createTextNode(' · '));
-+					ponTechEl.appendChild(el('span', 'mf-pon-tech-item', bit));
-+				});
-+				ponNodes.push(ponTechEl);
- 			}
- 			ui.ponValEl.replaceChildren.apply(ui.ponValEl, ponNodes);
- 			var ponTips = [];
-@@ -3151,6 +3258,7 @@ function mount(root, api) {
- 			if (pon.llid != null) ponTips.push('LLID: ' + pon.llid);
- 			if (pon.bridge) ponTips.push('桥接: ' + pon.bridge);
- 			ui.ponRowEl.title = ponTips.join(' · ');
-+			ui.ponRowEl.className = 'mf-card mf-kpi mf-kpi-pon mf-pon-' + ponTone;
- 			ui.ponRowEl.style.display = '';
- 		} else {
- 			ui.ponRowEl.style.display = 'none';
-@@ -3469,7 +3577,7 @@ function mount(root, api) {
+-			}
+-			ui.ponValEl.replaceChildren.apply(ui.ponValEl, ponNodes);
+-			var ponTips = [];
+-			if (pon.mode_label) ponTips.push('制式: ' + pon.mode_label);
+-			if (rxOk) ponTips.push('收光功率: ' + pon.rx_power.toFixed(2) + ' dBm');
+-			if (txOk) ponTips.push('发光功率: ' + pon.tx_power.toFixed(2) + ' dBm');
+-			if (typeof pon.temperature === 'number') ponTips.push('模块温度: ' + pon.temperature.toFixed(1) + '℃');
+-			if (typeof pon.voltage === 'number') ponTips.push('供电电压: ' + pon.voltage.toFixed(2) + ' V');
+-			if (typeof pon.tx_bias === 'number') ponTips.push('偏置电流: ' + pon.tx_bias.toFixed(1) + ' mA');
+-			if (pon.llid != null) ponTips.push('LLID: ' + pon.llid);
+-			if (pon.bridge) ponTips.push('桥接: ' + pon.bridge);
+-			ui.ponRowEl.title = ponTips.join(' · ');
+-			ui.ponRowEl.style.display = '';
+-		} else {
+-			ui.ponRowEl.style.display = 'none';
+-		}
++		// PON homepage variant: the native row inside 上网信息 is replaced by the
++		// compact PON card above so the same data is not shown twice.
++		ui.ponRowEl.style.display = 'none';
++		updatePonCard(s.pon || null);
++		updateAppsCard(s);
+ 
+ 		var status = core.ipStatus(activeWan, activeNat, s.time);
+ 		ui.pubIpEl.title = status.text;
+@@ -3687,7 +3900,7 @@
  		}
  	}
  
@@ -483,9 +566,10 @@
  	tick();
  	return cleanup;
  }
---- a/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js
-+++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js
-@@ -1702,7 +1702,7 @@ function createConnectionsModal(hostRoot, api, helpers) {
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js maofan-b/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js
+--- a/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js	2026-12-29 19:21:08.000000000 +0800
++++ b/luci-app-maofan/htdocs/luci-static/resources/maofan/overlays.js	2027-01-02 00:57:02.431780300 +0800
+@@ -1702,7 +1702,7 @@
  		var devices = data.devices || [];
  		if (state.ip) {
  			var activeDevice = devices.find(matchesSelectedDevice);
@@ -494,9 +578,10 @@
  			graphFilterChip.replaceChildren(
  				el('span', '', '仅看：' + fLbl),
  				el('span', 'mf-cm-gfilter-x', '×')
---- a/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js
-+++ b/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js
-@@ -191,7 +191,7 @@ return view.extend({
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js maofan-b/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js
+--- a/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js	2026-12-29 19:21:08.000000000 +0800
++++ b/luci-app-maofan/htdocs/luci-static/resources/view/maofan/overview.js	2027-01-02 00:57:02.445406800 +0800
+@@ -204,7 +204,7 @@
  			nat: nat,
  			reboot: function() {
  				return new Promise(function(resolve, reject) {
@@ -505,18 +590,20 @@
  						E('p', {}, '重启期间网络会暂时断开，确定继续吗？'),
  						E('div', { 'class': 'right' }, [
  							E('button', {
---- a/maofan-data/root/etc/config/maofan
-+++ b/maofan-data/root/etc/config/maofan
-@@ -12,5 +12,5 @@ config main 'main'
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/maofan-data/root/etc/config/maofan maofan-b/maofan-data/root/etc/config/maofan
+--- a/maofan-data/root/etc/config/maofan	2026-12-29 19:21:08.000000000 +0800
++++ b/maofan-data/root/etc/config/maofan	2027-01-02 00:57:02.463985900 +0800
+@@ -13,5 +13,5 @@
  	option history_minutes '15'
  	option wallpaper_mode 'bing'
  	option wallpaper_url ''
 -	option update_check '1'
 +	option update_check '0'
  	option update_url 'https://mao.fan/openwrt/theme/latest.json'
---- a/maofan-data/root/usr/share/maofan/connections-graph.uc
-+++ b/maofan-data/root/usr/share/maofan/connections-graph.uc
-@@ -200,7 +200,7 @@ function resolve_target_label(remote_canon, remote_disp, target_display, scope,
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/maofan-data/root/usr/share/maofan/connections-graph.uc maofan-b/maofan-data/root/usr/share/maofan/connections-graph.uc
+--- a/maofan-data/root/usr/share/maofan/connections-graph.uc	2026-12-29 19:21:08.000000000 +0800
++++ b/maofan-data/root/usr/share/maofan/connections-graph.uc	2027-01-02 00:57:02.484793300 +0800
+@@ -200,7 +200,7 @@
  	let sublabel = scope == 'fakeip' ? 'Fake-IP' : (scope == 'lan' ? '内网主机' : '');
  
  	if (scope == 'router') {
@@ -525,9 +612,10 @@
  		sublabel = target_display;
  	} else if (ip_map && ip_map[remote_canon]?.name) {
  		label = ip_map[remote_canon].name;
---- a/maofan-data/root/usr/share/maofan/connections.uc
-+++ b/maofan-data/root/usr/share/maofan/connections.uc
-@@ -549,7 +549,7 @@ if (ct_file != null) {
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/maofan-data/root/usr/share/maofan/connections.uc maofan-b/maofan-data/root/usr/share/maofan/connections.uc
+--- a/maofan-data/root/usr/share/maofan/connections.uc	2026-12-29 19:21:08.000000000 +0800
++++ b/maofan-data/root/usr/share/maofan/connections.uc	2027-01-02 00:57:02.495851000 +0800
+@@ -549,7 +549,7 @@
  
  		let dev_ip = is_router ? (lan?.['ipv4-address']?.[0]?.address ?? fast_disp(owner_raw)) : (dev?.ip ?? fast_disp(owner_raw));
  		let dev_key = is_router ? '__router__' : (dev ? dev.mac : dev_ip);
@@ -536,9 +624,10 @@
  		let dev_icon = is_router ? 'router' : (dev ? dev.icon : null);
  		let dev_mac = dev ? dev.mac : null;
  		let is_client = !is_router && !!(dev && dev.is_client);
---- a/maofan-data/root/usr/share/maofan/pon.uc
-+++ b/maofan-data/root/usr/share/maofan/pon.uc
-@@ -101,11 +101,91 @@ function detect_pon_bridge(pon_dev) {
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/maofan-data/root/usr/share/maofan/pon.uc maofan-b/maofan-data/root/usr/share/maofan/pon.uc
+--- a/maofan-data/root/usr/share/maofan/pon.uc	2026-12-29 19:21:08.000000000 +0800
++++ b/maofan-data/root/usr/share/maofan/pon.uc	2027-01-02 00:57:02.507469200 +0800
+@@ -191,11 +191,91 @@
  	return null;
  }
  
@@ -630,9 +719,127 @@
  	let tnow = now ?? time();
  	let st = fs.stat(PON_CACHE_FILE);
  	if (st && (tnow - (st.mtime ?? 0)) <= PON_CACHE_TTL) {
---- a/maofan-data/root/usr/share/maofan/snapshot.uc
-+++ b/maofan-data/root/usr/share/maofan/snapshot.uc
-@@ -589,11 +589,17 @@ function collect_features() {
+diff -ruN '--exclude=brands' '--exclude=app_icons' '--exclude=oui-vendors.json' maofan-a/maofan-data/root/usr/share/maofan/snapshot.uc maofan-b/maofan-data/root/usr/share/maofan/snapshot.uc
+--- a/maofan-data/root/usr/share/maofan/snapshot.uc	2026-12-29 19:21:08.000000000 +0800
++++ b/maofan-data/root/usr/share/maofan/snapshot.uc	2027-01-02 00:58:38.604060200 +0800
+@@ -54,6 +54,116 @@
+ 	return out;
+ }
+ 
++// ---- ZWRT-CI: client brand + active apps (no OAF dependency) ----------------
++// Brand marks: OUI -> slug from the packaged table. Private/random MACs have
++// no OUI hit and fall back to the device-type icon in the dashboard.
++const OUI_FILE = '/usr/share/maofan/oui-vendors.json';
++const SQM_CTL = '/usr/sbin/sqm-npu-ctl';
++const SQM_CATALOG = '/tmp/run/sqm-npu-apps.json';
++const SQM_MAX_OUT = 262144;
++let oui_data = null;
++try {
++	oui_data = json(fs.readfile(OUI_FILE) ?? '');
++} catch (e) {
++	oui_data = null;
++}
++
++function client_brand(mac) {
++	if (!oui_data || type(oui_data.prefixes) != 'object' || type(oui_data.vendors) != 'array' || type(mac) != 'string')
++		return null;
++	let m = match(lc(mac), /^([0-9a-f]{2})[:-]?([0-9a-f]{2})[:-]?([0-9a-f]{2})/);
++	if (!m)
++		return null;
++	let idx = oui_data.prefixes[uc(m[1] + m[2] + m[3])];
++	if (idx == null)
++		return null;
++	let v = oui_data.vendors[idx];
++	return (type(v) == 'array' && type(v[0]) == 'string' && length(v[0])) ? v[0] : null;
++}
++
++function app_obj(v) {
++	return (type(v) == 'object') ? v : null;
++}
++
++function app_uint(v) {
++	let n = int(v);
++	return (type(n) == 'int' && n > 0) ? n : 0;
++}
++
++function app_str(v, max) {
++	if (type(v) == 'string')
++		return substr(v, 0, max);
++	if (type(v) == 'int')
++		return substr(sprintf('%d', v), 0, max);
++	return '';
++}
++
++function sqm_status() {
++	if (!fs.access(SQM_CTL, 'x'))
++		return null;
++	let p = fs.popen(SQM_CTL + ' status', 'r');
++	if (!p)
++		return null;
++	let text = p.read(SQM_MAX_OUT + 1);
++	if (p.close() !== 0 || type(text) != 'string' || length(text) > SQM_MAX_OUT)
++		return null;
++	try {
++		return app_obj(json(text));
++	} catch (e) {
++		return null;
++	}
++}
++
++function sqm_catalog() {
++	let text = fs.readfile(SQM_CATALOG, SQM_MAX_OUT);
++	if (type(text) != 'string' || length(text) >= SQM_MAX_OUT)
++		return { categories: {}, apps: {} };
++	let o = parse(text);
++	if (!o || type(o) != 'object')
++		return { categories: {}, apps: {} };
++	return {
++		categories: app_obj(o.categories) ?? {},
++		apps: app_obj(o.apps) ?? {}
++	};
++}
++
++function sqm_apps() {
++	let status = sqm_status();
++	if (!status)
++		return [];
++	let cat = sqm_catalog();
++	let rows = (type(status.app_hits) == 'array') ? status.app_hits : [];
++	let out = [];
++	for (let h in slice(rows, 0, 64)) {
++		let ho = app_obj(h);
++		if (!ho)
++			continue;
++		let hits = app_uint(ho.hits);
++		if (!hits)
++			continue;
++		let id = app_uint(ho.app_id);
++		let cid = app_uint(ho.cat_id);
++		let meta = app_obj(cat.apps[sprintf('%d', id)]);
++		let name = meta ? app_str(meta.name, 96) : '';
++		if (!name) {
++			let full = app_str(ho.name ?? '', 96);
++			let parts = split(full, '·');
++			name = trim(parts[length(parts) - 1] ?? full);
++		}
++		let cat_name = app_str(cat.categories[sprintf('%d', cid)] ?? '', 32);
++		if (!name)
++			name = cat_name || ('App#' + id);
++		push(out, {
++			id: id,
++			cat_id: cid,
++			category: cat_name,
++			name: name,
++			hits: hits
++		});
++	}
++	return out;
++}
++
+ // Optional JSON params passed by rpcd via stdin, e.g. {"history": true}
+ let req = null;
+ try {
+@@ -617,11 +727,17 @@
  	let nss_on = ecm_loaded && !ecm_stopped && nss_hw_present;
  	let ecm_sfe_on = ecm_loaded && !ecm_stopped && !nss_hw_present;
  
@@ -650,3 +857,26 @@
  	else if (ta_has_fp && (ta_fp == 'none' || ta_fp == '0' || ta_fp == 'off' || ta_fp == 'disabled'))
  		offload = { enabled: false, mode: 'off', label: '未开启加速' };
  	else if (fw_hw || mtk_hnat_on || ta_fp == 'hw' || ta_other_hnat || ta_fp == 'flow_offloading_hw' || (ta_fp == 'flow_offloading' && ta_fo_hw))
+@@ -1919,6 +2035,14 @@
+ 
+ let screen_settings = detect_screen_settings();
+ 
++// ZWRT-CI: enrich clients with brand slugs for the dashboard icons; active apps
++// come from zte-sqm (sqm-npu-ctl app_hits + its tmpfs catalog), never OAF.
++for (let c in client_list)
++	c.brand = client_brand(c.mac);
++for (let c in offline_list)
++	c.brand = client_brand(c.mac);
++let active_apps = sqm_apps();
++
+ let response = {
+ 	time: now,
+ 	uptime: info.uptime,
+@@ -1970,6 +2094,7 @@
+ 		max: num('/proc/sys/net/netfilter/nf_conntrack_max')
+ 	},
+ 	radios,
++	active_apps: active_apps,
+ 	clients: client_list,
+ 	offline_clients: offline_list,
+ 	traffic_stats: {

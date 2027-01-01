@@ -3,8 +3,8 @@
 # 实验性新机型：G7716V6 为 1 GiB DDR 的 G7715V5 同族 FTTR 主网关，
 # 外置 2.5G RTL8221B 在 MDIO1；保留 3 MiB boot 内原厂镜像（3m-mirror）。
 # 初版先验证 RAM 启动/有线，再跑 Wi-Fi 7 与 2.5G 持久化。
-# 主题：luci-theme-vantage v1.5.1（G7716V6 / G100P，默认浅色、OLED 蓝、125% 字号、展开侧栏）；不带 Docker；移除 Nikki/Mihomo/Tailscale 与 OAF（与 NPU 加速冲突）；集成 MosDNS（v5 默认配置：缓存 + DoH 转发，自启）。
-# 首页：Vantage 自带仪表盘（luci-app-vantage）整合 PON 上联、WAN 连接与 FTTR 光路；默认布局去重（上网信息/网关状态/吞吐量/无线网络）。
+# 主题：luci-theme-maofan（全机型统一，含 PON 光猫首页、品牌图标、活跃 APP）；不带 Docker；移除 Nikki/Mihomo/Tailscale 与 OAF（与 NPU 加速冲突）；集成 MosDNS（v5 默认配置：缓存 + DoH 转发，自启）。
+# 首页：猫饭首页置顶光路状态卡，整合 PON 上联、WAN、FTTR 光路；活跃 APP 读取 zte-sqm 的 app_hits（不依赖 OAF）。
 
 #--- target ---
 CONFIG_TARGET_zte=y
@@ -15,7 +15,7 @@ CONFIG_TARGET_zte_zx279133_DEVICE_zte_g7716v6=y
 CONFIG_TARGET_ROOTFS_INITRAMFS=y
 
 #--- 首页光路/CPU/跑分 -------------------------------------------------------
-# 光路由 Vantage 应用补丁和只读 luci.vantage.pon RPC 提供（不再打包 luci-app-pon）。
+# 光路由猫饭 ZTE telemetry 补丁（zte-ponctl / zte-fttr）提供（不再打包 luci-app-pon）。
 # CPU 调频页可选择全部 OPP；默认 cpufreq 服务仍限制在 500–1000 MHz，不自动超频。
 CONFIG_PACKAGE_luci-app-cpufreq=y
 CONFIG_PACKAGE_luci-i18n-cpufreq-zh-cn=y

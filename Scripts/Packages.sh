@@ -154,15 +154,28 @@ if [ "${WRT_THEME:-}" = "maofan" ]; then
 		exit 1
 	fi
 	cp -r "$MAOFAN_SRC/packages/." "$PKG_PATH/"
-	# ZWRT-CI: ZTE PON optical/npu telemetry adapter for MaoFan
+	# ZWRT-CI: ZTE PON/NPU telemetry + MaoFan PON homepage (status card first,
+	# brand icons, active apps). Applied to every MaoFan build.
 	MAOFAN_PATCH="$GITHUB_WORKSPACE/target-patch/zwrt/maofan/zte-telemetry.patch"
-	if [ -f "$MAOFAN_PATCH" ]; then
-		if ( cd "$PKG_PATH" && patch -p1 --forward < "$MAOFAN_PATCH" ); then
-			echo "maofan ZTE PON/NPU telemetry patch applied"
-		else
-			echo "::error::maofan ZTE telemetry patch failed"
-			exit 1
-		fi
+	if [ ! -f "$MAOFAN_PATCH" ]; then
+		echo "::error::maofan ZTE patch missing: $MAOFAN_PATCH"
+		exit 1
+	fi
+	if ( cd "$PKG_PATH" && patch -p1 --forward < "$MAOFAN_PATCH" ); then
+		echo "maofan ZTE PON/NPU telemetry + homepage patch applied"
+	else
+		echo "::error::maofan ZTE patch failed"
+		exit 1
+	fi
+	# Static assets used by the custom dashboard: OUI table, brand marks and
+	# application icons. Kept outside the text patch because they are binary.
+	MAOFAN_ASSETS="$GITHUB_WORKSPACE/target-patch/zwrt/maofan/assets"
+	if [ -d "$MAOFAN_ASSETS" ]; then
+		cp -a "$MAOFAN_ASSETS/." "$PKG_PATH/"
+		echo "maofan static assets copied (OUI table, brand icons, app icons)"
+	else
+		echo "::error::maofan static assets missing: $MAOFAN_ASSETS"
+		exit 1
 	fi
 	echo "maofan packages injected: luci-theme-maofan luci-app-maofan maofan-data maofan-stun ($MAOFAN_REF pinned)"
 	rm -rf "$MAOFAN_SRC"
