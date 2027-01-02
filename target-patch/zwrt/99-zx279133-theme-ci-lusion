@@ -1,0 +1,26 @@
+#!/bin/sh
+# ZWRT-CI: default theme = luci-theme-lusion (WRT_THEME=lusion).
+#
+# Upstream 99-zx279133-theme points fresh installs at Design. Run after it and
+# only switch when the current theme is still a board/legacy default; an explicit
+# user choice (ci_theme=user) is preserved.
+marker="$(uci -q get luci.main.ci_theme)"
+[ "$marker" = "lusion-v1" ] && exit 0
+[ "$marker" = "user" ] && exit 0
+
+[ -d /www/luci-static/lusion ] || exit 0
+
+current="$(uci -q get luci.main.mediaurlbase)"
+case "$current" in
+	""|/luci-static/bootstrap|/luci-static/design|/luci-static/vantage|/luci-static/zwrt|/luci-static/maofan)
+		uci -q set luci.themes.Lusion='/luci-static/lusion'
+		uci -q set luci.main.mediaurlbase='/luci-static/lusion'
+		uci -q set luci.main.ci_theme='lusion-v1'
+		;;
+	*)
+		uci -q set luci.main.ci_theme='user'
+		;;
+esac
+uci -q commit luci
+
+exit 0

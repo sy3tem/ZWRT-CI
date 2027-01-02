@@ -544,6 +544,22 @@ jobs:
                   rc=1
                 fi
               done
+            elif [ "$WRT_THEME" = "lusion" ]; then
+              for PKG in luci-theme-lusion; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "  ok    $PKG"
+                else
+                  echo "::error file=$MAN::selected Lusion package missing: $PKG"
+                  rc=1
+                fi
+              done
+              for PKG in luci-theme-maofan luci-app-maofan maofan-data maofan-stun \
+                         luci-theme-vantage luci-app-vantage luci-app-vantage-traffic luci-theme-footstrap; do
+                if grep -qE "^$PKG " "$MAN"; then
+                  echo "::error file=$MAN::obsolete theme package in Lusion image: $PKG"
+                  rc=1
+                fi
+              done
             else
               for PKG in luci-theme-maofan maofan-data luci-app-maofan maofan-stun; do
                 if grep -qE "^$PKG " "$MAN"; then
@@ -599,7 +615,9 @@ jobs:
               done
               # MaoFan 首页直接读 PON/FTTR（jq）；CPU 调频页可选全部 OPP；
               # 独立 PON 概览与 coremark 跑分不得再回到镜像。
-              for PKG in jq luci-app-cpufreq luci-i18n-cpufreq-zh-cn maofan-stun; do
+              theme_extra="maofan-stun"
+              [ "$WRT_THEME" = "lusion" ] && theme_extra=""
+              for PKG in jq luci-app-cpufreq luci-i18n-cpufreq-zh-cn $theme_extra; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else
@@ -617,7 +635,9 @@ jobs:
 
             # G100P：Vantage 主题 + LXC + HomeProxy（内置 sing-box）取代 Passwall/OpenClash/Nikki/Mihomo（按机型验收）
             if [ "$WRT_CONFIG" = "ZWRT-G100P-MT76" ]; then
-              for PKG in jq maofan-stun luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn; do
+              theme_extra="maofan-stun"
+              [ "$WRT_THEME" = "lusion" ] && theme_extra=""
+              for PKG in jq $theme_extra luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn; do
                 if grep -qE "^$PKG " "$MAN"; then
                   echo "  ok    $PKG"
                 else

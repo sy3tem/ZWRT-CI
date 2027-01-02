@@ -6,7 +6,7 @@
 # 插件与 WiFi Mesh（zmesh）组件；无线隔离在 Post-Defconfig 与最终镜像清单双重校验。
 # 代理/VPN：本机型不打包 Nikki（含内置 mihomo/yq）与 Tailscale；Post-Defconfig
 # 会按这里的 =n 校验 .config，Packages.sh 跳过 Nikki 克隆与 mihomo 内核下载。
-# 保留：PON/NPU/SQM 栈、MaoFan 主题、TUN 内核模块。
+# 保留：PON/NPU/SQM 栈、Lusion 默认主题、TUN 内核模块。
 
 #--- target ---
 CONFIG_TARGET_zte=y

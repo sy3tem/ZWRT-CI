@@ -102,7 +102,9 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 	# ---- G7716V6：coremark 关闭；CPU 调频页与光路 RPC 的 jq 必须保留 -------
 	# TEST 模式只跑设备配置，不带 GENERAL.txt，跳过。
 	if [ "${WRT_CONFIG^^}" = "ZWRT-G7716V6-ATH12K" ] && [ "${WRT_TEST:-}" != "true" ]; then
-		for sym in cpufreq luci-app-cpufreq luci-i18n-cpufreq-zh-cn jq luci-theme-maofan luci-app-maofan maofan-data maofan-stun; do
+		theme_pkgs="luci-theme-maofan luci-app-maofan maofan-data maofan-stun"
+		if [ "${WRT_THEME:-}" = "lusion" ]; then theme_pkgs="luci-theme-lusion"; fi
+		for sym in cpufreq luci-app-cpufreq luci-i18n-cpufreq-zh-cn jq $theme_pkgs; do
 			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
 				echo "::error::G7716V6 缺少必要包: $sym"
 				exit 1
@@ -112,12 +114,14 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 			echo "::error::G7716V6 的 coremark 没有关闭"
 			exit 1
 		fi
-		echo "post-defconfig: G7716V6 无 coremark；MaoFan 主题、cpufreq 页面与 jq 已保留"
+		echo "post-defconfig: G7716V6 无 coremark；$WRT_THEME 主题、cpufreq 页面与 jq 已保留"
 	fi
 
-	# ---- G100P：MaoFan 主题 + LXC + HomeProxy（内置 sing-box；取代 Passwall）----
+	# ---- G100P：主题 + LXC + HomeProxy（内置 sing-box；取代 Passwall）----
 	if [ "${WRT_CONFIG^^}" = "ZWRT-G100P-MT76" ] && [ "${WRT_TEST:-}" != "true" ]; then
-		for sym in luci-theme-maofan luci-app-maofan maofan-data maofan-stun luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn jq; do
+		theme_pkgs="luci-theme-maofan luci-app-maofan maofan-data maofan-stun"
+		if [ "${WRT_THEME:-}" = "lusion" ]; then theme_pkgs="luci-theme-lusion"; fi
+		for sym in $theme_pkgs luci-app-homeproxy luci-i18n-homeproxy-zh-cn sing-box lxc lxc-auto lxc-templates rpcd-mod-lxc luci-app-lxc luci-i18n-lxc-zh-cn jq; do
 			if ! grep -q "^CONFIG_PACKAGE_${sym}=y" .config; then
 				echo "::error::G100P 缺少必要包: $sym"
 				exit 1
@@ -129,7 +133,7 @@ if [[ "${WRT_CONFIG^^}" == ZWRT-* ]]; then
 				exit 1
 			fi
 		done
-		echo "post-defconfig: G100P 使用 MaoFan 主题 + LXC + HomeProxy（内置 sing-box）"
+		echo "post-defconfig: G100P 使用 $WRT_THEME 主题 + LXC + HomeProxy（内置 sing-box）"
 	fi
 
 	# ---- 内置组件（Nikki/Mihomo、Tailscale 按机型配置开关）---------------

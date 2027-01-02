@@ -8,7 +8,7 @@
 #   target-patch/zwrt/*.patch   按文件名顺序 git apply；补丁是上游对齐的增量
 #   target-patch/zwrt/<file>    同一个文件的副本，补丁打不上时做文件级兜底
 #
-# 目前主题相关：所有 ZTE 机型统一首启默认 luci-theme-maofan（WRT_THEME=maofan）。
+# 主题：WRT_THEME=lusion 时首启默认 luci-theme-lusion；maofan 时保留原 MaoFan 模板。
 # 上游改了那个目录的写法时，补丁会失败，这里退回直接铺文件，并打 warning ——
 # 编译不因此中断，但日志里会明确提示去看一眼。
 #
@@ -169,11 +169,20 @@ if [ -d ./tmp ]; then
 	echo "[1] 清掉 tmp/.targetinfo + tmp/info（设备元数据会重新生成）"
 fi
 
-# ---- 2) 兜底 + 校验：首启默认主题 = MaoFan（所有 ZTE 机型统一）----
+# ---- 2) 兜底 + 校验：首启默认主题随 WRT_THEME ----
 mkdir -p "$ZTE_UD"
-THEME_NAME="maofan"
-THEME_MARKER="maofan-v1"
-THEME_TEMPLATE="$TPL/99-zx279133-theme-ci"
+case "${WRT_THEME:-maofan}" in
+	lusion)
+		THEME_NAME="lusion"
+		THEME_MARKER="lusion-v1"
+		THEME_TEMPLATE="$TPL/99-zx279133-theme-ci-lusion"
+		;;
+	*)
+		THEME_NAME="maofan"
+		THEME_MARKER="maofan-v1"
+		THEME_TEMPLATE="$TPL/99-zx279133-theme-ci"
+		;;
+esac
 THEME_TARGET="$THEME_UD"
 # 旧 Vantage / Footstrap 默认脚本不再进入镜像（保留配置升级时 99-zx279133-theme-ci
 # 会把仍指向 Vantage 的默认主题切回 MaoFan）。

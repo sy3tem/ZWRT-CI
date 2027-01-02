@@ -5,7 +5,7 @@
 # Source  : fxfall/ZWRT @ master
 # Config  : Config/GENERAL.txt + Config/ZWRT-<设备>.txt
 # Patch   : target-patch/zwrt/* —— 由 Scripts/Inject-ZTE.sh 注入源码树
-# Theme   : 所有机型统一 luci-theme-maofan（含 ZTE PON 首页、品牌图标、活跃 APP）
+# Theme   : 默认 luci-theme-lusion（sy3tem/zwrt 分支）；可用 THEME 输入切回 maofan
 #
 name: ZWRT-CI
 
@@ -30,6 +30,11 @@ on:
         default: '192.168.5.1'
         required: false
         type: string
+      THEME:
+        description: '主题：lusion（默认）或 maofan'
+        default: 'lusion'
+        required: false
+        type: string
 
 permissions: write-all
 
@@ -46,7 +51,7 @@ jobs:
     uses: ./.github/workflows/WRT-CORE.yml
     with:
       WRT_CONFIG: ${{matrix.CONFIG}}
-      WRT_THEME: maofan
+      WRT_THEME: ${{inputs.THEME}}
       WRT_NAME: ImmortalWrt
       WRT_SSID: ZWRT
       WRT_WORD: '12345678'

@@ -8,22 +8,31 @@ Selected theme is detected from .config / DEVICE_PACKAGES:
     plugins and their translations, which belong to the old Vantage dashboard.
   * luci-theme-maofan selected -> keep MaoFan only; also drop Vantage apps/plugins
     and their translations, which belong to the old Vantage dashboard.
+  * luci-theme-lusion selected -> keep Lusion only; also drop Vantage apps/plugins
+    and Maofan companion packages.
   * luci-theme-zwrt selected -> keep ZWRT only; also drop Vantage apps/plugins.
   * luci-theme-vantage selected -> keep Vantage only.
 If no known theme is selected, leave .config untouched so a build can never end
 up without a theme.
 """
 
+import os
 import re
 import sys
 
 VANTAGE_THEME = "luci-theme-vantage"
 ZWRT_THEME = "luci-theme-zwrt"
 MAOFAN_THEME = "luci-theme-maofan"
+LUSION_THEME = "luci-theme-lusion"
 FOOTSTRAP_THEME = "luci-theme-footstrap"
 VANTAGE_EXTRA = {
     "luci-app-vantage",
     "luci-app-vantage-traffic",
+}
+MAOFAN_EXTRA = {
+    "luci-app-maofan",
+    "maofan-data",
+    "maofan-stun",
 }
 THEME_RE = re.compile(r"^luci-theme-[A-Za-z0-9_-]+$")
 VANTAGE_I18N_RE = re.compile(r"^luci-i18n-vantage(?:-|$)")
@@ -35,8 +44,22 @@ def has_pkg(text, name):
 
 
 def selected_theme(text, lines):
+    # WRT_THEME comes from the CI input; prefer it when that package is in
+    # .config so stale companion packages cannot override the selected theme.
+    preferred = os.environ.get("WRT_THEME", "").strip().lower()
+    preferred_pkg = {
+        "footstrap": FOOTSTRAP_THEME,
+        "maofan": MAOFAN_THEME,
+        "lusion": LUSION_THEME,
+        "zwrt": ZWRT_THEME,
+        "vantage": VANTAGE_THEME,
+    }.get(preferred)
+    if preferred_pkg and has_pkg(text, preferred_pkg):
+        return preferred
     if has_pkg(text, FOOTSTRAP_THEME):
         return "footstrap"
+    if has_pkg(text, LUSION_THEME):
+        return "lusion"
     if has_pkg(text, MAOFAN_THEME):
         return "maofan"
     if has_pkg(text, ZWRT_THEME):
@@ -48,6 +71,8 @@ def selected_theme(text, lines):
             continue
         if FOOTSTRAP_THEME in line:
             return "footstrap"
+        if LUSION_THEME in line:
+            return "lusion"
         if MAOFAN_THEME in line:
             return "maofan"
         if ZWRT_THEME in line:
@@ -63,13 +88,14 @@ lines = text.splitlines(keepends=True)
 
 keep = selected_theme(text, lines)
 if keep is None:
-    print("post-defconfig: none of luci-theme-footstrap/maofan/zwrt/vantage selected, theme trim skipped")
+    print("post-defconfig: none of luci-theme-footstrap/maofan/lusion/zwrt/vantage selected, theme trim skipped")
     sys.exit(0)
 
 keep_theme = {
     "footstrap": FOOTSTRAP_THEME,
     "zwrt": ZWRT_THEME,
     "maofan": MAOFAN_THEME,
+    "lusion": LUSION_THEME,
     "vantage": VANTAGE_THEME,
 }[keep]
 
@@ -79,11 +105,13 @@ def drop_pkg(name):
         return False
     if THEME_RE.match(name):
         return True
-    if keep in ("zwrt", "maofan", "footstrap"):
+    if keep in ("zwrt", "maofan", "footstrap", "lusion"):
         if name in VANTAGE_EXTRA:
             return True
         if VANTAGE_I18N_RE.match(name):
             return True
+    if keep == "lusion" and name in MAOFAN_EXTRA:
+        return True
     return False
 
 

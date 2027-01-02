@@ -14,6 +14,8 @@ echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 # Custom Packages 整步失败（2027-01-01）；固定 tag 并校验 commit 保证可复现。
 MAOFAN_REF="v1.3.6"
 MAOFAN_COMMIT="a919f4376efcd5f7974105e0faa5c99c0899cd62"
+LUSION_REF="zwrt"
+LUSION_COMMIT="7e3e051e8efb49906ab653894a649b3315e91d91"
 
 # ---- 给 CSS/JS 的 URL 带上固件版本号，升级后浏览器不会继续吃旧缓存 --------
 # LuCI 把 luci.js?v=<resource_version> 作为所有 L.require 模块的版本参数；
@@ -127,7 +129,7 @@ if [ "${WRT_THEME:-}" = "vantage" ]; then
 	echo "vantage packages injected: luci-theme-vantage + luci-app-vantage ($VANTAGE_REF)"
 fi
 
-# ---- luci-theme-maofan（全系统一主题）----------------------------------------
+# ---- luci-theme-maofan（WRT_THEME=maofan，可选主题）---------------------------
 # huladabang/luci-theme-maofan 的四个包：theme + dashboard + data + static stun.
 if [ "${WRT_THEME:-}" = "maofan" ]; then
 	MAOFAN_SRC="$TREE_ROOT/.maofan-theme-src"
@@ -188,6 +190,41 @@ if [ "${WRT_THEME:-}" = "maofan" ]; then
 		cat "$GITHUB_WORKSPACE/target-patch/zwrt/maofan-ci.css" >> "$MAOFAN_CSS"
 		echo "maofan ZTE-PON switch CSS override applied"
 	fi
+fi
+
+# ---- luci-theme-lusion（WRT_THEME=lusion）-------------------------------------
+if [ "${WRT_THEME:-}" = "lusion" ]; then
+	LUSION_SRC="$TREE_ROOT/.lusion-theme-src"
+	rm -rf "$LUSION_SRC" "$PKG_PATH/luci-theme-lusion"
+	lusion_ok=0
+	for attempt in 1 2 3; do
+		echo "lusion: cloning $LUSION_REF (attempt $attempt/3)"
+		rm -rf "$LUSION_SRC"
+		if git clone -q --depth=1 --branch "$LUSION_REF" https://github.com/sy3tem/luci-theme-lusion.git "$LUSION_SRC"; then
+			lusion_ok=1
+			break
+		fi
+		sleep 10
+	done
+	if [ "$lusion_ok" != 1 ] || [ ! -f "$LUSION_SRC/Makefile" ] || [ ! -d "$LUSION_SRC/htdocs/luci-static/lusion" ]; then
+		echo "::error::luci-theme-lusion clone failed ($LUSION_REF)"
+		rm -rf "$LUSION_SRC"
+		exit 1
+	fi
+	lusion_got="$(git -C "$LUSION_SRC" rev-parse HEAD 2>/dev/null)"
+	if [ "$lusion_got" != "$LUSION_COMMIT" ]; then
+		echo "::error::lusion commit mismatch: got $lusion_got expected $LUSION_COMMIT"
+		rm -rf "$LUSION_SRC"
+		exit 1
+	fi
+	mkdir -p "$PKG_PATH/luci-theme-lusion"
+	tar -C "$LUSION_SRC" --exclude=".git" -cf - . | tar -C "$PKG_PATH/luci-theme-lusion" -xf -
+	rm -rf "$LUSION_SRC"
+	chmod 755 "$PKG_PATH/luci-theme-lusion/root/usr/libexec/lusion-apps" \
+		"$PKG_PATH/luci-theme-lusion/root/usr/libexec/lusion-features" \
+		"$PKG_PATH/luci-theme-lusion/root/usr/libexec/lusion-nat" \
+		"$PKG_PATH/luci-theme-lusion/root/usr/libexec/lusion-update"
+	echo "lusion package injected: luci-theme-lusion ($LUSION_REF pinned ${LUSION_COMMIT:0:12})"
 fi
 
 # 设备配置显式关闭 Nikki 时跳过 clone/内核下载（目前为 G7716V6 / G100P）。

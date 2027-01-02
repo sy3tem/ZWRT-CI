@@ -1,7 +1,7 @@
 # ZWRT - ZTE ZXEN G100P-17N3 (ZX279133 + MT7993) - 256 MiB NAND / FTTR
 # Upstream G100S/G100P-17N3 board support adapted to 256M HYF layout (compat 1.0)
 # 这版可能编不过。编过的话由 mt7915e 绑定（lspci 应看到 14c3:7906/790a）。
-# 主题：luci-theme-maofan（全机型统一；含 ZTE PON 首页、品牌图标、活跃 APP）。
+# 主题：luci-theme-lusion（默认｜zwrt 分支；THEME=maofan 可切回 MaoFan）。
 # 代理：HomeProxy（fxfall/luci feed，仅 G100P；内置 sing-box 核心）+ LXC；移除 Passwall/OpenClash/Nikki/Mihomo/Tailscale。
 
 #--- target ---
