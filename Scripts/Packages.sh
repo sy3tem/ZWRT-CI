@@ -15,7 +15,7 @@ echo "===== Custom Packages (cwd=$PKG_PATH) ====="
 MAOFAN_REF="v1.3.6"
 MAOFAN_COMMIT="a919f4376efcd5f7974105e0faa5c99c0899cd62"
 LUSION_REF="zwrt"
-LUSION_COMMIT="356b814860a065d7c63850f3a187c032808f2e3e"
+LUSION_COMMIT="803493fd5e2ae0ffb7b8ebf2ab795d1beb23288e"
 
 # ---- 给 CSS/JS 的 URL 带上固件版本号，升级后浏览器不会继续吃旧缓存 --------
 # LuCI 把 luci.js?v=<resource_version> 作为所有 L.require 模块的版本参数；

@@ -279,7 +279,6 @@ fi
 cat > "$UDIR/98-zte-product-name" <<'EOF'
 #!/bin/sh
 [ -f /etc/openwrt_release ] || exit 0
-. /tmp/sysinfo/board_name 2>/dev/null || true
 board="$(cat /tmp/sysinfo/board_name 2>/dev/null)"
 case "$board" in
 zte,g7615v2) product="ZXHN G7615V2" ;;
@@ -287,9 +286,25 @@ zte,g7716v6) product="ZXHN G7716V6" ;;
 zte,g100p-17n3-256m) product="ZTE ZXEN G100P-17N3" ;;
 zte,f7015tv3) product="ZXHN F7015TV3" ;;
 zte,g7615*)  product="ZXHN G7615" ;;
-*) exit 0 ;;
+*) product="" ;;
 esac
-sed -i "s/^OPENWRT_DEVICE_PRODUCT=.*/OPENWRT_DEVICE_PRODUCT=\"$product\"/" /etc/openwrt_release
+if [ -n "$product" ]; then
+	sed -i "s/^OPENWRT_DEVICE_PRODUCT=.*/OPENWRT_DEVICE_PRODUCT=\"$product\"/" /etc/openwrt_release
+fi
+
+# 主机名显示机型本体（去掉 ZTE / ZXEN / ZXHN 前缀），首页大标题与之一致；
+# 状态页「型号」仍读取 /tmp/sysinfo/model 原值，保留完整前缀。
+model_src="$product"
+if [ -z "$model_src" ] && [ -f /tmp/sysinfo/model ]; then
+	model_src="$(cat /tmp/sysinfo/model 2>/dev/null)"
+fi
+hostname_new="$(printf '%s' "$model_src" | sed -e 's/^ZTE[[:space:]]*//' -e 's/^ZX[EH]N[[:space:]]*//' -e 's/[[:space:]]*$//')"
+if [ -n "$hostname_new" ] && command -v uci >/dev/null 2>&1; then
+	if [ "$(uci -q get system.@system[0].hostname)" != "$hostname_new" ]; then
+		uci -q set system.@system[0].hostname="$hostname_new"
+		uci -q commit system
+	fi
+fi
 exit 0
 EOF
 chmod +x "$UDIR/98-zte-product-name"
